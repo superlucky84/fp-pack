@@ -1,5 +1,35 @@
 # fp-pack Design Document
 
+## Pipe diagnostics design — 2026-12-22
+
+Supersedes the signatures and `PipeError` of the Pipe Soundness Revision below. Shared
+types live in `src/implement/composition/pipeCheck.ts`.
+
+- [x] **AX-DC-1 — A step never decides what the step before it returns.** With
+  `s1: (value: A) => R1, s2: (value: R1) => R2`, the parameter annotation of `s2` was an
+  inference candidate for `R1`, so `s1` or the whole call was reported. Later steps now
+  take `Received<R1>` (`Exclude<R1, never>`), a conditional type that yields to every
+  other candidate. The SideEffect pipes already had this form. A plain `[R] extends
+  [never]` conditional makes `pipe(n, anyFn, tap(...))` return `never`, so the form
+  matters. The intrinsic `NoInfer` needs TS 5.4 and was not used. Validate AX-01/AX-05.
+- [x] **AX-DC-2 — A skipped first argument is not a mismatch.** TypeScript first infers
+  without arguments such as `from(1)` or `map(fn)`. `I` then has no candidate, and a
+  default of `unknown` made the first annotated step fail. The default is the marker
+  `NotInferred`, for which `First` accepts any step. Validate AX-01.
+- [x] **AX-DC-3 — The generated signature decides; the fallback explains.** The variadic
+  signature reports only reasons with a direct fix. When the compiler's own message is
+  enough, its parameter list is one longer than the call, which removes it from the
+  report. It accepts calls beyond 32 steps and steps the generated signatures cannot
+  infer (`flag ? toText : toNumber`). While a call has untyped lambdas its parameter list
+  is too long as well; otherwise it would type those lambdas as `any`. `any` values stay
+  with the generated signature, which infers more. Validate AX-02/AX-03/AX-05.
+- [x] **AX-DC-4 — `Args` has one inference site.** A failing list written as
+  `[...Args, unknown]` lets TypeScript infer `Args` without the last step and accept the
+  broken call. The failing list goes through `infer Rejected`. Validate AX-01.
+- [x] **AX-DC-5 — Do not await the input in the runtime.** `pipeAsync(promise, step)`
+  could be made to work, but it would change what a step typed for a Promise receives.
+  Reporting it changes no running program. Validate AX-04.
+
 ## Pre-release review fixes design — 2026-11-07
 
 - [x] **RF-DC-3 — Guard overloads must not poison callbacks.** TypeScript fixes an

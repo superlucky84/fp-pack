@@ -107,6 +107,21 @@ DOM APIs are imperative by nature—keep them outside or at the boundary (use `t
 
 ## Troubleshooting Type Errors (Fast Checks)
 
+Read a pipe error in this order:
+
+1. The error starts at the step that does not fit. The steps before it are fine.
+2. If the message contains `PipeError<"...">`, do what the quoted text says:
+   - `Step N receives a Promise. Use pipeAsync` (or `pipeAsyncSideEffect`): change the pipe.
+   - `Step N receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise.
+   - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
+   - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`.
+3. Otherwise compare the two types in the message: the step's input and the value it receives.
+   Fix that step or convert the value in a step before it. Do not cast with `as`.
+
+A step or value typed `any` turns the checks off for the step after it.
+
+Then check:
+
 - Is every step unary? (Pipelines expect one input each.)
 - Are you using array/iterable helpers (`map`, `filter`, `reduce`) on non-arrays?
 - Did you forget a default case in `cond` (`[() => true, () => ...]`)?

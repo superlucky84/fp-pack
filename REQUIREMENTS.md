@@ -1,5 +1,27 @@
 # REQUIREMENTS — Inference Usability
 
+## Active feature — pipe diagnostics (2026-12-22)
+
+Part 2 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): an AI agent or a
+person must be able to repair a pipeline from the `tsc` output alone. On 0.16.0 the
+error of 71 broken pipelines started at the failing step in 3 cases.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| AX-01 | In all four pipes and `pipeWithDeps`, value-first and function-first, one broken connection gives one error that starts at the first step that does not accept its input | `pipeDiagnostics.test.ts` |
+| AX-02 | The message names the received and the accepted type | `pipeDiagnostics.test.ts` |
+| AX-03 | When the cause is the wrong pipe, a Promise input or a step with several required arguments, the message says the direct fix | `pipeDiagnostics.test.ts` |
+| AX-04 | The async pipes reject a Promise input, which they do not await | `pipeDiagnostics.test.ts`; runtime check |
+| AX-05 | Everything that compiled keeps compiling with the same types, also with `any`, `unknown` and union steps. Exceptions: AX-04 and AX-07 | existing type tests; `pipe.untyped-steps.type-test.ts`; random calls and docs examples compared with main |
+| AX-06 | TS 5.9, 6.0 and 7.0 behave the same; type instantiations grow by less than 20% | packed consumer; `tsc --extendedDiagnostics` |
+| AX-07 | A saved pipeline rejects an array helper after a stream step, which returns an iterator | `pipeDiagnostics.test.ts`; runtime check |
+
+Out of scope, still silent: an un-awaited async pipe passed to `isSideEffect`,
+`matchSideEffect` or `runPipeResult`; those two called as a pipeline step; a pipeline
+result that nobody reads. They need an API decision (`IMPLEMENT.md`).
+
+Scope: type declarations, tests and docs. Runtime code is unchanged.
+
 ## Active revision — pre-release review fixes (2026-11-07)
 
 Before releasing 0.16.0, every TypeScript example in the docs site, README, skills

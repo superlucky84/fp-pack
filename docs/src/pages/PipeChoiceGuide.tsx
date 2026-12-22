@@ -142,7 +142,10 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
             A step whose input does not accept the previous step&apos;s output
-            is a compile error. Inline callbacks and curried helpers receive
+            is a compile error. The error starts at that step and names the
+            type it receives and the type it accepts. When a Promise or a
+            SideEffect reaches the wrong pipe, it also names the pipe to use.
+            Inline callbacks and curried helpers receive
             contextual types through 32 steps after the first argument.
             Longer chains of already typed functions use a checked fallback;
             split longer inline chains to keep inference. Explicit any and
@@ -155,7 +158,15 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
 const toUpper = (s: string) => s.toUpperCase();
 
 pipe(1, toId, toUpper);
-// ❌ Error: PipeError<number, string>
+//            ~~~~~~~
+// ❌ Type 'number' is not assignable to type 'string'.
+
+const load = async (id: number) => ({ name: 'Ada' });
+const greet = (user: { name: string }) => 'Hi ' + user.name;
+
+pipe(1, load, greet);
+//            ~~~~~
+// ❌ "Step 2 receives a Promise. Use pipeAsync"
 
 pipe(1, (x) => x.toString(), toUpper); // ✅ string — inline → pre-defined just works`}
           />

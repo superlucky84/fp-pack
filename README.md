@@ -118,7 +118,7 @@ The browser loads the TypeScript compiler only when a type check is requested.
   `pipe` (sync) and `pipeAsync` (async) are the primary composition tools. All utilities are designed to work seamlessly in pipe chains.
 
 - **Type-safe by default, without giving up inference**
-  Every pipe checks each connection at compile time: a step whose input does not accept the previous step's output is an error. Data-first errors include the mismatch (`PipeError<number, string>`). Contextual inference covers 32 steps after the first argument, so inline lambdas, pre-defined functions and curried utilities compose without repeated annotations.
+  Every pipe checks each connection at compile time: a step whose input does not accept the previous step's output is an error. The error starts at the step that does not fit and names both types; when the wrong pipe is the cause, it also names the pipe to use (`Step 2 receives a Promise. Use pipeAsync`). Contextual inference covers 32 steps after the first argument, so inline lambdas, pre-defined functions and curried utilities compose without repeated annotations.
 
   Works best in value-first pipelines where the input anchors generics. Function-first or from-start pipelines whose first step is generic may need `pipeHint` or a typed first step.
 

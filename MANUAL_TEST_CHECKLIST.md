@@ -1,5 +1,14 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Pipe diagnostics checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| AX-MT-1 | In an editor on TS 5.9 and TS 7.0, the two failing examples of the Pipe Choice Guide | The squiggle is on `toUpper` / `greet` only; the second message contains `Step 2 receives a Promise. Use pipeAsync` |
+| AX-MT-2 | Replace `pipe` with `pipeAsync` in the second example | No error; hover shows `Promise<string>` |
+| AX-MT-3 | `pipe(JSON.parse(text), (id: string) => id.length, (n) => n + 1)` | No error; `n` hovers as `number` |
+| AX-MT-4 | Pipe Choice Guide page, EN and KO | The error example fits its code box and reads naturally |
+
 ## Pre-release review fix checks — 2026-11-07
 
 | ID | Check | Pass criterion |
@@ -118,7 +127,7 @@ Pass = every row behaves as described. Any deviation fails the release.
 | ID | Check | Steps | Pass criteria |
 |----|-------|-------|---------------|
 | MT-1 | Issue #5 reproduction | `const fn1 = (id: number) => id; const fn2 = (s: string) => s; pipe(1, fn1, fn2);` and the same with `pipeAsync`, `pipeSideEffect`, `pipeAsyncSideEffect`, `pipeSideEffectStrict` | Red squiggle on every call. Nothing resolves to `never` or `any` on hover |
-| MT-2 | Error readability (data-first) | Hover or read the error for MT-1 `pipe` | The message mentions `PipeError<number, string>` |
+| MT-2 | Error readability (data-first) | Hover or read the error for MT-1 `pipe` | Since 2026-12-22: the squiggle is on `fn2` and the message says `Type 'number' is not assignable to type 'string'` (before: `PipeError<number, string>`) |
 | MT-3 | Error readability (function-first) | `pipe(fn1, fn2)` | It errors. The message text matches whatever DC-3 decided |
 | MT-4 | Inline DX unchanged | `pipe(1, x => x + 1, x => \`${x}\`, s => s.length)` | No error. Every lambda param hover shows the concrete type. The result is `number` |
 | MT-5 | Inline → predefined | `pipe(1, x => x.toString(), (s: string) => s.length)` | No error. The result is `number` |

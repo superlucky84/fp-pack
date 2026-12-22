@@ -142,7 +142,9 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
             이전 단계의 출력을 받을 수 없는 입력 타입을 가진 단계는 컴파일
-            에러입니다. 인라인 콜백과 커리된 유틸리티는 첫 번째 인자 이후
+            에러입니다. 에러는 문제가 되는 단계에서 시작하고, 받은 타입과
+            받을 수 있는 타입을 함께 보여줍니다. Promise나 SideEffect가 맞지
+            않는 파이프에 들어오면 어떤 파이프를 써야 하는지도 알려줍니다. 인라인 콜백과 커리된 유틸리티는 첫 번째 인자 이후
             32단계까지 문맥에서 타입을 추론합니다. 더 긴 체인도 이미 타입이
             정해진 함수라면 검사하며, 긴 인라인 체인은 작은 파이프로 나누세요.
             명시적인 any나 검증되지 않은 타입 단언은 TypeScript 검사를 우회할 수 있습니다.
@@ -154,7 +156,15 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
 const toUpper = (s: string) => s.toUpperCase();
 
 pipe(1, toId, toUpper);
-// ❌ 에러: PipeError<number, string>
+//            ~~~~~~~
+// ❌ Type 'number' is not assignable to type 'string'.
+
+const load = async (id: number) => ({ name: 'Ada' });
+const greet = (user: { name: string }) => 'Hi ' + user.name;
+
+pipe(1, load, greet);
+//            ~~~~~
+// ❌ "Step 2 receives a Promise. Use pipeAsync"
 
 pipe(1, (x) => x.toString(), toUpper); // ✅ string — 인라인 → 미리 정의한 함수도 그대로 동작`}
           />
