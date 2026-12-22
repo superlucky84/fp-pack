@@ -56,7 +56,7 @@ const result = runPipeResult(
         When no step returns a SideEffect, the result is a plain <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">Promise&lt;T&gt;</code>, so there is no failure to handle.
         <br />
         <br />
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code> is for manual tuning: it does not stop at a SideEffect.
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code> does not stop at a SideEffect: the next step receives it as a value.
       </p>
     </div>
 
@@ -455,7 +455,7 @@ const correctPipeline = pipeAsyncSideEffect(
           pipeAsync →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          Async composition without early exit, for manual tuning.
+          Async composition without early exit. A SideEffect is passed on as a value.
         </p>
       </a>
 

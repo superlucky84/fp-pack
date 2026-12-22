@@ -42,6 +42,8 @@ const shared = (p: string): Record<string, Case> => ({
   'step after an inferred lambda': { code: `${p}(order, (o) => ({ id: o.id }), /*!*/toPaid)`, message: ["Property 'left' is missing"] },
   'null from the previous step': { code: `${p}(order, maybeStock, /*!*/toPaid)`, message: ["Type 'null' is not assignable to type 'Stock'"] },
   'step with two required arguments': { code: `${p}(order, toStock, /*!*/taxed)`, message: ['Step 2 needs more than one argument. Wrap it'] },
+  // The async pipes await what steps return, not the input, so no other pipe fixes this.
+  'Promise input': { code: `${p}(Promise.resolve(1), /*!*/inc)`, message: ['Step 1 receives a Promise. Await the input before the pipe"'] },
   'after from()': { code: `${p}(from(1), inc, /*!*/size)`, message: ["Type 'number' is not assignable to type 'string'"] },
   'after a generic step': { code: `${p}([1, 2, 3], first, inc, /*!*/size)`, message: ["Type 'number' is not assignable to type 'string'"] },
   'after a curried helper': { code: `${p}([1, 2, 3], map((n) => n + 1), /*!*/size)`, message: ["Type 'number[]' is not assignable to type 'string'"] },
@@ -63,6 +65,10 @@ const shared = (p: string): Record<string, Case> => ({
     message: ['PipeError<"Step 35 does not accept the value it receives", number, string>'],
   },
   'pipeWithDeps after a value': { code: `pipeWithDeps(${p})(order, (o, d: { db: string }) => o, /*!*/toPaid, toText)`, message: missing },
+  'pipeWithDeps step with three required arguments': {
+    code: `pipeWithDeps(${p})(toStock, /*!*/(s: Stock, d: { db: string }, rate: number) => s.left * rate)`,
+    message: ['"Step 2 needs more than two arguments. Wrap it: (value, deps) => step(value, deps, ...)"'],
+  },
   'pipeWithDeps function-first': { code: `pipeWithDeps(${p})(same, toStock, /*!*/toText, size)`, message: ["Property 'receipt' is missing"] },
 });
 
@@ -73,9 +79,11 @@ const cases: Record<string, Case> = {
   'pipeAsync: SideEffect from the previous step': { code: 'pipeAsync(order, reserve, /*!*/charge)', message: ['Step 2 receives a SideEffect. Use pipeAsyncSideEffect"'] },
   'pipeSideEffect: Promise from the previous step': { code: 'pipeSideEffect(order, loadStock, /*!*/toPaid)', message: ['Step 2 receives a Promise. Use pipeAsyncSideEffect"'] },
   'pipeSideEffect: async SideEffect from the previous step': { code: 'pipeSideEffect(order, reserve, /*!*/charge)', message: ['Step 2 receives a SideEffect. Use pipeAsyncSideEffect"'] },
-  // The async pipes await what steps return, not the input value.
-  'pipeAsync: Promise input': { code: 'pipeAsync(Promise.resolve(1), /*!*/inc)', message: ['Step 1 receives a Promise. Await the input before the pipe"'] },
-  'pipeAsyncSideEffect: Promise input': { code: 'pipeAsyncSideEffect(Promise.resolve(1), /*!*/inc)', message: ['Step 1 receives a Promise. Await the input before the pipe"'] },
+  // Only pipeSideEffect and pipeAsyncSideEffect stop at a SideEffect in the awaited input.
+  ...Object.fromEntries(pipes.map((p): [string, Case] => [`${p}: async SideEffect input`, {
+    code: `${p}(pipeAsyncSideEffect(order, reserve), /*!*/charge)`,
+    message: [`Step 1 receives a Promise. Await the input before the pipe${p.endsWith('SideEffect') ? '' : ' and use pipeAsyncSideEffect'}"`],
+  }])),
   // A Promise is never a SideEffect, so without await a failure would be handled as a value.
   'isSideEffect: async pipeline not awaited': {
     code: 'isSideEffect(/*!*/pipeAsyncSideEffect(order, reserve))',

@@ -9,7 +9,7 @@ choosing a pipe, so agents do not mix variants. The guidance said "`pipe`/`pipeA
 | ID | Requirement | Validation |
 |---|---|---|
 | GP-01 | One decision table covers every pipeline and its rows exclude each other: any async step → `pipeAsyncSideEffect`; all sync, one can fail → `pipeSideEffect`; all sync, none can fail → `pipe` | same table in SKILL.md, `reference/composition.md`, README and `fp-pack-full.md`, checked by `check-packed-pipe.mjs`; docs pages share `PipeDecisionTable` |
-| GP-02 | Skills, agent add-on, README, `fp-pack-full.md` and docs pages (EN/KO) contain no other rule. `pipeAsync` stays documented for manual tuning | text search; add-on page equal to the add-on, checked by `check-packed-pipe.mjs` |
+| GP-02 | Skills, agent add-on, README, `fp-pack-full.md` and docs pages (EN/KO) contain no other rule. `pipeAsync` is documented only for passing a `SideEffect` on as a value | text search; add-on page equal to the add-on, checked by `check-packed-pipe.mjs` |
 | GP-03 | One complete example with a sync failure, an async failure and the boundary compiles on TS 5.9, 6.0 and 7.0 and behaves as its comments say | packed consumer; example executed |
 | GP-04 | The diagnostics name the pipe the table names: a Promise in a sync pipe says `Use pipeAsyncSideEffect` | `pipeDiagnostics.test.ts` |
 
@@ -32,6 +32,8 @@ error of 71 broken pipelines started at the failing step in 3 cases.
 | AX-07 | A saved pipeline rejects an array helper after a stream step, which returns an iterator | `pipeDiagnostics.test.ts`; runtime check |
 | AX-08 | `runPipeResult` on the Promise of an async pipeline returns a Promise of what `runPipeResult(await promise)` returns, in types and at runtime; sync results are unchanged | `sideEffect.test.ts`; `pipeResult.type-test.ts` |
 | AX-09 | `isSideEffect` and `matchSideEffect` reject a Promise that can resolve to a `SideEffect` and say to await it; `unknown`, `any`, generic callers and other Promises are accepted as before | `pipeDiagnostics.test.ts`; `pipeResult.type-test.ts` |
+| AX-10 | When the input is a type parameter, the first step is checked against its constraint in all four pipes and `pipeWithDeps`: steps that fit compile with exact types, others are errors | `pipe.soundness.type-test.ts`; random generic calls |
+| AX-11 | Doing what a message says leads to a call that does not fail for the same step again | `pipeDiagnostics.test.ts` |
 
 Out of scope, still silent: `matchSideEffect` or `runPipeResult` called as a pipeline
 step, and a pipeline result that nobody reads.

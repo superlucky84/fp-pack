@@ -87,6 +87,13 @@ describe('SideEffect', () => {
       expect(await result).toBe('ran');
     });
 
+    it('flattens a thenable that resolves to another one', async () => {
+      const inner = Promise.resolve(SideEffect.of(() => 'ran'));
+      const nested = { then: (resolve: (value: unknown) => void) => resolve(inner) } as unknown as PromiseLike<typeof inner>;
+
+      expect(await runPipeResult(nested)).toBe('ran');
+    });
+
     it('keeps the value of a sync pipeline that ends with a Promise', async () => {
       expect(await runPipeResult(pipeSideEffect(1, async (n) => n + 1))).toBe(2);
     });

@@ -108,7 +108,7 @@ const fetchUserData = async (userId: string) => {
 };
 ```
 
-> `pipeAsync` is for manual tuning: it does not stop at a `SideEffect`. Do not choose it for new code.
+> `pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that.
 
 ## Data-last Generic Inference Caveats
 
@@ -469,7 +469,7 @@ Look at all the steps and take the first row that matches:
 | All are sync, at least one can fail | `pipeSideEffect` |
 | All are sync, none can fail | `pipe` |
 
-When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe). `pipeAsync` is for manual tuning: it does not stop at a `SideEffect`. Do not choose it for new code.
+When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe). `pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that.
 
 All pipes check every step; SideEffect pipes keep precise effect unions. Contextual inference covers 32 steps after the first argument. For longer inline chains, compose smaller pipelines; a checked fallback accepts already typed steps without inventing `any`. `pipeWithDeps` now shares those inference and validation guarantees for default and deprecated variants.
 

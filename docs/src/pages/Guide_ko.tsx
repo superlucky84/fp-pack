@@ -190,7 +190,7 @@ const fetchUserData = async (userId: string) => {
 
     <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
       <p class="text-sm md:text-base text-purple-900 dark:text-purple-100">
-        <code class="text-sm">pipeAsync</code>는 세부 동작을 직접 제어할 때 쓰는 파이프입니다. SideEffect를 만나도 멈추지 않으므로, 그 동작이 필요할 때만 사용하세요.
+        <code class="text-sm">pipeAsync</code>는 SideEffect를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
       </p>
     </div>
 
@@ -627,7 +627,7 @@ zeroArg(); // [4, 8] - 타입 에러 없음, 깔끔한 추론`}
     <PipeDecisionTable lang="ko" />
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">SideEffect</code>를 반환하는 단계가 없으면 결과는 일반 값입니다(비동기 파이프는 <code class="text-sm">Promise&lt;T&gt;</code>). <code class="text-sm">pipeAsync</code>는 세부 동작을 직접 제어할 때 쓰는 파이프로, <code class="text-sm">SideEffect</code>를 만나도 멈추지 않습니다.
+      <code class="text-sm">SideEffect</code>를 반환하는 단계가 없으면 결과는 일반 값입니다(비동기 파이프는 <code class="text-sm">Promise&lt;T&gt;</code>). <code class="text-sm">pipeAsync</code>는 <code class="text-sm">SideEffect</code>를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />

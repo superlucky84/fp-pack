@@ -79,7 +79,7 @@ const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
 
 When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe), so there is no failure to handle.
 
-`pipeAsync` is for manual tuning: it does not stop at a `SideEffect`. Do not choose it for new code. Leave existing uses alone unless asked.
+`pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that. Leave existing uses alone unless asked.
 
 ---
 
@@ -169,9 +169,9 @@ Read a pipe error in this order:
 1. The error starts at the step that does not fit. The steps before it are fine.
 2. If the message contains `PipeError<"...">`, do what the quoted text says:
    - `Step N receives a Promise. Use pipeAsyncSideEffect`: change the pipe.
-   - `Step N receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise.
+   - `Step 1 receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise. If it adds `and use pipeAsyncSideEffect`, change the pipe too.
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
-   - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`.
+   - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`. In `pipeWithDeps`: `more than two arguments`, `(value, deps) => step(value, deps, ...)`.
    - `Await the pipeline before isSideEffect` (or `matchSideEffect`): pass `await pipeline(input)`.
 3. Otherwise compare the two types in the message: the step's input and the value it receives.
    Fix that step or convert the value in a step before it. Do not cast with `as`.

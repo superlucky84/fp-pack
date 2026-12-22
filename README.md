@@ -640,7 +640,7 @@ Functions for asynchronous operations.
 
 - **pipeAsyncSideEffect** - Compose async/sync functions, stopping at the first `SideEffect`; the default when any step is async
 - **pipeAsyncSideEffectStrict** - *Deprecated* alias of `pipeAsyncSideEffect` (removed in 1.0)
-- **pipeAsync** - Compose async/sync functions without early exit (manual tuning)
+- **pipeAsync** - Compose async/sync functions without early exit; a `SideEffect` is passed on as a value
 - **pipeAsyncStrict** - *Deprecated* alias of `pipeAsync` (removed in 1.0)
 - **delay** - Wait for specified milliseconds
 - **timeout** - Execute promise with timeout limit
@@ -813,7 +813,7 @@ Look at all the steps and take the first row that matches:
 - Handle the result once, outside the pipeline, with `matchSideEffect` or `runPipeResult`.
 - If a Promise or a `SideEffect` reaches a step that does not accept it, the compile error names the pipe to use.
 
-`pipeAsync` stays available for manual tuning. It runs async steps like `pipeAsyncSideEffect` but does not stop at a `SideEffect`. The `*Strict` variants (`pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`) are deprecated aliases since 0.15.0.
+`pipeAsync` runs async steps like `pipeAsyncSideEffect` but does not stop at a `SideEffect`: the next step receives it as a value. Use it when you want that. Existing code that uses it keeps working. The `*Strict` variants (`pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`) are deprecated aliases since 0.15.0.
 
 <!-- inference-usability: golden-path -->
 ```typescript

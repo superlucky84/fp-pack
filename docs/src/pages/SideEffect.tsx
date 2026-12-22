@@ -115,9 +115,13 @@ function matchSideEffect<T, R>(
 ): R;
 
 // Execute SideEffect or return value
+type RunResult<T> =
+  T extends SideEffect<infer R> ? R
+  : T extends PromiseLike<infer V> ? Promise<Awaited<RunResult<Awaited<V>>>>
+  : T;
 function runPipeResult<R>(result: SideEffect<R>): R;
+function runPipeResult<T>(result: T): RunResult<T>;
 function runPipeResult<T, R = any>(result: PromiseLike<T | SideEffect<R>>): Promise<Awaited<T | R>>;
-function runPipeResult<T>(result: T): T extends SideEffect<infer R> ? R : T;
 function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R;`}
     />
 

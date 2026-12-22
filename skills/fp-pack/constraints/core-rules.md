@@ -1,7 +1,7 @@
 # Core Rules
 
 - Use a pipe for 2+ steps; for a single step, call the function directly.
-- Which pipe: any async step → `pipeAsyncSideEffect`; all sync and one can fail → `pipeSideEffect`; all sync and none can fail → `pipe`. Do not choose `pipeAsync` for new code.
+- Which pipe: any async step → `pipeAsyncSideEffect`; all sync and one can fail → `pipeSideEffect`; all sync and none can fail → `pipe`. Choose `pipeAsync` only to pass a `SideEffect` on as a value.
 - Every pipe checks each step; do not use the deprecated `*Strict` variants (`pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`).
 - Prefer value-first: `pipe(value, ...)` / `pipeAsyncSideEffect(value, ...)` runs immediately and improves inference (the input anchors types). Use functions-first only when you need a reusable pipeline.
 - Let pipe infer intermediate parameters; do not add assertions to silence a broken chain. Contextual inference covers 32 steps after the first argument. Compose smaller pipelines beyond that limit; longer already typed chains remain checked.

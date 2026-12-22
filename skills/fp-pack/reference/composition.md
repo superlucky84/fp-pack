@@ -51,7 +51,7 @@ const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
 
 When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe), so there is no failure to handle.
 
-`pipeAsync` is for manual tuning: it does not stop at a `SideEffect`. Do not choose it for new code. Leave existing uses alone unless asked.
+`pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that. Leave existing uses alone unless asked.
 
 ## `pipe` (all sync, none can fail)
 

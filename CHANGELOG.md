@@ -5,7 +5,7 @@
 - Skills, agent add-on, README and docs give one rule for choosing a pipe:
   `pipeAsyncSideEffect` when any step is async, `pipeSideEffect` when all steps are sync
   and one can fail, `pipe` otherwise. It replaces "`pipe`/`pipeAsync` for 99% of cases".
-  `pipeAsync` is unchanged and stays documented for manual tuning.
+  `pipeAsync` is unchanged and documented for passing a `SideEffect` on as a value.
 
 - `runPipeResult` accepts the Promise of an async pipeline and returns a Promise of
   the result, so `await runPipeResult(pipeAsyncSideEffect(...))` runs the effect.
@@ -24,7 +24,11 @@
   runtime is unchanged.
 - When the cause has a direct fix, the message says it: `Step 2 receives a Promise.
   Use pipeAsyncSideEffect`, `Step 2 receives a SideEffect. Use pipeSideEffect`,
+  `Step 1 receives a Promise. Await the input before the pipe`,
   `Step 2 needs more than one argument. Wrap it: (value) => step(value, ...)`.
+- A pipeline over a type parameter compiles when its steps fit the constraint, such as
+  `<T extends string>(x: T) => pipe(x, (s) => s.length)`. Before, `s` had no usable type
+  and correct steps were rejected. Steps that do not fit are still errors.
 - **New compile error:** `pipeAsync(promise, step)` and
   `pipeAsyncSideEffect(promise, step)` compiled when `step` accepts the resolved
   value, although the pipes await what steps return, not the input. The step

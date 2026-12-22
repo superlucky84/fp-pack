@@ -56,7 +56,7 @@ const result = runPipeResult(
         SideEffect를 반환하는 단계가 없으면 결과는 일반 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">Promise&lt;T&gt;</code>이므로 처리할 실패도 없습니다.
         <br />
         <br />
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>는 세부 동작을 직접 제어할 때 쓰는 파이프로, SideEffect를 만나도 멈추지 않습니다.
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>는 SideEffect를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다.
       </p>
     </div>
 
@@ -455,7 +455,7 @@ const correctPipeline = pipeAsyncSideEffect(
           pipeAsync →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          조기 종료 없이 비동기로 합성합니다. 세부 동작을 직접 제어할 때 사용합니다.
+          조기 종료 없이 비동기로 합성합니다. SideEffect는 다음 단계에 값으로 넘어갑니다.
         </p>
       </a>
 

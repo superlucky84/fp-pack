@@ -92,9 +92,14 @@ const result = runPipeResult(
 
     <CodeBlock
       language="typescript"
-      code={`function runPipeResult<R>(result: SideEffect<R>): R
+      code={`type RunResult<T> =
+  T extends SideEffect<infer R> ? R
+  : T extends PromiseLike<infer V> ? Promise<Awaited<RunResult<Awaited<V>>>>
+  : T;
+
+function runPipeResult<R>(result: SideEffect<R>): R
+function runPipeResult<T>(result: T): RunResult<T>
 function runPipeResult<T, R = any>(result: PromiseLike<T | SideEffect<R>>): Promise<Awaited<T | R>>
-function runPipeResult<T>(result: T): T extends SideEffect<infer R> ? R : T
 function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R`}
     />
 

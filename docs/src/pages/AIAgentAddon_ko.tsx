@@ -30,7 +30,7 @@ CODING GUIDELINES:
      1. At least one is async: \`pipeAsyncSideEffect\`
      2. All are sync, at least one can fail: \`pipeSideEffect\`
      3. All are sync, none can fail: \`pipe\`
-   - Do not choose \`pipeAsync\` for new code: it does not stop at a \`SideEffect\`
+   - Choose \`pipeAsync\` only to pass a \`SideEffect\` on as a value: it does not stop there
    - Prefer value-first: \`pipe(value, ...)\` for better type inference
    - Let pipe infer intermediate parameters; do not add assertions to silence a broken chain. Contextual inference covers 32 steps after the first argument. Compose smaller pipelines beyond that limit; longer already typed chains remain checked.
    - \`pipeWithDeps\` infers intermediate values and intersects dependency contracts. Default and deprecated variants have identical checks. Annotate the dependency contract where needed, not every value parameter.

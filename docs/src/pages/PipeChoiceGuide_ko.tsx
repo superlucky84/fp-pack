@@ -175,9 +175,9 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
           </p>
 
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            <code class="text-sm">pipeAsync</code>는 세부 동작을 직접 제어할 때 쓰는 파이프입니다. 비동기
-            단계를 똑같이 실행하지만 <code class="text-sm">SideEffect</code>를 만나도 멈추지
-            않고, 다음 단계에 데이터로 넘깁니다.
+            <code class="text-sm">pipeAsync</code>도 비동기 단계를 실행하지만{' '}
+            <code class="text-sm">SideEffect</code>를 만나도 멈추지 않고 다음 단계에 값으로
+            넘깁니다. 그 동작이 필요할 때만 사용하세요.
           </p>
         </div>
       </section>
@@ -348,7 +348,7 @@ sortedUnique(['b', 'a', 'b']); // ['a', 'b']`}
               </tr>
               <tr>
                 <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />직접 제어용
+                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />SideEffect를 넘김
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">동기, 비동기</td>
                 <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">없음: 모든 단계 실행</td>

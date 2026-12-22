@@ -190,7 +190,7 @@ const fetchUserData = async (userId: string) => {
 
     <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
       <p class="text-sm md:text-base text-purple-900 dark:text-purple-100">
-        <code class="text-sm">pipeAsync</code> is for manual tuning: it does not stop at a SideEffect. Use it only when you want that.
+        <code class="text-sm">pipeAsync</code> does not stop at a SideEffect: the next step receives it as a value. Use it only when you want that.
       </p>
     </div>
 
@@ -621,7 +621,7 @@ zeroArg(); // [4, 8] - No type errors, clean inference`}
     <PipeDecisionTable lang="en" />
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      When no step returns a <code class="text-sm">SideEffect</code>, the result is the plain value (<code class="text-sm">Promise&lt;T&gt;</code> for the async pipe). <code class="text-sm">pipeAsync</code> is for manual tuning: it does not stop at a <code class="text-sm">SideEffect</code>.
+      When no step returns a <code class="text-sm">SideEffect</code>, the result is the plain value (<code class="text-sm">Promise&lt;T&gt;</code> for the async pipe). <code class="text-sm">pipeAsync</code> does not stop at a <code class="text-sm">SideEffect</code>: the next step receives it as a value.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />

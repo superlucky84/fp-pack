@@ -93,7 +93,7 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
       For new code, use <strong>pipeAsyncSideEffect</strong> when any step is async. It stops at the first{' '}
       <strong class="font-semibold">SideEffect</strong>, and when no step returns one its result is the same plain Promise.
-      <strong> pipeAsync</strong> is for manual tuning: every step runs, and a SideEffect is passed on as data.
+      <strong> pipeAsync</strong> runs every step and passes a SideEffect on as a value. Use it only when you want that.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />

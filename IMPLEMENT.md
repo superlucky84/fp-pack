@@ -14,7 +14,7 @@ and 4 (agent benchmark) have not started.
 
 Handoff:
 
-- validation: 558 tests; type tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2 with 68
+- validation: 569 tests; type tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2 with 68
   doc examples; docs lint and build; the example gives the documented value in all eight
   places; both guards fail when a copy is changed.
 - not measured: whether agents follow the rule. That is part 4.
@@ -36,17 +36,21 @@ Branch `feat/ax-dx`, part 2 of issue #9.
 5. [x] **AX Phase 5 — Silent async misuse.** `runPipeResult` takes a Promise;
    `isSideEffect`/`matchSideEffect` reject one that can hold a `SideEffect`. Gate: AX-08
    and AX-09 tests, failing before the change.
+6. [x] **AX Phase 6 — Review fixes.** Type parameters as input, Promise input messages,
+   `pipeWithDeps` argument count, nested Promises in `runPipeResult`, wording for
+   `pipeAsync`. Gate: AX-10 and AX-11 tests, failing before the change.
 
 Handoff:
 
 - result: the error starts at the failing step in 71 of 71 cases (main: 3); average
-  message length 629 → 336 characters. All 82 cases of `pipeDiagnostics.test.ts` fail on
+  message length 629 → 337 characters. All 92 cases of `pipeDiagnostics.test.ts` fail on
   main's source.
-- validation: 558 tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
-  build; 3,000 random calls with no wrong verdict and no changed result type; 1,682 docs
-  and skills examples with the same 426 failing as on main. 36 of 8,428 variables in those
-  failing examples get another type; all depend on undeclared names or implicit `any`.
-- cost: type instantiations 333,094 → 367,915 (+10%, new tests included).
+- validation: 569 tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
+  build; 3,000 random calls with no wrong verdict and no changed result type; 1,500 random
+  calls with a type parameter as input, no wrong verdict (0.16.0 rejects all 624 correct
+  ones); 1,681 docs and skills examples from main with the same 425 failing on both. 36 of
+  8,415 variables in those failing examples get another type; all depend on undeclared names or implicit `any`.
+- cost: type instantiations 333,094 → 380,888 (+14%, new tests included).
 - async misuse: `await runPipeResult(pipeAsyncSideEffect(...))` returned the raw
   `SideEffect`, although the docs recommended exactly that call, and the form example in
   `fp-pack-full.md` never showed its validation errors. Owner decision on

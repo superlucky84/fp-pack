@@ -37,6 +37,8 @@ export const fromPendingAny = runPipeResult(pendingAny);
 export type FromPendingAny = Expect<Equal<typeof fromPendingAny, Promise<any>>>;
 export const fromAsyncEffect = runPipeResult(null! as Promise<User | SideEffect<Promise<Failure>>>);
 export type FromAsyncEffect = Expect<Equal<typeof fromAsyncEffect, Promise<User | Failure>>>;
+export const fromNested = runPipeResult(null! as PromiseLike<PromiseLike<User | SideEffect<Failure>>>);
+export type FromNested = Expect<Equal<typeof fromNested, Promise<User | Failure>>>;
 export const explicitPending = runPipeResult<User, Failure>(pending);
 export type ExplicitPending = Expect<Equal<typeof explicitPending, Promise<User | Failure>>>;
 export const syncAsyncEffect = runPipeResult(SideEffect.of(async () => 'x'));

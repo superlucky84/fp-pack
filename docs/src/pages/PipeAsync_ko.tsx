@@ -92,7 +92,7 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
       새 코드에서 비동기 단계가 있으면 <strong>pipeAsyncSideEffect</strong>를 사용하세요. 첫{' '}
       <strong class="font-semibold">SideEffect</strong>에서 멈추고, SideEffect를 반환하는 단계가 없으면 결과는 똑같이 일반 Promise입니다.
-      <strong> pipeAsync</strong>는 세부 동작을 직접 제어할 때 쓰는 파이프로, 모든 단계를 실행하고 SideEffect도 데이터로 다음 단계에 넘깁니다.
+      <strong> pipeAsync</strong>는 모든 단계를 실행하고 SideEffect도 다음 단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />

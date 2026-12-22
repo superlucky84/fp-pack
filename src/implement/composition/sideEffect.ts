@@ -51,11 +51,10 @@ export function matchSideEffect(result: unknown, handlers: MatchHandlers<any, un
   return result instanceof SideEffect ? handlers.effect(result) : handlers.value(result);
 }
 
-type EffectResult<T> = T extends SideEffect<infer R> ? R : T;
 type RunResult<T> = T extends SideEffect<infer R>
   ? R
   : T extends PromiseLike<infer V>
-    ? Promise<Awaited<EffectResult<V>>>
+    ? Promise<Awaited<RunResult<Awaited<V>>>>
     : T;
 
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>

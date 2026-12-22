@@ -57,6 +57,17 @@ types live in `src/implement/composition/pipeCheck.ts`.
   condition on the argument's own type stays unresolved for `T | SideEffect<E>` and
   rejects it. `Settled<V>` depends on a separate `V`, inferred only from a Promise, so for
   every other argument it is `unknown` and accepts. Validate AX-09.
+- [x] **AX-DC-8 — A type parameter is checked by its constraint.** Found in the review of
+  PR 10. `First` chose between `Head` and `any`. For `<T>(x: T) => pipe(x, step)` that
+  choice stays open, so TypeScript used both and the input became `any`: wrong first steps
+  compiled. The entry is `never` now, which also accepts any step in the first pass
+  (AX-DC-2). With that alone, correct steps fail as on 0.16.0, because the constraint of
+  `Head` still contains the function-first result. `Head` therefore distributes over the
+  input, which lets TypeScript put the constraint of `T` in its place. Validate AX-10.
+- [x] **AX-DC-9 — A Promise input is awaited, not solved by another pipe.** No pipe awaits
+  its input, so "Use pipeAsyncSideEffect" on step 1 led to a second error. All pipes say
+  to await it. `pipe` and `pipeAsync` add `and use pipeAsyncSideEffect` when the Promise
+  can hold a `SideEffect`. Validate AX-11.
 
 ## Pre-release review fixes design — 2026-11-07
 

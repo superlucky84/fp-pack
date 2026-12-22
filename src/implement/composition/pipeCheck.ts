@@ -30,11 +30,13 @@ type StepReturn<F> = F extends (...args: any[]) => infer R ? R : never;
 // Read a first step at its own parameter types. Reading a generic step's return type
 // directly can collapse to never (stream partials such as filter(fn) whose result
 // element depends on the input), which loses every later step's types.
-export type FirstReturn<F> = F extends (value: infer A, ...rest: infer Rest) => any
+// With P, the result is what the pipe passes on. NextValue is applied to the inferred R and
+// not around FirstReturn, so that a type parameter T reduces to `any` here; see Head.
+export type FirstReturn<F, P extends PipeName = 'pipe'> = F extends (value: infer A, ...rest: infer Rest) => any
   ? F extends (value: A, ...rest: Rest) => infer R
-    ? R
-    : StepReturn<F>
-  : StepReturn<F>;
+    ? NextValue<P, R>
+    : NextValue<P, StepReturn<F>>
+  : NextValue<P, StepReturn<F>>;
 
 /** What the next step receives from a step that returns R. */
 export type NextValue<P extends PipeName, R> = P extends 'pipe'
@@ -49,23 +51,29 @@ type Has<T, U> = [Extract<T, U>] extends [never] ? false : true;
 type StepNumber<Before extends unknown[]> = [...Before, unknown]['length'] & number;
 
 // Reasons with a direct fix. never: the compiler's own message already says it all.
+// Step 1 receives the input itself, which no pipe awaits, so another pipe does not fix a
+// Promise there.
 type Fixable<P extends PipeName, S, Received, N extends number, Unary> = S extends Unary
   ? 0 extends 1 & Received
     ? never
     : [Exclude<Awaited<Received>, Effect>] extends [StepInput<S>]
-      ? Has<Awaited<Received>, Effect> extends true
-        ? `Step ${N} receives a SideEffect. Use ${Has<Received, PromiseLike<any>> extends true
-            ? 'pipeAsyncSideEffect'
-            : P extends 'pipeAsync'
-              ? 'pipeAsyncSideEffect'
-              : 'pipeSideEffect'}`
-        : Has<Received, PromiseLike<any>> extends true
-          ? `Step ${N} receives a Promise. ${P extends 'pipeAsync' | 'pipeAsyncSideEffect'
-              ? 'Await the input before the pipe'
-              : 'Use pipeAsyncSideEffect'}`
-          : never
+      ? [Has<Received, PromiseLike<any>>, Has<Awaited<Received>, Effect>] extends [infer IsPromise, infer HasEffect]
+        ? IsPromise extends true
+          ? N extends 1
+            ? `Step 1 receives a Promise. Await the input before the pipe${HasEffect extends true
+                ? P extends 'pipe' | 'pipeAsync'
+                  ? ' and use pipeAsyncSideEffect'
+                  : ''
+                : ''}`
+            : `Step ${N} receives a ${HasEffect extends true ? 'SideEffect' : 'Promise'}. Use pipeAsyncSideEffect`
+          : HasEffect extends true
+            ? `Step ${N} receives a SideEffect. Use ${P extends 'pipeAsync' ? 'pipeAsyncSideEffect' : 'pipeSideEffect'}`
+            : never
+        : never
       : never
-  : `Step ${N} needs more than one argument. Wrap it: (value) => step(value, ...)`;
+  : Unary extends (value: never) => unknown
+    ? `Step ${N} needs more than one argument. Wrap it: (value) => step(value, ...)`
+    : `Step ${N} needs more than two arguments. Wrap it: (value, deps) => step(value, deps, ...)`;
 
 type StepError<P extends PipeName, S, Received, N extends number, Unary, Long> =
   [Fixable<P, S, Received, N, Unary>] extends [never]
@@ -98,9 +106,18 @@ type Check<
         : never
   : true;
 
-/** The value the first step receives (data-first) or the second step (function-first). */
-export type Head<P extends PipeName, I> = IsFn<I> extends true
-  ? NextValue<P, FirstReturn<I>>
+/**
+ * The value the first step receives (data-first) or the second step (function-first).
+ *
+ * Inside `<T extends string>(x: T) => pipe(x, step)` this stays unresolved, and TypeScript
+ * checks `step` against its constraint. Distributing over I makes that the constraint of T,
+ * so valid steps compile and others do not. `All` keeps a union with only some functions data.
+ */
+export type Head<P extends PipeName, I> = 0 extends 1 & I ? I : HeadOf<P, I, I>;
+type HeadOf<P extends PipeName, I, All> = I extends AnyFn
+  ? [All] extends [AnyFn]
+    ? FirstReturn<I, P>
+    : I
   : P extends 'pipeSideEffect' | 'pipeAsyncSideEffect'
     ? Exclude<I, Effect>
     : I;
@@ -121,9 +138,11 @@ type IsNotInferred<T> = 0 extends 1 & T ? false : [Extract<T, NotInferredMark>] 
 
 /**
  * The input of the first step. The indexed access is not an inference site, so the step's
- * own parameter annotation never decides the type of the first argument.
+ * own parameter annotation never decides the type of the first argument. `never` accepts any
+ * step in the first pass. `any` would do so too, but for a type parameter the access is not
+ * resolved and stands for both entries, which turned the input into `any`.
  */
-export type First<P extends PipeName, I> = [Head<P, I>, any][IsNotInferred<I> extends true ? 1 : 0];
+export type First<P extends PipeName, I> = [Head<P, I>, never][IsNotInferred<I> extends true ? 1 : 0];
 
 /**
  * The input of a later step. As a conditional type it only infers R when the step before

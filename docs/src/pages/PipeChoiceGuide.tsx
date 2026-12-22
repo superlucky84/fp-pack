@@ -175,9 +175,9 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
           </p>
 
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            <code class="text-sm">pipeAsync</code> is for manual tuning. It also runs async
-            steps, but it does not stop at a{' '}
-            <code class="text-sm">SideEffect</code>: the next step receives it as data.
+            <code class="text-sm">pipeAsync</code> also runs async steps, but it does
+            not stop at a <code class="text-sm">SideEffect</code>: the next step receives it as a
+            value. Use it only when you want that.
           </p>
         </div>
       </section>
@@ -350,7 +350,7 @@ sortedUnique(['b', 'a', 'b']); // ['a', 'b']`}
               </tr>
               <tr>
                 <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />manual tuning
+                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />passes a SideEffect on
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync and async</td>
                 <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">none: every step runs</td>
