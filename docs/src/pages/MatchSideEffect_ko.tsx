@@ -89,6 +89,11 @@ function matchSideEffect<Input, RValue, REffect>(
 ): RValue | REffect;`}
     />
 
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
+      비동기 파이프라인은 먼저 await 한 뒤 <code class="text-sm">matchSideEffect</code>에 넘기세요. Promise는 SideEffect가
+      아니므로, 실패할 수 있는 파이프라인의 Promise를 그대로 넘기면 컴파일 에러가 납니다.
+    </p>
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

@@ -29,6 +29,17 @@ types live in `src/implement/composition/pipeCheck.ts`.
 - [x] **AX-DC-5 — Do not await the input in the runtime.** `pipeAsync(promise, step)`
   could be made to work, but it would change what a step typed for a Promise receives.
   Reporting it changes no running program. Validate AX-04.
+- [x] **AX-DC-6 — `runPipeResult` follows a Promise; the other two do not.** Owner
+  decision, 2026-12-22. For `runPipeResult` both readings of a Promise give the same
+  value once awaited, so it can take the Promise of an async pipeline and the Promise a
+  sync pipeline ends with. `matchSideEffect` cannot: `value` would receive the resolved
+  value or the Promise depending on the pipeline. A Promise is anything with a `then`
+  method, as in `await` and the stream helpers, and in the types `PromiseLike`. Validate
+  AX-08.
+- [x] **AX-DC-7 — Reject the un-awaited pipeline without closing generic callers.** A
+  condition on the argument's own type stays unresolved for `T | SideEffect<E>` and
+  rejects it. `Settled<V>` depends on a separate `V`, inferred only from a Promise, so for
+  every other argument it is `unknown` and accepts. Validate AX-09.
 
 ## Pre-release review fixes design — 2026-11-07
 

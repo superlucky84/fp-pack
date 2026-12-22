@@ -11,6 +11,7 @@
 - Use `from()` only for constants or 0-arg pipelines (including function values you need to pass as data). Otherwise pass data as the first argument.
 - Use `pipeSideEffect*` only when you need early exit; otherwise use `pipe`/`pipeAsync`.
 - Never call `runPipeResult`/`matchSideEffect` inside pipelines; call at boundaries.
+- For an async pipeline: `await runPipeResult(pipeline(input))`. Await the pipeline before `isSideEffect`/`matchSideEffect`.
 - Prefer `isSideEffect` for precise narrowing; `runPipeResult` for unwrapping (pipe results are precise; use generics only for values you widened yourself).
 - `SideEffect` is an instance type: use `SideEffect<E>` (not `typeof SideEffect`).
 - If TS inference stalls in data-last generics, use `pipeHint` or a tiny wrapper.

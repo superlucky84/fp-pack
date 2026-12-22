@@ -130,6 +130,7 @@ The browser loads the TypeScript compiler only when a type check is requested.
 
   **Usage notes:**
   - Call `runPipeResult`/`matchSideEffect` **outside** the pipeline.
+  - For an async pipeline, `await runPipeResult(pipeline(input))`. Await the pipeline before `isSideEffect`/`matchSideEffect`; passing its Promise is a compile error.
   - `runPipeResult` returns the precise union (`T | E`); after `isSideEffect` it returns the effect type `E`. Only values you widen yourself (e.g. to `SideEffect<any>`) need generics.
 
 - **Immutable & Pure by default**
@@ -508,7 +509,7 @@ Functions for composing and transforming other functions.
 - **SideEffect** - Side effect container for SideEffect-aware pipelines
 - **isSideEffect** - Type guard for runtime checking whether a value is a SideEffect
 - **matchSideEffect** - Pattern match on value or SideEffect
-- **runPipeResult** - Execute SideEffect or return value (call OUTSIDE pipelines). Results of `pipeSideEffect`/`pipeAsyncSideEffect` are precise, so it returns `T | E` directly. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide explicit type parameters `runPipeResult<SuccessType, ErrorType>` to recover a safe union. When the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), `runPipeResult` returns `R`. Use `isSideEffect` for precise type narrowing.
+- **runPipeResult** - Execute SideEffect or return value (call OUTSIDE pipelines). An async pipeline's Promise gives a Promise of the result. Results of `pipeSideEffect`/`pipeAsyncSideEffect` are precise, so it returns `T | E` directly. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide explicit type parameters `runPipeResult<SuccessType, ErrorType>` to recover a safe union. When the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), `runPipeResult` returns `R`. Use `isSideEffect` for precise type narrowing.
 
 ### Control Flow
 

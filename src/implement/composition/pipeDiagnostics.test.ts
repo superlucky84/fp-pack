@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // Compiles broken pipelines and checks what the compiler tells the author:
 // `/*!*/` marks the argument on which the error must start.
 const prelude = `
-import { pipe, pipeAsync, pipeSideEffect, pipeAsyncSideEffect, pipeWithDeps, SideEffect, from, map } from './index';
+import { pipe, pipeAsync, pipeSideEffect, pipeAsyncSideEffect, pipeWithDeps, SideEffect, isSideEffect, matchSideEffect, from, map } from './index';
 import { filter as streamFilter } from './stream/index';
 type Order = { id: string; qty: number };
 type Stock = { id: string; left: number };
@@ -76,6 +76,15 @@ const cases: Record<string, Case> = {
   // The async pipes await what steps return, not the input value.
   'pipeAsync: Promise input': { code: 'pipeAsync(Promise.resolve(1), /*!*/inc)', message: ['Step 1 receives a Promise. Await the input before the pipe"'] },
   'pipeAsyncSideEffect: Promise input': { code: 'pipeAsyncSideEffect(Promise.resolve(1), /*!*/inc)', message: ['Step 1 receives a Promise. Await the input before the pipe"'] },
+  // A Promise is never a SideEffect, so without await a failure would be handled as a value.
+  'isSideEffect: async pipeline not awaited': {
+    code: 'isSideEffect(/*!*/pipeAsyncSideEffect(order, reserve))',
+    message: ['"Await the pipeline before isSideEffect"'],
+  },
+  'matchSideEffect: async pipeline not awaited': {
+    code: 'matchSideEffect(/*!*/pipeAsyncSideEffect(order, reserve), { value: (v) => v, effect: (e) => e })',
+    message: ['"Await the pipeline before matchSideEffect"'],
+  },
 };
 for (const p of pipes) for (const [name, value] of Object.entries(shared(p))) cases[`${p}: ${name}`] = value;
 

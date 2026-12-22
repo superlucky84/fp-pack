@@ -8,6 +8,8 @@
 | AX-MT-2 | Replace `pipe` with `pipeAsync` in the second example | No error; hover shows `Promise<string>` |
 | AX-MT-3 | `pipe(JSON.parse(text), (id: string) => id.length, (n) => n + 1)` | No error; `n` hovers as `number` |
 | AX-MT-4 | Pipe Choice Guide page, EN and KO | The error example fits its code box and reads naturally |
+| AX-MT-5 | `await runPipeResult(pipeAsyncSideEffect(1, async (n) => SideEffect.of(() => 'FAILED')))` in an editor and at runtime | Hover shows `string`; the value is `'FAILED'` |
+| AX-MT-6 | `isSideEffect(pipeAsyncSideEffect(...))` without `await`, where a step can fail | The error says `Await the pipeline before isSideEffect` |
 
 ## Pre-release review fix checks — 2026-11-07
 

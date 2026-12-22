@@ -12,15 +12,17 @@ error of 71 broken pipelines started at the failing step in 3 cases.
 | AX-02 | The message names the received and the accepted type | `pipeDiagnostics.test.ts` |
 | AX-03 | When the cause is the wrong pipe, a Promise input or a step with several required arguments, the message says the direct fix | `pipeDiagnostics.test.ts` |
 | AX-04 | The async pipes reject a Promise input, which they do not await | `pipeDiagnostics.test.ts`; runtime check |
-| AX-05 | Everything that compiled keeps compiling with the same types, also with `any`, `unknown` and union steps. Exceptions: AX-04 and AX-07 | existing type tests; `pipe.untyped-steps.type-test.ts`; random calls and docs examples compared with main |
+| AX-05 | Everything that compiled keeps compiling with the same types, also with `any`, `unknown` and union steps. Exceptions: AX-04, AX-07 and AX-09 | existing type tests; `pipe.untyped-steps.type-test.ts`; random calls and docs examples compared with main |
 | AX-06 | TS 5.9, 6.0 and 7.0 behave the same; type instantiations grow by less than 20% | packed consumer; `tsc --extendedDiagnostics` |
 | AX-07 | A saved pipeline rejects an array helper after a stream step, which returns an iterator | `pipeDiagnostics.test.ts`; runtime check |
+| AX-08 | `runPipeResult` on the Promise of an async pipeline returns a Promise of what `runPipeResult(await promise)` returns, in types and at runtime; sync results are unchanged | `sideEffect.test.ts`; `pipeResult.type-test.ts` |
+| AX-09 | `isSideEffect` and `matchSideEffect` reject a Promise that can resolve to a `SideEffect` and say to await it; `unknown`, `any`, generic callers and other Promises are accepted as before | `pipeDiagnostics.test.ts`; `pipeResult.type-test.ts` |
 
-Out of scope, still silent: an un-awaited async pipe passed to `isSideEffect`,
-`matchSideEffect` or `runPipeResult`; those two called as a pipeline step; a pipeline
-result that nobody reads. They need an API decision (`IMPLEMENT.md`).
+Out of scope, still silent: `matchSideEffect` or `runPipeResult` called as a pipeline
+step, and a pipeline result that nobody reads.
 
-Scope: type declarations, tests and docs. Runtime code is unchanged.
+Scope: type declarations, tests and docs. The only runtime change is AX-08, approved by
+the owner on 2026-12-22.
 
 ## Active revision — pre-release review fixes (2026-11-07)
 

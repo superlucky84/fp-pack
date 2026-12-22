@@ -206,7 +206,7 @@ const finalValue = runPipeResult(
 **Key SideEffect functions:**
 - `SideEffect.of(fn, label?)` - Create a side effect container
 - `isSideEffect(value)` - Type guard for **runtime checking** whether a value is a SideEffect
-- `runPipeResult<T, R>(result)` - Execute SideEffect or return value (call **OUTSIDE** pipelines). If the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), it returns `R`. Pipe results are precise; if you widen an input yourself to `SideEffect<any>` or `any`, the result becomes `any` unless you provide generics.
+- `runPipeResult<T, R>(result)` - Execute SideEffect or return value (call **OUTSIDE** pipelines). For an async pipeline, `await runPipeResult(pipeline(input))`. If the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), it returns `R`. Pipe results are precise; if you widen an input yourself to `SideEffect<any>` or `any`, the result becomes `any` unless you provide generics.
 - `matchSideEffect(result, { value, effect })` - Pattern match on result
 
 **Type-safe result handling:**
@@ -777,7 +777,7 @@ const updateUser = assoc('lastLogin', new Date());
 - **Pure async operations**: `pipeAsync`
 - **Error handling with SideEffect**: `pipeSideEffect` (sync) / `pipeAsyncSideEffect` (async)
 - **Type-safe result handling**: `isSideEffect` for precise type narrowing (prefer this when you need branch-specific types)
-- **Execute SideEffect**: `runPipeResult` (call OUTSIDE pipelines). If the input is narrowed to `SideEffect<R>`, it returns `R`. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide generics to recover
+- **Execute SideEffect**: `runPipeResult` (call OUTSIDE pipelines; it accepts an async pipeline's Promise). If the input is narrowed to `SideEffect<R>`, it returns `R`. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide generics to recover
 - **Large datasets**: `stream/*` functions
 - **Conditionals**: `ifElse`, `when`, `unless`, `cond`
 - **Object access**: `prop`, `propStrict`, `path`, `pick`, `omit`

@@ -13,23 +13,24 @@ comparison) and 4 (agent benchmark) have not started.
 3. [x] **AX Phase 3 — Compatibility.** `any`/`unknown`/union steps, random calls and docs
    examples compared with main. Gate: AX-05, AX-06.
 4. [x] **AX Phase 4 — Docs.** README, Pipe Choice Guide (EN/KO), skills, CHANGELOG.
-5. [ ] **AX Phase 5 — Silent async misuse.** Needs the owner's API decision (below).
+5. [x] **AX Phase 5 — Silent async misuse.** `runPipeResult` takes a Promise;
+   `isSideEffect`/`matchSideEffect` reject one that can hold a `SideEffect`. Gate: AX-08
+   and AX-09 tests, failing before the change.
 
 Handoff:
 
 - result: the error starts at the failing step in 71 of 71 cases (main: 3); average
-  message length 629 → 336 characters. All 80 cases of `pipeDiagnostics.test.ts` fail on
+  message length 629 → 336 characters. All 82 cases of `pipeDiagnostics.test.ts` fail on
   main's source.
-- validation: 548 tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
-  build; 3,000 random calls with no wrong verdict and no changed result type; 1,681 docs
-  and skills examples with the same 425 failing as on main. 36 of 8,423 variables in those
+- validation: 558 tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
+  build; 3,000 random calls with no wrong verdict and no changed result type; 1,682 docs
+  and skills examples with the same 426 failing as on main. 36 of 8,428 variables in those
   failing examples get another type; all depend on undeclared names or implicit `any`.
-- cost: type instantiations 333,094 → 363,353 (+9%, new tests included).
-- open decision: `await runPipeResult(pipeAsyncSideEffect(...))` returns the raw
-  `SideEffect`, and `isSideEffect` on an un-awaited pipe is always false, both without an
-  error. Proposal: `runPipeResult` accepts a Promise and returns `Promise<T | E>`; the
-  other two reject a Promise in their types only, because a sync pipe's value may itself
-  be a Promise.
+- cost: type instantiations 333,094 → 367,915 (+10%, new tests included).
+- async misuse: `await runPipeResult(pipeAsyncSideEffect(...))` returned the raw
+  `SideEffect`, although the docs recommended exactly that call, and the form example in
+  `fp-pack-full.md` never showed its validation errors. Owner decision on
+  2026-12-22: `runPipeResult` accepts the Promise, the other two reject it in the types.
 - known: `SideEffect.of(() => ({ code: 'INVALID' }))` widens `code` to `string`;
   `runPipeResult` as a pipeline step gives `unknown`.
 

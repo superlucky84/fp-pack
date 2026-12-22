@@ -44,6 +44,7 @@ If `fp-pack` is **not** installed, use the project's existing conventions. Do **
 - Use `from()` only for constants or 0-arg pipelines (including function values you need to pass as data). Otherwise pass data as the first argument.
 - Use `pipeSideEffect*` only when you need early exit; otherwise use `pipe`/`pipeAsync`.
 - Never call `runPipeResult`/`matchSideEffect` inside pipelines; call at boundaries.
+- For an async pipeline: `await runPipeResult(pipeline(input))`. Await the pipeline before `isSideEffect`/`matchSideEffect`.
 - Prefer `isSideEffect` for precise narrowing; `runPipeResult` for unwrapping (pipe results are precise; use generics only for values you widened yourself).
 - `SideEffect` is an instance type: use `SideEffect<E>` (not `typeof SideEffect`).
 - If TS inference stalls in data-last generics, use `pipeHint` or a tiny wrapper.
@@ -115,6 +116,7 @@ Read a pipe error in this order:
    - `Step N receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise.
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
    - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`.
+   - `Await the pipeline before isSideEffect` (or `matchSideEffect`): pass `await pipeline(input)`.
 3. Otherwise compare the two types in the message: the step's input and the value it receives.
    Fix that step or convert the value in a step before it. Do not cast with `as`.
 

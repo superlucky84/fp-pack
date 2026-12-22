@@ -41,4 +41,20 @@ const pipeline = pipeSideEffect(findUser, (user) => user.email);
 const result = runPipeResult(pipeline(input)); // outside the pipeline
 ```
 
+## Await an async pipeline before you branch on it
+
+```ts
+const pipeline = pipeAsyncSideEffect(fetchUser, checkVerified);
+
+// ❌ The Promise is never a SideEffect (compile error)
+if (isSideEffect(pipeline(id))) { /* ... */ }
+
+// ✅
+const result = await pipeline(id);
+if (isSideEffect(result)) { /* ... */ }
+
+// ✅ Unwrap in one step
+const value = await runPipeResult(pipeline(id));
+```
+
 DOM APIs are imperative by nature. Keep them outside or at the boundary (use `tap` for final effects).

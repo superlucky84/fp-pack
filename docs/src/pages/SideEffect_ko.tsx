@@ -126,6 +126,7 @@ function matchSideEffect<T, R>(
 
 // SideEffect 실행 또는 값 반환
 function runPipeResult<R>(result: SideEffect<R>): R;
+function runPipeResult<T, R = any>(result: PromiseLike<T | SideEffect<R>>): Promise<Awaited<T | R>>;
 function runPipeResult<T>(result: T): T extends SideEffect<infer R> ? R : T;
 function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R;`}
     />

@@ -23,7 +23,8 @@ export const RunPipeResult = () => (
       </strong>{' '}
       executes a SideEffect's deferred function or returns the value as-is. This function is the standard way to
       unwrap pipeline results from <code class="text-sm">pipeSideEffect</code> or <code class="text-sm">pipeAsyncSideEffect</code>.
-      It MUST be called <strong>OUTSIDE</strong> the pipeline to extract the final value.
+      It MUST be called <strong>OUTSIDE</strong> the pipeline to extract the final value. Pass it an async
+      pipeline directly and await the result: <code class="text-sm">await runPipeResult(pipeline(input))</code>.
     </p>
 
     <CodeBlock
@@ -92,6 +93,7 @@ const result = runPipeResult(
     <CodeBlock
       language="typescript"
       code={`function runPipeResult<R>(result: SideEffect<R>): R
+function runPipeResult<T, R = any>(result: PromiseLike<T | SideEffect<R>>): Promise<Awaited<T | R>>
 function runPipeResult<T>(result: T): T extends SideEffect<infer R> ? R : T
 function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R`}
     />
@@ -174,10 +176,8 @@ const fetchUserDataPipeline = pipeAsyncSideEffect(
   async (data) => validateData(data) ?? SideEffect.of(() => 'Invalid data')
 );
 
-const result = await fetchUserDataPipeline('user-123');
-
-// runPipeResult works with async results too
-const finalValue = runPipeResult(result);
+// Pass the Promise and await once. An async effect is awaited too.
+const finalValue = await runPipeResult(fetchUserDataPipeline('user-123'));
 // finalValue: UserData | string`}
     />
 

@@ -90,7 +90,8 @@ CODING GUIDELINES:
    - Use `pipeSideEffect*` / `pipeAsyncSideEffect*` for early termination
    - Effect unions are precise; do not use the deprecated `*Strict` variants
    - Wrap side effects in `SideEffect.of()`
-   - Call `runPipeResult` OUTSIDE pipelines
+   - Call `runPipeResult` OUTSIDE pipelines; for an async pipeline, `await runPipeResult(pipeline(input))`
+   - Await an async pipeline before `isSideEffect` or `matchSideEffect`
    - Use `isSideEffect` for precise type narrowing
    - Try-catch outside pipelines is acceptable; inside pipelines prefer SideEffect
 

@@ -24,6 +24,8 @@ export const RunPipeResult_ko = () => (
       는 SideEffect의 지연된 함수를 실행하거나 값을 그대로 반환합니다. 이 함수는{' '}
       <code class="text-sm">pipeSideEffect</code> 또는 <code class="text-sm">pipeAsyncSideEffect</code>의
       결과를 풀어내는 표준 방법입니다. 최종 값을 추출하기 위해 파이프라인 <strong>밖에서</strong> 반드시 호출해야 합니다.
+      비동기 파이프라인은 그대로 넘기고 결과를 await 하세요:{' '}
+      <code class="text-sm">await runPipeResult(pipeline(input))</code>.
     </p>
 
     <CodeBlock
@@ -92,6 +94,7 @@ const result = runPipeResult(
     <CodeBlock
       language="typescript"
       code={`function runPipeResult<R>(result: SideEffect<R>): R
+function runPipeResult<T, R = any>(result: PromiseLike<T | SideEffect<R>>): Promise<Awaited<T | R>>
 function runPipeResult<T>(result: T): T extends SideEffect<infer R> ? R : T
 function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R`}
     />
@@ -174,10 +177,8 @@ const fetchUserDataPipeline = pipeAsyncSideEffect(
   async (data) => validateData(data) ?? SideEffect.of(() => '데이터가 유효하지 않습니다')
 );
 
-const result = await fetchUserDataPipeline('user-123');
-
-// runPipeResult는 비동기 결과에서도 작동
-const finalValue = runPipeResult(result);
+// Promise를 그대로 넘기고 한 번만 await 하세요. 비동기 effect도 함께 기다립니다.
+const finalValue = await runPipeResult(fetchUserDataPipeline('user-123'));
 // finalValue: UserData | string`}
     />
 

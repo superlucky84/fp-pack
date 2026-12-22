@@ -8,6 +8,7 @@ Read a pipe error in this order:
    - `Step N receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise.
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
    - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`.
+   - `Await the pipeline before isSideEffect` (or `matchSideEffect`): pass `await pipeline(input)`.
 3. Otherwise compare the two types in the message: the step's input and the value it receives.
    Fix that step or convert the value in a step before it. Do not cast with `as`.
 

@@ -41,6 +41,7 @@ try {
     'src/implement/composition/boundary-inference.type-test.ts',
     'src/implement/composition/inference-hardening.type-test.ts',
     'src/implement/composition/pipe.untyped-steps.type-test.ts',
+    'src/implement/composition/pipeResult.type-test.ts',
     'src/stream/inference.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
