@@ -1,5 +1,20 @@
 # REQUIREMENTS — Inference Usability
 
+## Active feature — golden path (2026-12-22)
+
+Part 1 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): one rule for
+choosing a pipe, so agents do not mix variants. The guidance said "`pipe`/`pipeAsync` for
+99% of cases, SideEffect pipes only when needed", which left that judgement to the reader.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| GP-01 | One decision table covers every pipeline and its rows exclude each other: any async step → `pipeAsyncSideEffect`; all sync, one can fail → `pipeSideEffect`; all sync, none can fail → `pipe` | same table in SKILL.md, `reference/composition.md`, README and `fp-pack-full.md`, checked by `check-packed-pipe.mjs`; docs pages share `PipeDecisionTable` |
+| GP-02 | Skills, agent add-on, README, `fp-pack-full.md` and docs pages (EN/KO) contain no other rule. `pipeAsync` stays documented for manual tuning | text search; add-on page equal to the add-on, checked by `check-packed-pipe.mjs` |
+| GP-03 | One complete example with a sync failure, an async failure and the boundary compiles on TS 5.9, 6.0 and 7.0 and behaves as its comments say | packed consumer; example executed |
+| GP-04 | The diagnostics name the pipe the table names: a Promise in a sync pipe says `Use pipeAsyncSideEffect` | `pipeDiagnostics.test.ts` |
+
+Scope: docs, skills and the text of one diagnostic. Runtime behavior is unchanged.
+
 ## Active feature — pipe diagnostics (2026-12-22)
 
 Part 2 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): an AI agent or a

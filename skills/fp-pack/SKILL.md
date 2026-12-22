@@ -28,21 +28,77 @@ If `fp-pack` is **not** installed, use the project's existing conventions. Do **
 
 ---
 
+## Golden Path: Which Pipe to Use
+
+Look at all the steps and take the first row that matches:
+
+| Your steps | Pipe |
+|---|---|
+| At least one is async | `pipeAsyncSideEffect` |
+| All are sync, at least one can fail | `pipeSideEffect` |
+| All are sync, none can fail | `pipe` |
+
+1. A step fails by returning `SideEffect.of(() => failure)`. The pipe stops at that step. Write the failure code `as const` so its type stays exact.
+2. No pipe catches exceptions. Catch the ones you expect inside the step and return a `SideEffect`.
+3. Handle the result once, outside the pipeline. `matchSideEffect` handles success and failure separately; `runPipeResult` returns the value or the failure.
+4. Give untyped data a type where it enters: `async (res): Promise<User> => res.json()`. An `any` step turns the checks off, and the two SideEffect pipes then add `SideEffect<unknown>` to the result.
+5. Choose the pipe of a nested pipeline by the same table. A plain `pipe` is fine as a step of the other two.
+
+<!-- inference-usability: golden-path -->
+```ts
+import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
+
+type Order = { item: string; qty: number };
+
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
+
+// Sync step that can fail
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
+
+// Async step that can fail
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// Every step receives a plain value: no Promise, no SideEffect
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => `${order.qty} x ${order.item}`
+);
+
+// Boundary: handle both outcomes once
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => `Ordered ${summary}`,
+  effect: (failure) => `Rejected: ${failure.effect()}` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'
+```
+
+When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe), so there is no failure to handle.
+
+`pipeAsync` is for manual tuning: it does not stop at a `SideEffect`. Do not choose it for new code. Leave existing uses alone unless asked.
+
+---
+
 ## Core Rules (Keep In Memory)
 
-- Use `pipe`/`pipeAsync` for 2+ steps; for a single step, call the function directly.
+- Use a pipe for 2+ steps; for a single step, call the function directly.
+- Which pipe: any async step → `pipeAsyncSideEffect`; all sync and one can fail → `pipeSideEffect`; all sync and none can fail → `pipe`. Do not choose `pipeAsync` for new code.
 - Every pipe checks each step; do not use the deprecated `*Strict` variants (`pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`).
-- Prefer value-first: `pipe(value, ...)` / `pipeAsync(value, ...)` runs immediately and improves inference (the input anchors types). Use functions-first only when you need a reusable pipeline.
+- Prefer value-first: `pipe(value, ...)` / `pipeAsyncSideEffect(value, ...)` runs immediately and improves inference (the input anchors types). Use functions-first only when you need a reusable pipeline.
 - Let pipe infer intermediate parameters; do not add assertions to silence a broken chain. Contextual inference covers 32 steps after the first argument. Compose smaller pipelines beyond that limit; longer already typed chains remain checked.
 - `pipeWithDeps` infers intermediate values and intersects dependency contracts. Default and deprecated variants have identical checks. Annotate the dependency contract where needed, not every value parameter.
 - If the first arg is a function, it's treated as composition; wrap function values with `from()`.
 - Keep pipeline functions **unary**; prefer data-last, curried helpers.
 - Use `curryN(arity, fn)` for explicit default/optional/rest execution timing. Pick a valid literal count 0–32; function argument/result types infer automatically. Bind explicit receivers first.
-- Async stream predicates, flatMap callbacks and accumulators require an async/promised source; use `toAsync` for ordinary iterables. `pipeAsync` does not change the source's iterator protocol.
+- Async stream predicates, flatMap callbacks and accumulators require an async/promised source; use `toAsync` for ordinary iterables. An async pipe does not change the source's iterator protocol.
 - Anchored transforms, literal paths, defaults and readonly arrays infer directly. Do not add output-only path/flatten generics or corrective casts.
 - `map`/`filter` are for arrays/iterables, not single values.
 - Use `from()` only for constants or 0-arg pipelines (including function values you need to pass as data). Otherwise pass data as the first argument.
-- Use `pipeSideEffect*` only when you need early exit; otherwise use `pipe`/`pipeAsync`.
+- Fail by returning `SideEffect.of(() => failure)` from the step, not by throwing. Pipes do not catch exceptions.
 - Never call `runPipeResult`/`matchSideEffect` inside pipelines; call at boundaries.
 - For an async pipeline: `await runPipeResult(pipeline(input))`. Await the pipeline before `isSideEffect`/`matchSideEffect`.
 - Prefer `isSideEffect` for precise narrowing; `runPipeResult` for unwrapping (pipe results are precise; use generics only for values you widened yourself).
@@ -112,7 +168,7 @@ Read a pipe error in this order:
 
 1. The error starts at the step that does not fit. The steps before it are fine.
 2. If the message contains `PipeError<"...">`, do what the quoted text says:
-   - `Step N receives a Promise. Use pipeAsync` (or `pipeAsyncSideEffect`): change the pipe.
+   - `Step N receives a Promise. Use pipeAsyncSideEffect`: change the pipe.
    - `Step N receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise.
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
    - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`.
@@ -127,9 +183,9 @@ Then check:
 - Is every step unary? (Pipelines expect one input each.)
 - Are you using array/iterable helpers (`map`, `filter`, `reduce`) on non-arrays?
 - Did you forget a default case in `cond` (`[() => true, () => ...]`)?
-- Are you returning `SideEffect` from a `pipe` pipeline? (Use `pipeSideEffect*`.)
+- Are you returning `SideEffect` from a `pipe` pipeline? (Use `pipeSideEffect`, or `pipeAsyncSideEffect` if a step is async.)
 - Are you calling `runPipeResult` inside a pipeline? (Move it to the boundary.)
-- Are you mixing async steps in `pipe` instead of `pipeAsync`?
+- Is a step async in `pipe` or `pipeSideEffect`? (Use `pipeAsyncSideEffect`.)
 - Did a data-last generic fail to infer? (Use `pipeHint` or a tiny wrapper.)
 - Are you using `from()` for constants only, not normal input?
 - Is a DOM/imperative step inside the pipeline? (Move it to the edge or use `tap`.)
@@ -155,21 +211,26 @@ const result = pipe(
 );
 ```
 
-### Example 2: API Request with Early Exit
+### Example 2: API Request That Can Fail
 
+<!-- inference-usability: golden-path-request -->
 ```ts
 import { pipeAsyncSideEffect, SideEffect, runPipeResult } from 'fp-pack';
 
-const result = runPipeResult(
-  await pipeAsyncSideEffect(
+type User = { id: string; name: string };
+
+const result = await runPipeResult(
+  pipeAsyncSideEffect(
     'user-123',
-    async (userId: string) => {
+    async (userId) => {
       const res = await fetch(`/api/users/${userId}`);
-      return res.ok ? res : SideEffect.of(() => `HTTP ${res.status}`);
+      return res.ok
+        ? res
+        : SideEffect.of(() => ({ code: 'HTTP_ERROR' as const, status: res.status }));
     },
-    async (res) => res.json()
+    async (res): Promise<User> => res.json()
   )
-);
+); // User | { code: 'HTTP_ERROR'; status: number }
 ```
 
 ### Example 3: Value-first pipeline
@@ -188,7 +249,7 @@ const result = pipe(
 
 ## Core Composition
 
-### `pipe` (sync)
+### `pipe` (all sync, none can fail)
 
 ```ts
 import { pipe, filter, map, take } from 'fp-pack';
@@ -201,16 +262,29 @@ const result = pipe(
 );
 ```
 
-### `pipeAsync` (async)
+### `pipeSideEffect` (all sync, one can fail)
 
 ```ts
-import { pipeAsync } from 'fp-pack';
+import { pipeSideEffect, SideEffect } from 'fp-pack';
 
-const user = await pipeAsync(
+const parsePort = pipeSideEffect(
+  (text: string) => Number(text),
+  (port) => (Number.isInteger(port) ? port : SideEffect.of(() => 'NOT_A_NUMBER' as const)),
+  (port) => (port > 0 && port < 65536 ? port : SideEffect.of(() => 'OUT_OF_RANGE' as const))
+); // (text: string) => number | SideEffect<'NOT_A_NUMBER' | 'OUT_OF_RANGE'>
+```
+
+### `pipeAsyncSideEffect` (any async step)
+
+```ts
+import { pipeAsyncSideEffect } from 'fp-pack';
+
+// No step returns a SideEffect, so this is Promise<string>
+const name = await pipeAsyncSideEffect(
   userId,
   async (id: string) => fetch(`/api/users/${id}`),
-  async (res) => res.json(),
-  (data) => data.user
+  async (res): Promise<{ user: User }> => res.json(),
+  (data) => data.user.name
 );
 ```
 
@@ -257,19 +331,18 @@ If you prefer, a tiny wrapper like `(values) => zip([1, 2, 3], values)` works to
 
 ---
 
-## SideEffect Pattern (Use Only When Needed)
+## SideEffect Pattern
 
-Most code should use `pipe` / `pipeAsync`. Use SideEffect-aware pipes only when you need **early termination**:
-- validation pipelines that should stop early
-- recoverable errors you want to model as data
-- branching flows where you want to short-circuit
+A step that can fail returns a `SideEffect`. The pipe stops there, and the result type is the union of the success value and every failure:
+- validation that should stop early
+- failures the caller has to handle, such as missing data or a declined payment
+- expected exceptions, caught inside the step that raises them
 
-### SideEffect-aware pipes
-- `pipeSideEffect` / `pipeAsyncSideEffect`: stop at the first `SideEffect`; the result carries the precise effect union (plain `T` when no step can return a `SideEffect`)
-- `pipeSideEffectStrict` / `pipeAsyncSideEffectStrict`: deprecated aliases — do not use
+`pipeSideEffect` is for sync steps and `pipeAsyncSideEffect` for pipelines with an async step. `pipeSideEffectStrict` / `pipeAsyncSideEffectStrict` are deprecated aliases — do not use them.
 
 ### Key functions
 - `SideEffect.of(effectFn, label?)`
+- `matchSideEffect(result, { value, effect })` (handle both outcomes; **outside** pipelines)
 - `isSideEffect(value)` (type guard)
 - `runPipeResult(result)` (execute effect or return value; **outside** pipelines)
 
@@ -327,8 +400,8 @@ const result = pipe(
 ## Available Functions (Quick Index)
 
 ### Composition
-- `pipe`, `pipeAsync`
-- SideEffect-aware: `pipeSideEffect`, `pipeAsyncSideEffect`
+- `pipe`, `pipeSideEffect`, `pipeAsyncSideEffect`
+- Manual tuning (async, no early exit): `pipeAsync`
 - Deprecated aliases (do not use): `pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`
 - Utilities: `from`, `tap`, `tap0`, `once`, `memoize`, `identity`, `constant`, `curry`, `compose`
 - SideEffect helpers: `SideEffect`, `isSideEffect`, `matchSideEffect`, `runPipeResult`
@@ -375,13 +448,13 @@ const result = pipe(
 ### Boundary handling
 
 ```ts
-const pipeline = pipeSideEffect(validate, process);
+const pipeline = pipeAsyncSideEffect(validate, save);
 
-export const handler = (data) => {
-  const result = pipeline(data);
-  if (isSideEffect(result)) return runPipeResult(result);
-  return result;
-};
+export const handler = async (data: Input) =>
+  matchSideEffect(await pipeline(data), {
+    value: (saved) => ({ status: 200, body: saved }),
+    effect: (failure) => ({ status: 400, body: { error: failure.effect() } })
+  });
 ```
 
 ### Value-first execution
@@ -427,11 +500,9 @@ const updateAccount = pipe(
 
 ## Decision Guide
 
-- Is everything sync and pure? → `pipe`
-- Any step async? → `pipeAsync`
-- Need early-exit? → `pipeSideEffect` / `pipeAsyncSideEffect` (effect unions are precise)
+- Which pipe? → the table in "Golden Path"
 - Only one step? → call the function directly (no `pipe`)
-- Handling result at boundary? → `isSideEffect` for branching, `runPipeResult` to unwrap
+- Handling the result at the boundary? → `matchSideEffect` for both outcomes, `runPipeResult` to unwrap, `isSideEffect` for an early `return`
 - Large/unbounded/iterable data? → `fp-pack/stream`
 
 ---
@@ -439,8 +510,8 @@ const updateAccount = pipe(
 ## Import Paths
 
 - Main: `import { pipe, map, filter } from 'fp-pack'`
-- SideEffect: `import { pipeSideEffect, SideEffect } from 'fp-pack'`
-- Async: `import { pipeAsync, retry, timeout } from 'fp-pack'`
+- SideEffect: `import { pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect, runPipeResult } from 'fp-pack'`
+- Async helpers: `import { retry, timeout } from 'fp-pack'`
 - Stream: `import { map, filter, toArray } from 'fp-pack/stream'`
 
 ---
@@ -461,4 +532,4 @@ If TypeScript inference is stuck or you need to verify a function signature:
 
 ## Summary
 
-Default to value-first `pipe` / `pipeAsync` for inference, keep helpers data-last and unary, switch to `stream/*` when laziness matters, and reserve SideEffect-aware pipelines for true early-exit flows. Use functions-first only for reusable pipelines. Use `isSideEffect` for precise narrowing and call `runPipeResult` only at the boundary.
+Choose the pipe from the steps: any async step → `pipeAsyncSideEffect`, all sync and one can fail → `pipeSideEffect`, otherwise `pipe`. Fail by returning `SideEffect.of(...)` and handle the result once at the boundary with `matchSideEffect` or `runPipeResult`. Pass the value first for inference, use functions-first only for reusable pipelines, keep helpers data-last and unary, and switch to `stream/*` when laziness matters.

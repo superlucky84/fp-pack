@@ -57,27 +57,17 @@ runPipeResult(
         <span class="font-medium">✅ SideEffect는 언제 사용하나요?</span>
         <br />
         <br />
-        <strong>기본 선택: <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> 또는 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>를 사용하세요</strong>
+        실패할 수 있는 단계에서, 호출한 쪽이 처리해야 하는 실패를 알릴 때 반환합니다. 검증 실패, 데이터 없음, 결제 거절, 단계 안에서 잡은 예상된 예외가 여기에 해당합니다.
         <br />
         <br />
-        대부분의 데이터 변환은 순수하며 SideEffect 처리가 필요하지 않습니다.{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> 또는{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>로 시작하고,{' '}
-        <strong>실제로 아래가 필요할 때만 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code> /{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>로 전환하세요</strong>:
-        <br />
-        • 검증 기반 조기 종료
-        <br />
-        • 부수 효과가 있는 에러 처리 (로깅, 토스트 등)
-        <br />
-        • 옵셔널 체이닝 패턴
+        이런 단계가 있으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code>를, 비동기 단계도 있으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>를 사용하세요. 모두 동기이고 실패하는 단계가 없으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code>로 충분합니다.
       </p>
     </div>
 
     <CodeBlock
       language="typescript"
-      code={`// ✅ 좋음: 99%의 경우 - pipe 사용 (순수 변환)
-import { pipeSideEffect, pipe, map, filter, sort } from 'fp-pack';
+      code={`// 모두 동기이고 실패하는 단계가 없음: pipe
+import { pipe, map, filter, sort } from 'fp-pack';
 
 const processData = pipe(
   filter(isValid),
@@ -85,8 +75,8 @@ const processData = pipe(
   sort(byDate)
 );
 
-// ✅ 좋음: SideEffect가 필요할 때만 - pipeSideEffect 사용
-import { pipeSideEffect, SideEffect } from 'fp-pack';
+// 모두 동기이고 실패할 수 있는 단계가 있음: pipeSideEffect
+import { pipeSideEffect } from 'fp-pack';
 
 const processWithValidation = pipeSideEffect(
   validateOrStop,  // 조기 종료를 위해 SideEffect를 반환할 수 있음
@@ -411,8 +401,8 @@ if (isSideEffect(literalResult)) {
         <br />
         <br />
         결과에 SideEffect가 남아 있을 수 있다면 SideEffect-aware 파이프로 합성하세요.
-        경계에서 effect를 처리하거나 타입 가드로 제외한 뒤에는 일반 값을 pipe나
-        pipeAsync에 전달할 수 있습니다.
+        경계에서 effect를 처리하거나 타입 가드로 제외한 뒤에는, 다음 파이프를 그 단계들에
+        맞춰 다시 고르면 됩니다.
       </p>
     </div>
 

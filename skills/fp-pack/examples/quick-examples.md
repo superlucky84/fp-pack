@@ -14,21 +14,26 @@ const result = pipe(
 );
 ```
 
-## Example 2: API Request with Early Exit
+## Example 2: API Request That Can Fail
 
+<!-- inference-usability: golden-path-request -->
 ```ts
 import { pipeAsyncSideEffect, SideEffect, runPipeResult } from 'fp-pack';
 
-const result = runPipeResult(
-  await pipeAsyncSideEffect(
+type User = { id: string; name: string };
+
+const result = await runPipeResult(
+  pipeAsyncSideEffect(
     'user-123',
-    async (userId: string) => {
+    async (userId) => {
       const res = await fetch(`/api/users/${userId}`);
-      return res.ok ? res : SideEffect.of(() => `HTTP ${res.status}`);
+      return res.ok
+        ? res
+        : SideEffect.of(() => ({ code: 'HTTP_ERROR' as const, status: res.status }));
     },
-    async (res) => res.json()
+    async (res): Promise<User> => res.json()
   )
-);
+); // User | { code: 'HTTP_ERROR'; status: number }
 ```
 
 ## Example 3: Value-first pipeline

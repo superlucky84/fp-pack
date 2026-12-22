@@ -1,9 +1,29 @@
 # IMPLEMENT — Inference Usability
 
+## Active feature — golden path (2026-12-22)
+
+Branch `feat/ax-dx`, part 1 of issue #9, after part 2 below. Parts 3 (README comparison)
+and 4 (agent benchmark) have not started.
+
+1. [x] **GP Phase 1 — Rule and skills.** Decision table, five rules and one example in
+   SKILL.md; split skill files and the agent add-on follow it. Gate: GP-01, GP-03.
+2. [x] **GP Phase 2 — Docs.** README, `fp-pack-full.md`, Pipe Choice Guide, Guide,
+   SideEffect Guide, the pipe pages and the AI agent pages, EN and KO. Gate: GP-02.
+3. [x] **GP Phase 3 — Diagnostics and guard.** Promise message; table and add-on
+   comparison in `check-packed-pipe.mjs`. Gate: GP-04, guard failing on a changed copy.
+
+Handoff:
+
+- validation: 558 tests; type tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2 with 68
+  doc examples; docs lint and build; the example gives the documented value in all eight
+  places; both guards fail when a copy is changed.
+- not measured: whether agents follow the rule. That is part 4.
+- left for part 3: the top of the README and the home page still present `pipe` and
+  `pipeAsync` first. API pages for other functions keep their `pipeAsync` examples.
+
 ## Active feature — pipe diagnostics (2026-12-22)
 
-Branch `feat/ax-dx`, part 2 of issue #9. Parts 1 (golden path docs and skills), 3 (README
-comparison) and 4 (agent benchmark) have not started.
+Branch `feat/ax-dx`, part 2 of issue #9.
 
 1. [x] **AX Phase 1 — Measure.** 71 broken pipelines on main: where the error starts and
    what it says.

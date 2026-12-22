@@ -67,7 +67,7 @@ const shared = (p: string): Record<string, Case> => ({
 });
 
 const cases: Record<string, Case> = {
-  'pipe: Promise from the previous step': { code: 'pipe(order, loadStock, /*!*/toPaid)', message: ['Step 2 receives a Promise. Use pipeAsync"'] },
+  'pipe: Promise from the previous step': { code: 'pipe(order, loadStock, /*!*/toPaid)', message: ['Step 2 receives a Promise. Use pipeAsyncSideEffect"'] },
   'pipe: SideEffect from the previous step': { code: 'pipe(order, validate, /*!*/toStock)', message: ['Step 2 receives a SideEffect. Use pipeSideEffect"'] },
   'pipe: async SideEffect from the previous step': { code: 'pipe(order, reserve, /*!*/charge)', message: ['Step 2 receives a SideEffect. Use pipeAsyncSideEffect"'] },
   'pipeAsync: SideEffect from the previous step': { code: 'pipeAsync(order, reserve, /*!*/charge)', message: ['Step 2 receives a SideEffect. Use pipeAsyncSideEffect"'] },

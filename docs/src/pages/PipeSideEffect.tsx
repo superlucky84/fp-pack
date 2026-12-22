@@ -55,19 +55,16 @@ runPipeResult(
         <span class="font-medium">✅ When to use pipeSideEffect?</span>
         <br />
         <br />
-        <strong>Default choice: Use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code></strong>
+        All steps are sync and at least one can fail.
         <br />
         <br />
-        Most data transformations don't need SideEffect. Start with{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> for pure transformations, and{' '}
-        <strong>only use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code> when you actually need</strong>{' '}
-        early termination or error handling with side effects.
+        If no step can fail, use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code>. If any step is async, use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>.
       </p>
     </div>
 
     <CodeBlock
       language="typescript"
-      code={`// ✅ GOOD: 99% of cases - use pipe (pure transformations)
+      code={`// All sync, no step can fail: pipe
 import { pipe, map, filter } from 'fp-pack';
 
 const processData = pipe(
@@ -76,8 +73,8 @@ const processData = pipe(
   map(transform)
 );
 
-// ✅ GOOD: Only when SideEffect needed - use pipeSideEffect
-import { pipeSideEffect, SideEffect } from 'fp-pack';
+// All sync, a step can fail: pipeSideEffect
+import { pipeSideEffect, runPipeResult } from 'fp-pack';
 
 const result = runPipeResult(
   pipeSideEffect(

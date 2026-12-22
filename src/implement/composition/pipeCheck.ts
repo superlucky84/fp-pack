@@ -62,7 +62,7 @@ type Fixable<P extends PipeName, S, Received, N extends number, Unary> = S exten
         : Has<Received, PromiseLike<any>> extends true
           ? `Step ${N} receives a Promise. ${P extends 'pipeAsync' | 'pipeAsyncSideEffect'
               ? 'Await the input before the pipe'
-              : `Use ${P extends 'pipeSideEffect' ? 'pipeAsyncSideEffect' : 'pipeAsync'}`}`
+              : 'Use pipeAsyncSideEffect'}`
           : never
       : never
   : `Step ${N} needs more than one argument. Wrap it: (value) => step(value, ...)`;

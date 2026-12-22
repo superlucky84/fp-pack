@@ -1,11 +1,18 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Golden path checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| GP-MT-1 | Pipe Choice Guide, Guide section 3 and SideEffect Guide, EN and KO, on desktop and phone width | The same three rows; table and code box fit; the text reads naturally |
+| GP-MT-2 | Ask an agent that uses the skill for a sync validator, an async loader that cannot fail and an async workflow that can | `pipeSideEffect`, `pipeAsyncSideEffect`, `pipeAsyncSideEffect`; no `pipeAsync` |
+
 ## Pipe diagnostics checks — 2026-12-22
 
 | ID | Check | Pass criterion |
 |---|---|---|
-| AX-MT-1 | In an editor on TS 5.9 and TS 7.0, the two failing examples of the Pipe Choice Guide | The squiggle is on `toUpper` / `greet` only; the second message contains `Step 2 receives a Promise. Use pipeAsync` |
-| AX-MT-2 | Replace `pipe` with `pipeAsync` in the second example | No error; hover shows `Promise<string>` |
+| AX-MT-1 | In an editor on TS 5.9 and TS 7.0, the two failing examples of the Pipe Choice Guide | The squiggle is on `toUpper` / `greet` only; the second message contains `Step 2 receives a Promise. Use pipeAsyncSideEffect` |
+| AX-MT-2 | Replace `pipe` with `pipeAsyncSideEffect` in the second example | No error; hover shows `Promise<string>` |
 | AX-MT-3 | `pipe(JSON.parse(text), (id: string) => id.length, (n) => n + 1)` | No error; `n` hovers as `number` |
 | AX-MT-4 | Pipe Choice Guide page, EN and KO | The error example fits its code box and reads naturally |
 | AX-MT-5 | `await runPipeResult(pipeAsyncSideEffect(1, async (n) => SideEffect.of(() => 'FAILED')))` in an editor and at runtime | Hover shows `string`; the value is `'FAILED'` |

@@ -322,11 +322,11 @@ const result = runPipeResult(
       <ul class="space-y-2 text-sm md:text-base text-green-800 dark:text-green-200">
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>순수 변환에는 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipe</code>/<code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsync</code>, SideEffect가 포함되면 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeSideEffect</code>/<code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsyncSideEffect</code> 사용</span>
+          <span>한 가지 규칙으로 파이프 선택: 비동기 단계가 있으면 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsyncSideEffect</code>, 동기 단계가 실패할 수 있으면 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeSideEffect</code>, 그 밖에는 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipe</code></span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>try-catch 대신 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">SideEffect</code> 패턴 사용</span>
+          <span>예상되는 실패는 <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">SideEffect.of(...)</code>로 반환하고 경계에서 한 번만 처리</span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>

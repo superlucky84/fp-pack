@@ -322,11 +322,11 @@ const result = runPipeResult(
       <ul class="space-y-2 text-sm md:text-base text-green-800 dark:text-green-200">
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>Default to using <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipe</code>/<code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsync</code> for pure transformations, and switch to <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeSideEffect</code>/<code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsyncSideEffect</code> when SideEffect is involved</span>
+          <span>Choose the pipe by one rule: <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsyncSideEffect</code> with any async step, <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeSideEffect</code> when a sync step can fail, <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipe</code> otherwise</span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>Use the <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">SideEffect</code> pattern instead of try-catch</span>
+          <span>Return <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">SideEffect.of(...)</code> for expected failures and handle them once at the boundary</span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>

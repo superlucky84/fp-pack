@@ -1,4 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
+import { PipeDecisionTable } from '@/components/PipeDecisionTable';
 
 export const SideEffectGuide = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -23,13 +24,15 @@ export const SideEffectGuide = () => (
         <li>Side effects that should happen once and halt the flow</li>
       </ul>
       <p class="text-sm text-green-700 dark:text-green-300 m-0">
-        <strong>Note:</strong> For normal error handling, plain <code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">pipe</code>/<code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">pipeAsync</code> with try/catch is still fine.
+        <strong>Note:</strong> Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">SideEffect</code>; let unexpected ones propagate.
       </p>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-6">
-      Choose the Right Variant
+      Choose the Pipe
     </h2>
+
+    <PipeDecisionTable lang="en" />
 
     <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-6 border border-gray-200 dark:border-gray-700 mb-8">
       <ul class="space-y-4 text-sm md:text-base text-gray-700 dark:text-gray-300">
@@ -42,7 +45,7 @@ export const SideEffectGuide = () => (
         <li class="flex items-start">
           <span class="text-purple-500 mr-3 mt-1">▸</span>
           <div>
-            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">pipeAsyncSideEffect</code>: the same for async steps (each step receives the awaited value).
+            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">pipeAsyncSideEffect</code>: the same when any step is async (each step receives the awaited value).
           </div>
         </li>
       </ul>
@@ -100,7 +103,10 @@ if (isSideEffect(result)) {
       language="typescript"
       code={`import { pipeAsyncSideEffect, SideEffect } from 'fp-pack';
 
-const fetchUser = (id: number) => fetch(\`/api/users/\${id}\`).then(res => res.json());
+type User = { id: number; name: string };
+
+const fetchUser = (id: number): Promise<User | null> =>
+  fetch(\`/api/users/\${id}\`).then(res => res.json());
 
 const loadUser = pipeAsyncSideEffect(
   fetchUser,

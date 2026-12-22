@@ -4,7 +4,7 @@ Read a pipe error in this order:
 
 1. The error starts at the step that does not fit. The steps before it are fine.
 2. If the message contains `PipeError<"...">`, do what the quoted text says:
-   - `Step N receives a Promise. Use pipeAsync` (or `pipeAsyncSideEffect`): change the pipe.
+   - `Step N receives a Promise. Use pipeAsyncSideEffect`: change the pipe.
    - `Step N receives a Promise. Await the input before the pipe`: pass `await value`, not a Promise.
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
    - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`.
@@ -19,9 +19,9 @@ Then check:
 - Is every step unary? (Pipelines expect one input each.)
 - Are you using array/iterable helpers (`map`, `filter`, `reduce`) on non-arrays?
 - Did you forget a default case in `cond` (`[() => true, () => ...]`)?
-- Are you returning `SideEffect` from a `pipe` pipeline? (Use `pipeSideEffect*`.)
+- Are you returning `SideEffect` from a `pipe` pipeline? (Use `pipeSideEffect`, or `pipeAsyncSideEffect` if a step is async.)
 - Are you calling `runPipeResult` inside a pipeline? (Move it to the boundary.)
-- Are you mixing async steps in `pipe` instead of `pipeAsync`?
+- Is a step async in `pipe` or `pipeSideEffect`? (Use `pipeAsyncSideEffect`.)
 - Did a data-last generic fail to infer? (Use `pipeHint` or a tiny wrapper.)
 - Are you using `from()` for constants only, not normal input?
 - Is a DOM/imperative step inside the pipeline? (Move it to the edge or use `tap`.)

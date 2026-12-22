@@ -55,19 +55,16 @@ runPipeResult(
         <span class="font-medium">✅ pipeSideEffect는 언제 사용하나요?</span>
         <br />
         <br />
-        <strong>기본 선택: <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code>를 사용하세요</strong>
+        모든 단계가 동기이고, 실패할 수 있는 단계가 있을 때 사용합니다.
         <br />
         <br />
-        대부분의 데이터 변환에는 SideEffect가 필요하지 않습니다. 순수 변환에는{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code>로 시작하고,{' '}
-        <strong>조기 종료나 부수 효과가 있는 에러 처리가 실제로 필요할 때만{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code>를 사용하세요</strong>.
+        실패하는 단계가 없으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code>를, 비동기 단계가 하나라도 있으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>를 사용하세요.
       </p>
     </div>
 
     <CodeBlock
       language="typescript"
-      code={`// ✅ 좋음: 99%의 경우 - pipe 사용 (순수 변환)
+      code={`// 모두 동기이고 실패하는 단계가 없음: pipe
 import { pipe, map, filter } from 'fp-pack';
 
 const processData = pipe(
@@ -76,8 +73,8 @@ const processData = pipe(
   map(transform)
 );
 
-// ✅ 좋음: SideEffect가 필요할 때만 - pipeSideEffect 사용
-import { pipeSideEffect, SideEffect } from 'fp-pack';
+// 모두 동기이고 실패할 수 있는 단계가 있음: pipeSideEffect
+import { pipeSideEffect, runPipeResult } from 'fp-pack';
 
 const result = runPipeResult(
   pipeSideEffect(

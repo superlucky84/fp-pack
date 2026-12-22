@@ -1,5 +1,22 @@
 # fp-pack Design Document
 
+## Golden path design — 2026-12-22
+
+- [x] **GP-DC-1 — Sync failures use `pipeSideEffect`.** Owner decision, 2026-12-22. The
+  issue sends every fallible workflow to `pipeAsyncSideEffect`, which would make sync code
+  return a Promise. The third row costs little: it depends only on whether a step is
+  async, and the compiler names the pipe to switch to. Validate GP-01.
+- [x] **GP-DC-2 — `pipeAsyncSideEffect` for all async steps, fallible or not.** With no
+  `SideEffect` its result is the same plain `Promise<T>` as `pipeAsync`, and adding a
+  failure later does not change the pipe. One difference remains: after an `any` step the
+  result includes `SideEffect<unknown>`, because `any` could hold one. The rules therefore
+  ask for a type where untyped data enters. Validate GP-01/GP-03.
+- [x] **GP-DC-3 — Diagnostics follow the table.** `pipe` with a Promise said `Use
+  pipeAsync`, which sent an agent to a pipe the table does not contain. Validate GP-04.
+- [x] **GP-DC-4 — The packed check compares the copies.** The add-on page had
+  fallen behind the add-on: three lines were missing and one was outdated. Validate
+  GP-01/GP-02.
+
 ## Pipe diagnostics design — 2026-12-22
 
 Supersedes the signatures and `PipeError` of the Pipe Soundness Revision below. Shared
