@@ -1,5 +1,20 @@
 # REQUIREMENTS — Inference Usability
 
+## Active feature — error pipeline comparison (2026-12-22)
+
+Part 3 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): the README and the
+home page open with a real workflow and its typed failures, next to three alternatives.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| CMP-01 | One workflow (validate, stock, payment, receipt) in `try/catch`, neverthrow, Effect and fp-pack, each in the style of its own documentation, with the same replies, the same service calls and the same behavior on an unexpected exception | `examples/order-workflow`: `npm test` |
+| CMP-02 | Every statement in the comparison table can be reproduced, and the page says where the others are the better choice | `npm run measure`; review |
+| CMP-03 | README and home page (EN/KO) show the tested files unchanged | README compared in `check-packed-pipe.mjs`; the docs import the files |
+| CMP-04 | A reader learns that one function is enough to start, also when its callers expect exceptions | `throwing.ts` and its test |
+| CMP-05 | The library and its workspace do not depend on neverthrow or Effect | `pnpm-lock.yaml` unchanged |
+
+Scope: README, home page and the example folder. The library is unchanged.
+
 ## Active release — 0.17.0 (2026-12-22)
 
 Owner decision: PR 10 (golden path and pipe diagnostics) is released as 0.17.0. It is a

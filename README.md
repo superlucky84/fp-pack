@@ -3,33 +3,264 @@
 
   # fp-pack
 
-  **A practical functional toolkit for JavaScript and TypeScript.**
+  **Typed error pipelines for TypeScript, written as plain functions.**
 </div>
 
-The core philosophy of `fp-pack` is simple: **if you know functions, pipes, and currying, you're ready to use it.** It's a pipe-first toolkit for everyday code—approachable, zero-deps, and tree-shakeable.
+A step returns its value, or `SideEffect.of(...)` when it fails. The pipe stops at the first
+failure, and the result type lists every failure that can happen. A value that succeeds is
+never wrapped.
 
-**No complex monads. No wrapper ceremony.** Just plain functions that compose naturally, with an optional `SideEffect` pattern for early exits and error handling.
+<!-- order-workflow: fp-pack -->
+```typescript
+import { SideEffect, matchSideEffect, pipeAsyncSideEffect } from 'fp-pack';
+import { STATUS, chargeCard, getStock, sendEmail } from './services.ts';
+import type { Order, Reply } from './services.ts';
 
-At a glance:
-- **Composition-first** APIs centered around `pipe` / `pipeAsync`.
-- **TypeScript-native** utilities with strong inference (pipelines often work without manual type annotations).
-- **SideEffect pattern** for early exits and error handling — write normal functions, mark exceptional paths with `SideEffect.of()`, and let the pipeline handle the rest. No monad wrappers required.
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
 
-If you want functional composition without a lot of ceremony, `fp-pack` is designed to be a practical starting point that still scales to larger codebases.
+const checkStock = async (order: Order) =>
+  (await getStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
 
+const charge = async (order: Order) => {
+  const payment = await chargeCard(order.card, order.qty);
+  return payment.ok
+    ? { ...order, receipt: payment.receipt }
+    : SideEffect.of(() => 'CARD_DECLINED' as const);
+};
 
----
+const notify = async (paid: Order & { receipt: string }) => {
+  await sendEmail(paid.email, paid.receipt);
+  return paid.receipt;
+};
+
+export const placeOrder = pipeAsyncSideEffect(
+  validate,
+  checkStock,
+  charge,
+  notify
+);
+// (order: Order) => Promise<
+//   string | SideEffect<'INVALID_QTY' | 'OUT_OF_STOCK' | 'CARD_DECLINED'>
+// >
+
+export const handle = async (order: Order): Promise<Reply> =>
+  matchSideEffect(await placeOrder(order), {
+    value: (receipt) => ({ status: 200, body: receipt }),
+    effect: (failure) => {
+      const code = failure.effect();
+      return { status: STATUS[code], body: code };
+    },
+  });
+```
+
+`getStock`, `chargeCard` and `sendEmail` are ordinary async functions
+([services.ts](examples/order-workflow/src/services.ts)). When a step starts to fail in a new
+way, `handle` stops compiling until `STATUS` has an entry for that failure.
 
 <div align="center">
 
-### 📚 [**Full Documentation**](https://superlucky84.github.io/fp-pack/)
+### 📚 [**Full Documentation**](https://superlucky84.github.io/fp-pack/) · 🧪 [**Playground**](https://superlucky84.github.io/fp-pack/#/playground)
 
 </div>
+
+---
+
+## The Same Workflow, Four Ways
+
+Validate the order, check the stock, charge the card, send the receipt. All four versions are
+in [examples/order-workflow](examples/order-workflow) and pass the same tests.
+
+| | `try/catch` | neverthrow 8.2 | Effect 4.2 | fp-pack |
+|---|---|---|---|---|
+| `placeOrder` returns | `Promise<string>` | `ResultAsync<string, Failure>` | `Effect<string, Failure>` | `Promise<string \| SideEffect<Failure>>` |
+| A step returns | a value, or throws | `Result` or `ResultAsync` | `Effect` | a value, or `SideEffect` |
+| Using the result without a check | compiles | compile error | compile error ¹ | compile error |
+| A new failure that `handle` does not know | compiles ² | compile error | compile error | compile error |
+| This example bundled, min + gzip | 0.5 kB | 2.3 kB | 34 kB | 0.7 kB |
+
+¹ Until `Effect.runPromise`, which turns a failure back into a rejection.<br />
+² `OrderError` only accepts known codes, but nothing makes a step throw an `OrderError`.
+
+<details>
+<summary><code>try/catch</code></summary>
+
+<!-- order-workflow: try-catch -->
+```typescript
+import { STATUS, chargeCard, getStock, sendEmail } from './services.ts';
+import type { Order, Reply } from './services.ts';
+
+class OrderError extends Error {
+  code: keyof typeof STATUS;
+  constructor(code: keyof typeof STATUS) {
+    super(code);
+    this.code = code;
+  }
+}
+
+export async function placeOrder(order: Order) {
+  if (order.qty <= 0) throw new OrderError('INVALID_QTY');
+  const stock = await getStock(order.item);
+  if (stock < order.qty) throw new OrderError('OUT_OF_STOCK');
+  const payment = await chargeCard(order.card, order.qty);
+  if (!payment.ok) throw new OrderError('CARD_DECLINED');
+  await sendEmail(order.email, payment.receipt);
+  return payment.receipt;
+}
+// (order: Order) => Promise<string>
+
+export async function handle(order: Order): Promise<Reply> {
+  try {
+    return { status: 200, body: await placeOrder(order) };
+  } catch (error) {
+    if (error instanceof OrderError) {
+      return { status: STATUS[error.code], body: error.code };
+    }
+    throw error;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>neverthrow</summary>
+
+<!-- order-workflow: neverthrow -->
+```typescript
+import { ResultAsync, err, ok, okAsync } from 'neverthrow';
+import { STATUS, chargeCard, getStock, sendEmail } from './services.ts';
+import type { Order, Reply } from './services.ts';
+
+const validate = (order: Order) =>
+  order.qty > 0 ? ok(order) : err('INVALID_QTY' as const);
+
+const checkStock = (order: Order) =>
+  ResultAsync.fromSafePromise(getStock(order.item)).andThen((stock) =>
+    stock >= order.qty ? ok(order) : err('OUT_OF_STOCK' as const)
+  );
+
+const charge = (order: Order) =>
+  ResultAsync.fromSafePromise(chargeCard(order.card, order.qty)).andThen(
+    (payment) =>
+      payment.ok
+        ? ok({ ...order, receipt: payment.receipt })
+        : err('CARD_DECLINED' as const)
+  );
+
+const notify = (paid: Order & { receipt: string }) =>
+  ResultAsync.fromSafePromise(sendEmail(paid.email, paid.receipt)).map(
+    () => paid.receipt
+  );
+
+export const placeOrder = (order: Order) =>
+  okAsync(order)
+    .andThen(validate)
+    .andThen(checkStock)
+    .andThen(charge)
+    .andThen(notify);
+// (order: Order) => ResultAsync<
+//   string,
+//   'INVALID_QTY' | 'OUT_OF_STOCK' | 'CARD_DECLINED'
+// >
+
+export const handle = (order: Order): Promise<Reply> =>
+  placeOrder(order).match(
+    (receipt) => ({ status: 200, body: receipt }),
+    (code) => ({ status: STATUS[code], body: code })
+  );
+```
+
+</details>
+
+<details>
+<summary>Effect</summary>
+
+<!-- order-workflow: effect -->
+```typescript
+import { Effect } from 'effect';
+import { STATUS, chargeCard, getStock, sendEmail } from './services.ts';
+import type { Order, Reply } from './services.ts';
+
+export const placeOrder = Effect.fn('placeOrder')(function* (order: Order) {
+  if (order.qty <= 0) return yield* Effect.fail('INVALID_QTY' as const);
+  const stock = yield* Effect.promise(() => getStock(order.item));
+  if (stock < order.qty) return yield* Effect.fail('OUT_OF_STOCK' as const);
+  const payment = yield* Effect.promise(() =>
+    chargeCard(order.card, order.qty)
+  );
+  if (!payment.ok) return yield* Effect.fail('CARD_DECLINED' as const);
+  yield* Effect.promise(() => sendEmail(order.email, payment.receipt));
+  return payment.receipt;
+});
+// (order: Order) => Effect<
+//   string,
+//   'INVALID_QTY' | 'OUT_OF_STOCK' | 'CARD_DECLINED'
+// >
+
+export const handle = (order: Order): Promise<Reply> =>
+  placeOrder(order).pipe(
+    Effect.match({
+      onSuccess: (receipt) => ({ status: 200, body: receipt }),
+      onFailure: (code) => ({ status: STATUS[code], body: code }),
+    }),
+    Effect.runPromise
+  );
+```
+
+</details>
+
+**Which one fits?**
+
+- `try/catch` is the shortest. It is enough when callers do not need to tell failures apart.
+- neverthrow fits when you want results as objects with methods such as `map`, `mapErr` and
+  `orElse`.
+- Effect also covers retries, concurrency, dependency injection and tracing. It fits when you
+  want those across a whole codebase.
+- fp-pack fits when you want typed failures and keep writing functions and Promises.
+
+In all four, an exception that no step expects rejects the Promise, and the compiler does not
+notice a result that nobody reads.
+
+### Start with One Function
+
+`placeOrder` is a function that takes an order and returns a Promise, so nothing around it has
+to change. Use it in one API handler and leave the rest as it is. If the callers expect
+exceptions, throw at the boundary:
+
+<!-- order-workflow: throwing -->
+```typescript
+import { matchSideEffect } from 'fp-pack';
+import { placeOrder } from './fp-pack.ts';
+import { STATUS, HttpError, type Order } from './services.ts';
+
+// For callers that expect exceptions
+export const placeOrderOrThrow = async (order: Order) =>
+  matchSideEffect(await placeOrder(order), {
+    value: (receipt) => receipt,
+    effect: (failure) => {
+      throw new HttpError(STATUS[failure.effect()]);
+    },
+  });
+// (order: Order) => Promise<string>
+```
+
+### Also in the Box
+
+- Curried helpers for arrays, objects, strings and control flow, made for `pipe`
+- Lazy `stream/*` functions for large or async data
+- Zero dependencies; all of `fp-pack` is about 5 kB min + gzip, and unused functions are
+  tree-shaken
+- [Skills for AI coding agents](#ai-agent-skills-optional), and compile errors that name the
+  step and the fix
 
 ---
 
 ## Table of Contents
 
+- [The Same Workflow, Four Ways](#the-same-workflow-four-ways)
 - [Interactive Playground](#interactive-playground)
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
@@ -93,8 +324,10 @@ The browser loads the TypeScript compiler only when a type check is requested.
 
 ## Why fp-pack?
 
+The core philosophy is simple: **if you know functions, pipes, and currying, you're ready to use it.**
+
 - 🔄 **Pipe-First Philosophy**
-  Built around `pipe` and `pipeAsync` for clean, left-to-right function composition.
+  Clean, left-to-right function composition, with [one rule](#choosing-a-pipe) for choosing the pipe.
 
 - ⚡ **SideEffect Pattern**
   Handle errors and side effects declaratively in SideEffect-aware pipelines. Use `pipeSideEffect` / `pipeAsyncSideEffect` to short-circuit on `SideEffect` without breaking composition. Focus on business logic, not error plumbing. Effect types stay precise: the result carries the exact union of everything that can short-circuit.

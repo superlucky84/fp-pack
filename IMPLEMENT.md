@@ -1,5 +1,24 @@
 # IMPLEMENT — Inference Usability
 
+## Active feature — error pipeline comparison (2026-12-22)
+
+Branch `feat/readme-comparison`, part 3 of issue #9. Part 4 (agent benchmark) has not started.
+
+1. [x] **CMP Phase 1 — Four versions.** `examples/order-workflow` with neverthrow 8.2.0 and
+   Effect 4.2.1. Gate: CMP-01, CMP-05.
+2. [x] **CMP Phase 2 — README and home page.** Shared `OrderWorkflow` component; older cards
+   that presented `pipeAsync` first now follow the pipe rule. Gate: CMP-02 to CMP-04.
+
+Handoff:
+
+- validation: 21 example tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
+  build; home page at 1280 and 390 px; the README check fails when a block is changed.
+- update: after changing an example file, copy it into its README block. After changing a
+  version, run `npm run measure` and update the table in README and `OrderWorkflow.tsx`.
+- found: with `moduleResolution` `NodeNext` or `Node16` no name of fp-pack resolves, because
+  the published declarations import without file extensions. 0.14.0 has the same problem.
+  Not fixed in this branch.
+
 ## Active release — 0.17.0 (2026-12-22)
 
 1. [x] **REL Phase 5 — Version 0.17.0.** package.json, CHANGELOG heading and README

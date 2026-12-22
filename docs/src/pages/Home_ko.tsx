@@ -1,5 +1,6 @@
 import { navigateTo } from '@/store';
 import { CodeBlock } from '@/components/CodeBlock';
+import { OrderWorkflow } from '@/components/OrderWorkflow';
 
 export const Home_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -8,8 +9,10 @@ export const Home_ko = () => (
     </h1>
 
     <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-      JavaScript와 TypeScript를 위한 실용적인 함수형 도구 키트. 함수, 파이프, 커리만 알면 바로 사용할 수 있습니다.
+      어떤 실패가 있는지 타입으로 드러나는 TypeScript 파이프라인. 평범한 함수로 작성합니다.
     </p>
+
+    <OrderWorkflow lang="ko" />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
@@ -27,7 +30,7 @@ export const Home_ko = () => (
         <span class="text-blue-500 font-bold mr-3 text-2xl">🔄</span>
         <div>
           <strong class="text-lg">파이프 우선 합성</strong>
-          <p class="mt-1">깔끔하고 왼쪽에서 오른쪽으로 흐르는 데이터 변환을 위해 <code class="text-sm">pipe</code>와 <code class="text-sm">pipeAsync</code>를 중심으로 설계. 개발자들이 이미 알고 있는 표준 파이프라인 패턴을 따릅니다.</p>
+          <p class="mt-1">데이터가 왼쪽에서 오른쪽으로 흐르는 깔끔한 변환. 함수, 파이프, 커리만 알면 바로 사용할 수 있습니다.</p>
         </div>
       </li>
       <li class="flex items-start">
@@ -41,7 +44,7 @@ export const Home_ko = () => (
         <span class="text-orange-500 font-bold mr-3 text-2xl">🔀</span>
         <div>
           <strong class="text-lg">비동기 일급 지원</strong>
-          <p class="mt-1"><code class="text-sm">pipeAsync</code>로 비동기 흐름 제어를 실용적이고 합성 가능하게 만듭니다. 파이프라인 내에서 동기와 비동기 함수를 자연스럽게 섞어 사용할 수 있습니다.</p>
+          <p class="mt-1"><code class="text-sm">pipeAsyncSideEffect</code> 파이프라인에는 동기 함수와 비동기 함수를 함께 넣을 수 있습니다. 각 단계는 이전 단계의 await된 값을 받습니다.</p>
         </div>
       </li>
       <li class="flex items-start">
@@ -105,7 +108,7 @@ export const Home_ko = () => (
           표준 파이프 연산
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          <code class="text-xs md:text-sm">pipe</code> / <code class="text-xs md:text-sm">pipeAsync</code>는 순수한 함수 합성 도구입니다. 타입 추론을 위해
+          <code class="text-xs md:text-sm">pipe</code>는 모든 단계가 동기이고 실패하지 않을 때 쓰는 함수 합성 도구입니다. 타입 추론을 위해
           <code class="text-xs md:text-sm">pipe(data, ...)</code> 형태를 우선 사용하세요. 모든 단계가 타입 검사되므로, 타입이 맞지 않는 단계는 컴파일 에러가 됩니다.
         </p>
         <CodeBlock
@@ -132,7 +135,7 @@ process(); // [2, 4]`}
           에러 처리를 위한 SideEffect
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          래퍼 오버헤드 없는 모나딕 합성. <code class="text-xs md:text-sm">SideEffect</code>로 <code class="text-xs md:text-sm">pipeSideEffect</code>/<code class="text-xs md:text-sm">pipeAsyncSideEffect</code> 파이프라인에서 깔끔한 에러 처리—비즈니스 로직만, 인프라 코드는 없이. effect 유니온도 정확하게 추적됩니다.
+          성공한 값은 일반 값 그대로입니다. 실패한 단계가 <code class="text-xs md:text-sm">SideEffect</code>를 반환하면 <code class="text-xs md:text-sm">pipeSideEffect</code>/<code class="text-xs md:text-sm">pipeAsyncSideEffect</code> 파이프라인이 멈춥니다. 결과 타입은 값과 모든 실패의 정확한 유니온입니다.
         </p>
         <CodeBlock
           language="typescript"
@@ -153,19 +156,21 @@ process(); // [2, 4]`}
 
       <div class="block p-4 md:p-6 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-lg border border-orange-200 dark:border-orange-800 overflow-hidden">
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2 md:mb-3">
-          pipeAsync로 비동기 파이프라인
+          pipeAsyncSideEffect로 비동기 파이프라인
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          비동기 연산을 자연스럽게 합성합니다. 같은 파이프라인에서 동기와 비동기 함수를 혼합 사용 가능.
+          같은 파이프라인에서 동기 함수와 비동기 함수를 함께 쓸 수 있습니다. 실패하는 단계가 없으면 결과는 일반 Promise입니다.
         </p>
         <CodeBlock
           language="typescript"
-          code={`const user = await pipeAsync(
+          code={`type User = { id: string; name: string };
+
+const user = await pipeAsyncSideEffect(
   userId,
-  async (id) => fetch(\`/api/\${id}\`),
-  (res) => res.json(),
+  async (id: string) => fetch(\`/api/\${id}\`),
+  async (res): Promise<{ user: User }> => res.json(),
   (data) => data.user
-);`}
+); // User`}
         />
       </div>
 

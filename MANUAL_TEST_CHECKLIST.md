@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Error pipeline comparison checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| CMP-MT-1 | README on GitHub and on npm | Table, folded versions and links to `examples/order-workflow` work |
+| CMP-MT-2 | Home page EN and KO, desktop and phone, dark mode | Code, table and folded versions are readable; the text reads naturally |
+
 ## Release 0.17.0 checks — 2026-12-22
 
 | ID | Check | Pass criterion |

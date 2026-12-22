@@ -1,5 +1,18 @@
 # fp-pack Design Document
 
+## Error pipeline comparison design — 2026-12-22
+
+- [x] **CMP-DC-1 — Facts instead of judgements.** The table says what each version returns,
+  what the compiler reports for two mistakes and how large the bundle is. `try/catch` is the
+  shortest version and the text says so. Validate CMP-02.
+- [x] **CMP-DC-2 — Services return expected failures.** A declined card is a value, as in an
+  HTTP API, so no version needs to convert an exception. Validate CMP-01.
+- [x] **CMP-DC-3 — The example is outside the pnpm workspace.** Effect alone installs 88 MB.
+  The folder pins its versions and installs the published fp-pack; the packed check compiles
+  the fp-pack version against the current build. Validate CMP-03/CMP-05.
+- [x] **CMP-DC-4 — One visible version, three folded.** Four code blocks in a row would move
+  the comparison table out of sight. Validate CMP-02.
+
 ## Golden path design — 2026-12-22
 
 - [x] **GP-DC-1 — Sync failures use `pipeSideEffect`.** Owner decision, 2026-12-22. The
