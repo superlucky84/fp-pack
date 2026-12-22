@@ -1,4 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
+import { PipeDecisionTable } from '@/components/PipeDecisionTable';
 
 export const SideEffectGuide_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -23,13 +24,15 @@ export const SideEffectGuide_ko = () => (
         <li>부수 효과를 실행하고 흐름을 멈춰야 하는 경우</li>
       </ul>
       <p class="text-sm text-green-700 dark:text-green-300 m-0">
-        <strong>참고:</strong> 일반적인 에러 처리는 <code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">pipe</code>/<code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">pipeAsync</code>와 try/catch로 충분합니다.
+        <strong>참고:</strong> 파이프는 예외를 잡지 않습니다. 예상되는 예외는 단계 안에서 잡아 <code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">SideEffect</code>로 반환하고, 예상하지 못한 예외는 그대로 전파되게 두세요.
       </p>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-6">
-      변형 선택 가이드
+      파이프 선택
     </h2>
+
+    <PipeDecisionTable lang="ko" />
 
     <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-6 border border-gray-200 dark:border-gray-700 mb-8">
       <ul class="space-y-4 text-sm md:text-base text-gray-700 dark:text-gray-300">
@@ -42,7 +45,7 @@ export const SideEffectGuide_ko = () => (
         <li class="flex items-start">
           <span class="text-purple-500 mr-3 mt-1">▸</span>
           <div>
-            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">pipeAsyncSideEffect</code>: 비동기 단계를 위한 같은 파이프라인 (각 단계는 await된 값을 받음).
+            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">pipeAsyncSideEffect</code>: 비동기 단계가 하나라도 있을 때 쓰는 같은 파이프라인 (각 단계는 await된 값을 받음).
           </div>
         </li>
       </ul>
@@ -101,7 +104,10 @@ if (isSideEffect(result)) {
       language="typescript"
       code={`import { pipeAsyncSideEffect, SideEffect } from 'fp-pack';
 
-const fetchUser = (id: number) => fetch(\`/api/users/\${id}\`).then(res => res.json());
+type User = { id: number; name: string };
+
+const fetchUser = (id: number): Promise<User | null> =>
+  fetch(\`/api/users/\${id}\`).then(res => res.json());
 
 const loadUser = pipeAsyncSideEffect(
   fetchUser,

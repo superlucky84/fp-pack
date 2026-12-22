@@ -89,6 +89,11 @@ function matchSideEffect<Input, RValue, REffect>(
 ): RValue | REffect;`}
     />
 
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
+      Await an async pipeline before you call <code class="text-sm">matchSideEffect</code>. A Promise is never a SideEffect,
+      so passing the Promise of a pipeline that can fail is a compile error.
+    </p>
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

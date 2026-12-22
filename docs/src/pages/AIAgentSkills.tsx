@@ -34,11 +34,10 @@ export const AIAgentSkills = () => (
     </p>
 
     <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      <li>Prefer value-first <code class="text-sm">pipe(data, ...)</code>/<code class="text-sm">pipeAsync(data, ...)</code> for inference</li>
-      <li>Default to using <code class="text-sm">pipe</code>/<code class="text-sm">pipeAsync</code> for pure transformations</li>
-      <li>Use <code class="text-sm">pipeSideEffect</code>/<code class="text-sm">pipeAsyncSideEffect</code> when SideEffect is involved</li>
+      <li>Choose the pipe by one rule: <code class="text-sm">pipeAsyncSideEffect</code> with any async step, <code class="text-sm">pipeSideEffect</code> when a sync step can fail, <code class="text-sm">pipe</code> otherwise</li>
+      <li>Prefer value-first <code class="text-sm">pipe(data, ...)</code> for inference</li>
       <li>All pipes check every step and keep precise effect unions; the <code class="text-sm">*Strict</code> variants are deprecated aliases</li>
-      <li>Use the <code class="text-sm">SideEffect</code> pattern instead of try-catch</li>
+      <li>Return <code class="text-sm">SideEffect.of(...)</code> for expected failures and handle them once with <code class="text-sm">matchSideEffect</code> or <code class="text-sm">runPipeResult</code></li>
       <li>Prefer <code class="text-sm">stream/*</code> functions for large datasets</li>
       <li>Write declarative, functional code using fp-pack utilities</li>
     </ul>
@@ -117,8 +116,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
 
 **Non-negotiable rules:**
 - Prefer \`pipe(data, ...)\` for inference; use \`from(value)\` for zero-arg pipelines (avoid \`() => value\`)
-- Use \`pipeSideEffect\` for SideEffect handling, NOT \`pipe\`
-- Call \`runPipeResult\` OUTSIDE pipelines, NEVER inside
+- Any async step: \`pipeAsyncSideEffect\`. All sync, one can fail: \`pipeSideEffect\`. Otherwise: \`pipe\`
+- Call \`matchSideEffect\` / \`runPipeResult\` OUTSIDE pipelines, NEVER inside
 - Use immutable operations, NO mutations
 
 **This is not optional - violating these patterns will break the codebase.**`}

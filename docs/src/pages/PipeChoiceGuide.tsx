@@ -1,4 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
+import { PipeDecisionTable } from '@/components/PipeDecisionTable';
 
 export const PipeChoiceGuide = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -7,7 +8,7 @@ export const PipeChoiceGuide = () => (
         Choosing Your Pipe
       </h1>
       <p class="text-xl text-gray-600 dark:text-gray-400 leading-relaxed">
-        Two questions, four pipes — type safety is built in
+        Two questions, three pipes — type safety is built in
       </p>
     </div>
 
@@ -16,10 +17,59 @@ export const PipeChoiceGuide = () => (
         Since <strong>0.15.0</strong> every pipe checks each step at compile
         time <em>and</em> keeps TypeScript&apos;s natural inference. You no
         longer trade inference for safety, so choosing a pipe comes down to two
-        questions: <strong>is it async?</strong> and{' '}
-        <strong>can it exit early?</strong>
+        questions: <strong>is any step async?</strong> and{' '}
+        <strong>can any step fail?</strong>
       </p>
     </div>
+
+    <section class="mb-10">
+      <h2 class="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
+        Which pipe to use
+      </h2>
+      <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+        Look at all the steps and take the first row that matches:
+      </p>
+      <PipeDecisionTable lang="en" />
+      <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-6">
+        <li>A step fails by returning <code class="text-sm">SideEffect.of(() =&gt; failure)</code>. The pipe stops at that step.</li>
+        <li>Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="text-sm">SideEffect</code>.</li>
+        <li>Handle the result once, outside the pipeline: <code class="text-sm">matchSideEffect</code> handles success and failure separately, <code class="text-sm">runPipeResult</code> returns the value or the failure.</li>
+        <li>Choose the pipe of a nested pipeline by the same table. A plain <code class="text-sm">pipe</code> is fine as a step of the other two.</li>
+      </ul>
+      {/* inference-usability: golden-path */}
+      <CodeBlock
+        language="typescript"
+        code={`import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
+
+type Order = { item: string; qty: number };
+
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
+
+// Sync step that can fail
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
+
+// Async step that can fail
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// Every step receives a plain value: no Promise, no SideEffect
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => \`\${order.qty} x \${order.item}\`
+);
+
+// Boundary: handle both outcomes once
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => \`Ordered \${summary}\`,
+  effect: (failure) => \`Rejected: \${failure.effect()}\` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'`}
+      />
+    </section>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-8">
       Inference-friendly use remains the priority. Ordinary pipelines infer
@@ -40,14 +90,14 @@ export const PipeChoiceGuide = () => (
           </div>
           <div class="flex-1">
             <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-0">
-              Can the pipeline exit early?
+              Can a step fail?
             </h3>
           </div>
         </div>
 
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            Early exit is an explicit choice in fp-pack. A plain{' '}
+            A step that can fail needs a pipe that stops. A plain{' '}
             <code class="text-sm">pipe</code> never short-circuits — every step
             runs and every value, including a{' '}
             <code class="text-sm">SideEffect</code>, is passed along as data. A{' '}
@@ -62,14 +112,14 @@ export const PipeChoiceGuide = () => (
             language="typescript"
             code={`import { pipe, pipeSideEffect, SideEffect, runPipeResult } from 'fp-pack';
 
-// No early exit: every step always runs
+// No step can fail: every step always runs
 const toLabel = pipe(
   (user: User) => user.name,
   (name) => name.trim(),
   (name) => \`@\${name}\`
 );
 
-// Early exit: stops at the first SideEffect, handled once at the boundary
+// A step can fail: stops at the first SideEffect, handled once at the boundary
 const findEmail = pipeSideEffect(
   (id: string) => users.get(id) ?? SideEffect.of(() => 'NOT_FOUND' as const),
   (user) => user.email ?? SideEffect.of(() => 'NO_EMAIL' as const),
@@ -110,18 +160,24 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
           </div>
           <div class="flex-1">
             <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-0">
-              Is it async?
+              Is a step async?
             </h3>
           </div>
         </div>
 
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            If any step returns a <code class="text-sm">Promise</code>, use the
-            async counterpart: <code class="text-sm">pipeAsync</code> or{' '}
-            <code class="text-sm">pipeAsyncSideEffect</code>. Each step receives
-            the awaited value of the previous one, and the pipeline always
-            returns a <code class="text-sm">Promise</code>.
+            If any step returns a <code class="text-sm">Promise</code>, use{' '}
+            <code class="text-sm">pipeAsyncSideEffect</code>, whether or not a step can fail.
+            Each step receives the awaited value of the previous one. When no
+            step returns a <code class="text-sm">SideEffect</code>, the result is a plain{' '}
+            <code class="text-sm">Promise&lt;T&gt;</code>, so there is no failure to handle.
+          </p>
+
+          <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <code class="text-sm">pipeAsync</code> also runs async steps, but it does
+            not stop at a <code class="text-sm">SideEffect</code>: the next step receives it as a
+            value. Use it only when you want that.
           </p>
         </div>
       </section>
@@ -142,7 +198,10 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
             A step whose input does not accept the previous step&apos;s output
-            is a compile error. Inline callbacks and curried helpers receive
+            is a compile error. The error starts at that step and names the
+            type it receives and the type it accepts. When a Promise or a
+            SideEffect reaches the wrong pipe, it also names the pipe to use.
+            Inline callbacks and curried helpers receive
             contextual types through 32 steps after the first argument.
             Longer chains of already typed functions use a checked fallback;
             split longer inline chains to keep inference. Explicit any and
@@ -155,7 +214,15 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
 const toUpper = (s: string) => s.toUpperCase();
 
 pipe(1, toId, toUpper);
-// ❌ Error: PipeError<number, string>
+//            ~~~~~~~
+// ❌ Type 'number' is not assignable to type 'string'.
+
+const load = async (id: number) => ({ name: 'Ada' });
+const greet = (user: { name: string }) => 'Hi ' + user.name;
+
+pipe(1, load, greet);
+//            ~~~~~
+// ❌ "Step 2 receives a Promise. Use pipeAsyncSideEffect"
 
 pipe(1, (x) => x.toString(), toUpper); // ✅ string — inline → pre-defined just works`}
           />
@@ -242,51 +309,52 @@ sortedUnique(['b', 'a', 'b']); // ['a', 'b']`}
           <table class="min-w-full">
             <thead class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-850">
               <tr>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-                  &nbsp;
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  Pipe
                 </th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-                  Sync
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  Steps
                 </th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-                  Async
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  Early exit
+                </th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  Result
                 </th>
               </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
-              <tr class="hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-colors">
-                <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  <strong>No early exit</strong>
-                  <br />
-                  every step runs
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeAsyncSideEffect</code>
                 </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
-                    pipe
-                  </code>
-                </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
-                    pipeAsync
-                  </code>
-                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync and async</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">stops at the first SideEffect</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">Promise&lt;T | SideEffect&lt;E&gt;&gt;</code>, or <code class="text-xs">Promise&lt;T&gt;</code> when no step can fail</td>
               </tr>
-              <tr class="hover:bg-purple-50 dark:hover:bg-purple-950/20 transition-colors">
-                <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  <strong>Early exit</strong>
-                  <br />
-                  stops at the first SideEffect
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeSideEffect</code>
                 </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">
-                    pipeSideEffect
-                  </code>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">stops at the first SideEffect</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">T | SideEffect&lt;E&gt;</code>, or <code class="text-xs">T</code> when no step can fail</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipe</code>
                 </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">
-                    pipeAsyncSideEffect
-                  </code>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">none: every step runs</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">T</code></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />passes a SideEffect on
                 </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync and async</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">none: every step runs</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">Promise&lt;T&gt;</code></td>
               </tr>
             </tbody>
           </table>

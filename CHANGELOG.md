@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.17.0
+
+- Skills, agent add-on, README and docs give one rule for choosing a pipe:
+  `pipeAsyncSideEffect` when any step is async, `pipeSideEffect` when all steps are sync
+  and one can fail, `pipe` otherwise. It replaces "`pipe`/`pipeAsync` for 99% of cases".
+  `pipeAsync` is unchanged and documented for passing a `SideEffect` on as a value.
+- `runPipeResult` accepts the Promise of an async pipeline and returns a Promise of
+  the result, so `await runPipeResult(pipeAsyncSideEffect(...))` runs the effect.
+  Before, it returned the Promise unchanged and the awaited result could still be a
+  `SideEffect` whose effect never ran. `runPipeResult(await pipeline)` works as before.
+  Any value with a `then` method counts as a Promise, as with `await`, so a lazy query
+  builder passed to `runPipeResult` now runs and comes back as a Promise.
+- **New compile error:** `isSideEffect` and `matchSideEffect` reject the Promise of a
+  pipeline that can produce a `SideEffect`. They treated it as a success. Await the
+  pipeline first. A Promise without a `SideEffect` inside is still accepted.
+- A type error in `pipe`, `pipeAsync`, `pipeSideEffect`, `pipeAsyncSideEffect` and
+  `pipeWithDeps` now starts at the step that does not accept its input. Before, a
+  step's own parameter type could change what the previous step was inferred to
+  return, so the error often pointed at a correct step or at the whole call. The
+  runtime is unchanged.
+- When the cause has a direct fix, the message says it: `Step 2 receives a Promise.
+  Use pipeAsyncSideEffect`, `Step 2 receives a SideEffect. Use pipeSideEffect`,
+  `Step 1 receives a Promise. Await the input before the pipe`,
+  `Step 2 needs more than one argument. Wrap it: (value) => step(value, ...)`.
+- A pipeline over a type parameter compiles when its steps fit the constraint, such as
+  `<T extends string>(x: T) => pipe(x, (s) => s.length)`. Before, `s` had no usable type
+  and correct steps were rejected. Steps that do not fit are still errors.
+- **New compile error:** `pipeAsync(promise, step)` and
+  `pipeAsyncSideEffect(promise, step)` compiled when `step` accepts the resolved
+  value, although the pipes await what steps return, not the input. The step
+  received the Promise itself. Pass `await promise`, or start with a function that
+  returns the Promise.
+- **New compile error:** a saved pipeline with an array helper after a stream step,
+  such as `pipe(streamFilter((s: string) => s !== ''), map((s: string) => s.length))`,
+  compiled although the array helper receives an iterator. It throws on engines
+  without iterator helpers and otherwise returns an iterator typed as an array. Use
+  the `fp-pack/stream` helper, or put `toArray` before the array helper.
+- `pipe<Input>(input, step)` with only the first type argument now compiles; the
+  result is `unknown`. Infer every type argument to keep the result type.
+
 ## 0.16.0
 
 - Add an EN/KO interactive playground with six experiments, 21 checked runtime

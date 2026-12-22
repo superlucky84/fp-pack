@@ -40,6 +40,8 @@ try {
     'src/implement/composition/data-inference.type-test.ts',
     'src/implement/composition/boundary-inference.type-test.ts',
     'src/implement/composition/inference-hardening.type-test.ts',
+    'src/implement/composition/pipe.untyped-steps.type-test.ts',
+    'src/implement/composition/pipeResult.type-test.ts',
     'src/stream/inference.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
@@ -53,16 +55,31 @@ try {
   });
   // Compile the marked, user-facing examples verbatim against the installed API.
   const pages = join(root, 'docs/src/pages');
-  const docSources = [join(root, 'README.md'), ...readdirSync(pages).filter(p => p.endsWith('.tsx')).map(p => join(pages, p))];
+  const skill = join(root, 'skills/fp-pack');
+  const skillFiles = ['SKILL.md', 'examples/quick-examples.md', 'reference/composition.md'].map(p => join(skill, p));
+  const docSources = [join(root, 'README.md'), ...skillFiles, ...readdirSync(pages).filter(p => p.endsWith('.tsx')).map(p => join(pages, p))];
+  // Agents and people must read the same rule for choosing a pipe.
+  const markdown = path => readFileSync(path, 'utf8');
+  const decisionTable = path => markdown(path).match(/\| Your steps \| Pipe \|\n(?:\|.*\n)+/)?.[0];
+  const table = decisionTable(skillFiles[0]);
+  assert.ok(table?.includes('`pipeAsyncSideEffect`'), 'Missing pipe decision table in SKILL.md');
+  for (const path of [skillFiles[2], join(root, 'README.md'), join(root, 'fp-pack-full.md')]) {
+    assert.equal(decisionTable(path), table, `Different pipe decision table in ${path}`);
+  }
+  const addon = markdown(join(root, 'fp-pack-agent-addon.md')).match(/\(Copy-Paste Block\)\n\n```\n([\s\S]*?)\n```/)[1];
+  for (const page of ['AIAgentAddon.tsx', 'AIAgentAddon_ko.tsx']) {
+    assert.ok(markdown(join(pages, page)).replaceAll('\\`', '`').includes(addon), `${page} differs from fp-pack-agent-addon.md`);
+  }
   let exampleCount = 0;
   for (const path of docSources) {
     const content = readFileSync(path, 'utf8');
     const pattern = path.endsWith('.md')
       ? /<!-- inference-usability:[^\n]* -->\s*```(?:typescript|ts)\n([\s\S]*?)```/g
-      : /\{\/\* inference-usability:[^\n]* \*\/\}\s*<CodeBlock\s+language="typescript"\s+code=\{`([\s\S]*?)`\}/g;
+      : /\{\/\* inference-usability:[^\n]* \*\/\}\s*<CodeBlock\s+language="typescript"\s+code=\{`((?:\\[\s\S]|[^`\\])*)`\}/g;
     for (const match of content.matchAll(pattern)) {
       const filename = `docs-example-${exampleCount++}.ts`;
-      writeFileSync(join(consumer, filename), match[1] + '\nexport {};\n');
+      const code = path.endsWith('.md') ? match[1] : match[1].replace(/\\([`$\\])/g, '$1');
+      writeFileSync(join(consumer, filename), code + '\nexport {};\n');
       additionalFiles.push(filename);
     }
   }

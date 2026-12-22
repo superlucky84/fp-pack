@@ -91,8 +91,9 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <strong>pipeAsync</strong> focuses on pure async composition. If you need early exits via{' '}
-      <strong class="font-semibold">SideEffect</strong>, use <strong>pipeAsyncSideEffect</strong>. Its result type is the precise union of the effects its steps can produce.
+      For new code, use <strong>pipeAsyncSideEffect</strong> when any step is async. It stops at the first{' '}
+      <strong class="font-semibold">SideEffect</strong>, and when no step returns one its result is the same plain Promise.
+      <strong> pipeAsync</strong> runs every step and passes a SideEffect on as a value. Use it only when you want that.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />

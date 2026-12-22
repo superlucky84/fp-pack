@@ -1,5 +1,58 @@
 # REQUIREMENTS — Inference Usability
 
+## Active release — 0.17.0 (2026-12-22)
+
+Owner decision: PR 10 (golden path and pipe diagnostics) is released as 0.17.0. It is a
+minor version because it adds compile errors.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-07 | Version 0.17.0 in package.json, CHANGELOG and README upgrade notes; the packed skills and guides carry it; nothing shipped says unreleased | grep; release:check |
+
+Scope: version and release notes. Merging and starting the npm release are the owner's
+actions.
+
+## Active feature — golden path (2026-12-22)
+
+Part 1 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): one rule for
+choosing a pipe, so agents do not mix variants. The guidance said "`pipe`/`pipeAsync` for
+99% of cases, SideEffect pipes only when needed", which left that judgement to the reader.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| GP-01 | One decision table covers every pipeline and its rows exclude each other: any async step → `pipeAsyncSideEffect`; all sync, one can fail → `pipeSideEffect`; all sync, none can fail → `pipe` | same table in SKILL.md, `reference/composition.md`, README and `fp-pack-full.md`, checked by `check-packed-pipe.mjs`; docs pages share `PipeDecisionTable` |
+| GP-02 | Skills, agent add-on, README, `fp-pack-full.md` and docs pages (EN/KO) contain no other rule. `pipeAsync` is documented only for passing a `SideEffect` on as a value | text search; add-on page equal to the add-on, checked by `check-packed-pipe.mjs` |
+| GP-03 | One complete example with a sync failure, an async failure and the boundary compiles on TS 5.9, 6.0 and 7.0 and behaves as its comments say | packed consumer; example executed |
+| GP-04 | The diagnostics name the pipe the table names: a Promise in a sync pipe says `Use pipeAsyncSideEffect` | `pipeDiagnostics.test.ts` |
+
+Scope: docs, skills and the text of one diagnostic. Runtime behavior is unchanged.
+
+## Active feature — pipe diagnostics (2026-12-22)
+
+Part 2 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): an AI agent or a
+person must be able to repair a pipeline from the `tsc` output alone. On 0.16.0 the
+error of 71 broken pipelines started at the failing step in 3 cases.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| AX-01 | In all four pipes and `pipeWithDeps`, value-first and function-first, one broken connection gives one error that starts at the first step that does not accept its input | `pipeDiagnostics.test.ts` |
+| AX-02 | The message names the received and the accepted type | `pipeDiagnostics.test.ts` |
+| AX-03 | When the cause is the wrong pipe, a Promise input or a step with several required arguments, the message says the direct fix | `pipeDiagnostics.test.ts` |
+| AX-04 | The async pipes reject a Promise input, which they do not await | `pipeDiagnostics.test.ts`; runtime check |
+| AX-05 | Everything that compiled keeps compiling with the same types, also with `any`, `unknown` and union steps. Exceptions: AX-04, AX-07 and AX-09 | existing type tests; `pipe.untyped-steps.type-test.ts`; random calls and docs examples compared with main |
+| AX-06 | TS 5.9, 6.0 and 7.0 behave the same; type instantiations grow by less than 20% | packed consumer; `tsc --extendedDiagnostics` |
+| AX-07 | A saved pipeline rejects an array helper after a stream step, which returns an iterator | `pipeDiagnostics.test.ts`; runtime check |
+| AX-08 | `runPipeResult` on the Promise of an async pipeline returns a Promise of what `runPipeResult(await promise)` returns, in types and at runtime; sync results are unchanged | `sideEffect.test.ts`; `pipeResult.type-test.ts` |
+| AX-09 | `isSideEffect` and `matchSideEffect` reject a Promise that can resolve to a `SideEffect` and say to await it; `unknown`, `any`, generic callers and other Promises are accepted as before | `pipeDiagnostics.test.ts`; `pipeResult.type-test.ts` |
+| AX-10 | When the input is a type parameter, the first step is checked against its constraint in all four pipes and `pipeWithDeps`: steps that fit compile with exact types, others are errors | `pipe.soundness.type-test.ts`; random generic calls |
+| AX-11 | Doing what a message says leads to a call that does not fail for the same step again | `pipeDiagnostics.test.ts` |
+
+Out of scope, still silent: `matchSideEffect` or `runPipeResult` called as a pipeline
+step, and a pipeline result that nobody reads.
+
+Scope: type declarations, tests and docs. The only runtime change is AX-08, approved by
+the owner on 2026-12-22.
+
 ## Active revision — pre-release review fixes (2026-11-07)
 
 Before releasing 0.16.0, every TypeScript example in the docs site, README, skills

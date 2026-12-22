@@ -57,27 +57,17 @@ runPipeResult(
         <span class="font-medium">✅ When to use SideEffect?</span>
         <br />
         <br />
-        <strong>Default choice: Use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> or <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code></strong>
+        Return one from a step that can fail, when the caller has to handle the failure: failed validation, missing data, a declined payment, or an expected exception caught inside the step.
         <br />
         <br />
-        Most data transformations are pure and don't need SideEffect handling. Start with{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> or{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>, and{' '}
-        <strong>only switch to <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code> /{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code> when you actually need</strong>:
-        <br />
-        • Early termination based on validation
-        <br />
-        • Error handling with side effects (logging, toasts, etc.)
-        <br />
-        • Optional chaining patterns
+        Then use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code>, or <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code> if any step is async. If no step can fail and all are sync, <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> is enough.
       </p>
     </div>
 
     <CodeBlock
       language="typescript"
-      code={`// ✅ GOOD: 99% of cases - use pipe (pure transformations)
-import { pipeSideEffect, pipe, map, filter, sort } from 'fp-pack';
+      code={`// All sync, no step can fail: pipe
+import { pipe, map, filter, sort } from 'fp-pack';
 
 const processData = pipe(
   filter(isValid),
@@ -85,8 +75,8 @@ const processData = pipe(
   sort(byDate)
 );
 
-// ✅ GOOD: Only when you need SideEffect - use pipeSideEffect
-import { pipeSideEffect, SideEffect } from 'fp-pack';
+// All sync, a step can fail: pipeSideEffect
+import { pipeSideEffect } from 'fp-pack';
 
 const processWithValidation = pipeSideEffect(
   validateOrStop,  // Might return SideEffect for early termination
@@ -125,8 +115,13 @@ function matchSideEffect<T, R>(
 ): R;
 
 // Execute SideEffect or return value
+type RunResult<T> =
+  T extends SideEffect<infer R> ? R
+  : T extends PromiseLike<infer V> ? Promise<Awaited<RunResult<Awaited<V>>>>
+  : T;
 function runPipeResult<R>(result: SideEffect<R>): R;
-function runPipeResult<T>(result: T): T extends SideEffect<infer R> ? R : T;
+function runPipeResult<T>(result: T): RunResult<T>;
+function runPipeResult<T, R = any>(result: PromiseLike<T | SideEffect<R>>): Promise<Awaited<T | R>>;
 function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R;`}
     />
 
@@ -408,8 +403,8 @@ if (isSideEffect(literalResult)) {
         <br />
         <br />
         While a result can contain a SideEffect, continue with SideEffect-aware pipes.
-        After handling or narrowing away the effect at the boundary, ordinary values
-        can use pipe or pipeAsync again.
+        After handling or narrowing away the effect at the boundary, choose the next pipe
+        from its own steps again.
       </p>
     </div>
 

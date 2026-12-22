@@ -1,5 +1,74 @@
 # fp-pack Design Document
 
+## Golden path design — 2026-12-22
+
+- [x] **GP-DC-1 — Sync failures use `pipeSideEffect`.** Owner decision, 2026-12-22. The
+  issue sends every fallible workflow to `pipeAsyncSideEffect`, which would make sync code
+  return a Promise. The third row costs little: it depends only on whether a step is
+  async, and the compiler names the pipe to switch to. Validate GP-01.
+- [x] **GP-DC-2 — `pipeAsyncSideEffect` for all async steps, fallible or not.** With no
+  `SideEffect` its result is the same plain `Promise<T>` as `pipeAsync`, and adding a
+  failure later does not change the pipe. One difference remains: after an `any` step the
+  result includes `SideEffect<unknown>`, because `any` could hold one. The rules therefore
+  ask for a type where untyped data enters. Validate GP-01/GP-03.
+- [x] **GP-DC-3 — Diagnostics follow the table.** `pipe` with a Promise said `Use
+  pipeAsync`, which sent an agent to a pipe the table does not contain. Validate GP-04.
+- [x] **GP-DC-4 — The packed check compares the copies.** The add-on page had
+  fallen behind the add-on: three lines were missing and one was outdated. Validate
+  GP-01/GP-02.
+
+## Pipe diagnostics design — 2026-12-22
+
+Supersedes the signatures and `PipeError` of the Pipe Soundness Revision below. Shared
+types live in `src/implement/composition/pipeCheck.ts`.
+
+- [x] **AX-DC-1 — A step never decides what the step before it returns.** With
+  `s1: (value: A) => R1, s2: (value: R1) => R2`, the parameter annotation of `s2` was an
+  inference candidate for `R1`, so `s1` or the whole call was reported. Later steps now
+  take `Received<R1>` (`Exclude<R1, never>`), a conditional type that yields to every
+  other candidate. The SideEffect pipes already had this form. A plain `[R] extends
+  [never]` conditional makes `pipe(n, anyFn, tap(...))` return `never`, so the form
+  matters. The intrinsic `NoInfer` needs TS 5.4 and was not used. Validate AX-01/AX-05.
+- [x] **AX-DC-2 — A skipped first argument is not a mismatch.** TypeScript first infers
+  without arguments such as `from(1)` or `map(fn)`. `I` then has no candidate, and a
+  default of `unknown` made the first annotated step fail. The default is the marker
+  `NotInferred`, for which `First` accepts any step. Validate AX-01.
+- [x] **AX-DC-3 — The generated signature decides; the fallback explains.** The variadic
+  signature reports only reasons with a direct fix. When the compiler's own message is
+  enough, its parameter list is one longer than the call, which removes it from the
+  report. It accepts calls beyond 32 steps and steps the generated signatures cannot
+  infer (`flag ? toText : toNumber`). While a call has untyped lambdas its parameter list
+  is too long as well; otherwise it would type those lambdas as `any`. `any` values stay
+  with the generated signature, which infers more. Validate AX-02/AX-03/AX-05.
+- [x] **AX-DC-4 — `Args` has one inference site.** A failing list written as
+  `[...Args, unknown]` lets TypeScript infer `Args` without the last step and accept the
+  broken call. The failing list goes through `infer Rejected`. Validate AX-01.
+- [x] **AX-DC-5 — Do not await the input in the runtime.** `pipeAsync(promise, step)`
+  could be made to work, but it would change what a step typed for a Promise receives.
+  Reporting it changes no running program. Validate AX-04.
+- [x] **AX-DC-6 — `runPipeResult` follows a Promise; the other two do not.** Owner
+  decision, 2026-12-22. For `runPipeResult` both readings of a Promise give the same
+  value once awaited, so it can take the Promise of an async pipeline and the Promise a
+  sync pipeline ends with. `matchSideEffect` cannot: `value` would receive the resolved
+  value or the Promise depending on the pipeline. A Promise is anything with a `then`
+  method, as in `await` and the stream helpers, and in the types `PromiseLike`. Validate
+  AX-08.
+- [x] **AX-DC-7 — Reject the un-awaited pipeline without closing generic callers.** A
+  condition on the argument's own type stays unresolved for `T | SideEffect<E>` and
+  rejects it. `Settled<V>` depends on a separate `V`, inferred only from a Promise, so for
+  every other argument it is `unknown` and accepts. Validate AX-09.
+- [x] **AX-DC-8 — A type parameter is checked by its constraint.** Found in the review of
+  PR 10. `First` chose between `Head` and `any`. For `<T>(x: T) => pipe(x, step)` that
+  choice stays open, so TypeScript used both and the input became `any`: wrong first steps
+  compiled. The entry is `never` now, which also accepts any step in the first pass
+  (AX-DC-2). With that alone, correct steps fail as on 0.16.0, because the constraint of
+  `Head` still contains the function-first result. `Head` therefore distributes over the
+  input, which lets TypeScript put the constraint of `T` in its place. Validate AX-10.
+- [x] **AX-DC-9 — A Promise input is awaited, not solved by another pipe.** No pipe awaits
+  its input, so "Use pipeAsyncSideEffect" on step 1 led to a second error. All pipes say
+  to await it. `pipe` and `pipeAsync` add `and use pipeAsyncSideEffect` when the Promise
+  can hold a `SideEffect`. Validate AX-11.
+
 ## Pre-release review fixes design — 2026-11-07
 
 - [x] **RF-DC-3 — Guard overloads must not poison callbacks.** TypeScript fixes an

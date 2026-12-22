@@ -25,7 +25,6 @@ export const PipeAsyncSideEffect_ko = () => (
       <strong class="font-semibold">SideEffect</strong>를 만나면 즉시 중단하고 반환합니다.
       입력으로 SideEffect를 받으면 실행 없이 그대로 돌려줍니다.
       타입 추론을 위해 <code class="text-sm">pipeAsyncSideEffect(data, ...)</code> 형태를 우선 사용하세요.
-      순수 비동기 파이프라인은 <strong>pipeAsync</strong>를 사용하세요.
     </p>
 
     <CodeBlock
@@ -51,34 +50,32 @@ const result = runPipeResult(
         <span class="font-medium">✅ pipeAsyncSideEffect는 언제 사용하나요?</span>
         <br />
         <br />
-        <strong>기본 선택: <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>를 사용하세요</strong>
+        비동기 단계가 하나라도 있으면 사용합니다. 실패할 수 있는 단계가 없어도 마찬가지입니다.
         <br />
         <br />
-        대부분의 비동기 데이터 변환에는 SideEffect가 필요하지 않습니다. 순수 비동기 작업에는{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>로 시작하고,{' '}
-        <strong>조기 종료나 부수 효과가 있는 에러 처리가 실제로 필요할 때만{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>를 사용하세요</strong>.
+        SideEffect를 반환하는 단계가 없으면 결과는 일반 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">Promise&lt;T&gt;</code>이므로 처리할 실패도 없습니다.
+        <br />
+        <br />
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code>는 SideEffect를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다.
       </p>
     </div>
 
     <CodeBlock
       language="typescript"
-      code={`// ✅ 좋음: 99%의 경우 - pipeAsync 사용 (순수 비동기 변환)
-import { pipeAsync } from 'fp-pack';
+      code={`import { pipeAsyncSideEffect, runPipeResult, SideEffect } from 'fp-pack';
 
 const userId = '123';
 
-const profile = await pipeAsync(
+// 실패하는 단계가 없음: 결과는 일반 Promise
+const profile = await pipeAsyncSideEffect(
   userId,
   async (id: string) => fetchUser(id),
   (user) => user.profile
 );
 
-// ✅ 좋음: SideEffect가 필요할 때만 - pipeAsyncSideEffect 사용
-import { pipeAsyncSideEffect, SideEffect } from 'fp-pack';
-
-const result = runPipeResult(
-  await pipeAsyncSideEffect(
+// 실패할 수 있는 단계가 있음: 결과는 값 또는 실패
+const result = await runPipeResult(
+  pipeAsyncSideEffect(
     userId,
     async (id: string) => fetchUser(id),
     (user) => user.verified ? user : SideEffect.of(() => '미인증')
@@ -458,7 +455,7 @@ const correctPipeline = pipeAsyncSideEffect(
           pipeAsync →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          SideEffect 조기 종료 없이 순수하게 비동기 합성합니다.
+          조기 종료 없이 비동기로 합성합니다. SideEffect는 다음 단계에 값으로 넘어갑니다.
         </p>
       </a>
 

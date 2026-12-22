@@ -34,11 +34,10 @@ export const AIAgentSkills_ko = () => (
     </p>
 
     <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      <li>타입 추론을 위해 <code class="text-sm">pipe(data, ...)</code>/<code class="text-sm">pipeAsync(data, ...)</code> 형태를 우선 사용</li>
-      <li>순수 변환에는 기본적으로 <code class="text-sm">pipe</code>/<code class="text-sm">pipeAsync</code> 사용</li>
-      <li>SideEffect가 필요할 때 <code class="text-sm">pipeSideEffect</code>/<code class="text-sm">pipeAsyncSideEffect</code> 사용</li>
+      <li>한 가지 규칙으로 파이프 선택: 비동기 단계가 있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 동기 단계가 실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는 <code class="text-sm">pipe</code></li>
+      <li>타입 추론을 위해 <code class="text-sm">pipe(data, ...)</code> 형태를 우선 사용</li>
       <li>모든 파이프가 각 단계를 검사하고 정확한 effect 유니온을 유지함 (<code class="text-sm">*Strict</code> 변형은 deprecated 별칭)</li>
-      <li>try-catch 대신 <code class="text-sm">SideEffect</code> 패턴 사용</li>
+      <li>예상되는 실패는 <code class="text-sm">SideEffect.of(...)</code>로 반환하고 <code class="text-sm">matchSideEffect</code>나 <code class="text-sm">runPipeResult</code>로 한 번만 처리</li>
       <li>대용량 데이터셋에는 <code class="text-sm">stream/*</code> 함수 선호</li>
       <li>fp-pack 유틸리티를 사용해 선언적이고 함수형인 코드 작성</li>
     </ul>
@@ -117,8 +116,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
 
 **위반 불가 규칙:**
 - 타입 추론을 위해 \`pipe(data, ...)\` 우선 사용; 인자 없는 파이프는 \`from(value)\` 사용 (\`() => value\` 금지)
-- SideEffect 처리에는 \`pipeSideEffect\` 사용, \`pipe\` 사용 금지
-- \`runPipeResult\`는 파이프라인 밖에서만 호출, 안에서 호출 금지
+- 비동기 단계가 있으면 \`pipeAsyncSideEffect\`, 모두 동기이고 실패할 수 있으면 \`pipeSideEffect\`, 그 밖에는 \`pipe\`
+- \`matchSideEffect\`와 \`runPipeResult\`는 파이프라인 밖에서만 호출, 안에서 호출 금지
 - 불변 연산 사용, 변경(mutation) 금지
 
 **이것은 선택사항이 아닙니다 - 이 패턴을 위반하면 코드베이스가 망가집니다.**`}

@@ -34,12 +34,13 @@ If you want functional composition without a lot of ceremony, `fp-pack` is desig
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.17.0](#upgrading-to-0170)
 - [Upgrading to 0.16.0](#upgrading-to-0160)
 - [Upgrading to 0.15.0](#upgrading-to-0150)
 - [AI Agent Skills (Optional)](#ai-agent-skills-optional)
 - [Quick Start](#quick-start)
   - [Basic Pipe Composition](#basic-pipe-composition)
-  - [Async Operations with pipeAsync](#async-operations-with-pipeasync)
+  - [Async Operations](#async-operations)
   - [Object Transformation](#object-transformation)
   - [Lazy Stream Processing](#lazy-stream-processing)
 - [Custom Utility Authoring Guide](#custom-utility-authoring-guide-for-pipe)
@@ -57,7 +58,7 @@ If you want functional composition without a lot of ceremony, `fp-pack` is desig
   - [Debug](#debug)
 - [Key Concepts](#key-concepts)
   - [SideEffect Pattern](#sideeffect-pattern)
-  - [Pipe vs PipeAsync](#pipe-vs-pipeasync)
+  - [Choosing a Pipe](#choosing-a-pipe)
   - [SideEffect Composition Rule](#sideeffect-composition-rule)
   - [Stream vs Array](#stream-vs-array)
 - [What You Get](#what-you-get)
@@ -115,14 +116,14 @@ The browser loads the TypeScript compiler only when a type check is requested.
 ## Design Principles
 
 - **Pipe-centric composition**
-  `pipe` (sync) and `pipeAsync` (async) are the primary composition tools. All utilities are designed to work seamlessly in pipe chains.
+  Three pipes cover every pipeline: `pipeAsyncSideEffect` when any step is async, `pipeSideEffect` when a sync step can fail, and `pipe` otherwise. All utilities are designed to work seamlessly in pipe chains.
 
 - **Type-safe by default, without giving up inference**
-  Every pipe checks each connection at compile time: a step whose input does not accept the previous step's output is an error. Data-first errors include the mismatch (`PipeError<number, string>`). Contextual inference covers 32 steps after the first argument, so inline lambdas, pre-defined functions and curried utilities compose without repeated annotations.
+  Every pipe checks each connection at compile time: a step whose input does not accept the previous step's output is an error. The error starts at the step that does not fit and names both types; when the wrong pipe is the cause, it also names the pipe to use (`Step 2 receives a Promise. Use pipeAsyncSideEffect`). Contextual inference covers 32 steps after the first argument, so inline lambdas, pre-defined functions and curried utilities compose without repeated annotations.
 
   Works best in value-first pipelines where the input anchors generics. Function-first or from-start pipelines whose first step is generic may need `pipeHint` or a typed first step.
 
-  Choosing a pipe comes down to two questions — is it async, and can it exit early? → **[Pipe Choice Guide](https://superlucky84.github.io/fp-pack/#/guide/pipe-choice-guide)**
+  Choosing a pipe comes down to two questions — is any step async, and can any step fail? → **[Pipe Choice Guide](https://superlucky84.github.io/fp-pack/#/guide/pipe-choice-guide)**
 
 - **Pragmatic error handling**
   The `SideEffect` pattern handles errors declaratively in `pipeSideEffect`/`pipeAsyncSideEffect` and short-circuits on `SideEffect`, so you can keep normal functions.
@@ -130,6 +131,7 @@ The browser loads the TypeScript compiler only when a type check is requested.
 
   **Usage notes:**
   - Call `runPipeResult`/`matchSideEffect` **outside** the pipeline.
+  - For an async pipeline, `await runPipeResult(pipeline(input))`. Await the pipeline before `isSideEffect`/`matchSideEffect`; passing its Promise is a compile error.
   - `runPipeResult` returns the precise union (`T | E`); after `isSideEffect` it returns the effect type `E`. Only values you widen yourself (e.g. to `SideEffect<any>`) need generics.
 
 - **Immutable & Pure by default**
@@ -188,6 +190,24 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.17.0
+
+0.17.0 gives one rule for [choosing a pipe](#choosing-a-pipe) and makes pipe errors start
+at the step that does not fit. At runtime only `runPipeResult` changes: it accepts the
+Promise of an async pipeline, so `await runPipeResult(pipeAsyncSideEffect(...))` runs the
+effect. `runPipeResult(await pipeline)` works as before.
+
+Some calls that compiled before, but did not do what their types said, now report errors:
+
+- `isSideEffect(promise)` and `matchSideEffect(promise, ...)`, when the Promise can hold a
+  `SideEffect`: await the pipeline first.
+- `pipeAsync(promise, step)` and `pipeAsyncSideEffect(promise, step)`: pass `await promise`.
+  No pipe awaits its input.
+- A saved pipeline with an array helper right after a stream step: use the helper from
+  `fp-pack/stream`, or put `toArray` before it.
+
+See the [0.17.0 notes](CHANGELOG.md#0170) for the full list.
 
 ## Upgrading to 0.16.0
 
@@ -273,8 +293,8 @@ Previously hidden mismatches or missing inference context can now produce compil
 fp-pack includes an AI agent skills package that helps AI coding assistants (Claude Code, GitHub Copilot, Cursor, etc.) automatically write fp-pack-style functional code.
 
 When you have this skills package in your project, AI assistants will:
-- Default to using `pipe`/`pipeAsync` for pure transformations, and `pipeSideEffect`/`pipeAsyncSideEffect` when SideEffect is involved; effect unions are inferred precisely by default
-- Use the `SideEffect` pattern instead of try-catch
+- Choose the pipe by one rule: `pipeAsyncSideEffect` with any async step, `pipeSideEffect` when a sync step can fail, `pipe` otherwise
+- Return `SideEffect.of(...)` for expected failures and handle them once with `matchSideEffect` or `runPipeResult`
 - Prefer `stream/*` functions for large datasets
 - Write declarative, functional code using fp-pack utilities
 
@@ -371,19 +391,21 @@ const processData = pipe(
 const result = processData(); // [4, 8]
 ```
 
-### Async Operations with pipeAsync
+### Async Operations
 
 ```typescript
-import { pipeAsync } from 'fp-pack';
+import { pipeAsyncSideEffect } from 'fp-pack';
 
-// Async pipe composition
-const fetchUserProfile = pipeAsync(
+type Profile = { name: string; email: string };
+
+// Use it for any async step. Each step receives the awaited value.
+const fetchUserProfile = pipeAsyncSideEffect(
   async (userId: string) => fetch(`/api/users/${userId}`),
-  async (response) => response.json(),
+  async (response): Promise<{ profile: Profile }> => response.json(),
   (data) => data.profile
 );
 
-const profile = await fetchUserProfile('user-123');
+const profile = await fetchUserProfile('user-123'); // Profile
 ```
 
 Pipelines infer unannotated callbacks through 32 steps after the first argument, including curried helpers. `pipeWithDeps` provides the same value inference while intersecting declared dependency types; its default and deprecated variants have identical checks. Optional/default first parameters remain optional.
@@ -428,7 +450,7 @@ const result = processLargeDataset(range(1, 1000000));
 
 ## Custom Utility Authoring Guide (for pipe)
 
-When you write your own helpers that should compose cleanly with `pipe`/`pipeAsync`, follow these conventions:
+When you write your own helpers that should compose cleanly in any pipe, follow these conventions:
 
 - **Data-last arguments** so partial application works naturally in pipelines.
 - **Curry multi-argument functions** to make them pipe-friendly.
@@ -508,7 +530,7 @@ Functions for composing and transforming other functions.
 - **SideEffect** - Side effect container for SideEffect-aware pipelines
 - **isSideEffect** - Type guard for runtime checking whether a value is a SideEffect
 - **matchSideEffect** - Pattern match on value or SideEffect
-- **runPipeResult** - Execute SideEffect or return value (call OUTSIDE pipelines). Results of `pipeSideEffect`/`pipeAsyncSideEffect` are precise, so it returns `T | E` directly. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide explicit type parameters `runPipeResult<SuccessType, ErrorType>` to recover a safe union. When the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), `runPipeResult` returns `R`. Use `isSideEffect` for precise type narrowing.
+- **runPipeResult** - Execute SideEffect or return value (call OUTSIDE pipelines). An async pipeline's Promise gives a Promise of the result. Results of `pipeSideEffect`/`pipeAsyncSideEffect` are precise, so it returns `T | E` directly. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide explicit type parameters `runPipeResult<SuccessType, ErrorType>` to recover a safe union. When the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), `runPipeResult` returns `R`. Use `isSideEffect` for precise type narrowing.
 
 ### Control Flow
 
@@ -635,10 +657,10 @@ Functions for string manipulation. All operations return new strings.
 
 Functions for asynchronous operations.
 
-- **pipeAsync** - Compose async/sync functions (pure)
-- **pipeAsyncStrict** - *Deprecated* alias of `pipeAsync` (removed in 1.0)
-- **pipeAsyncSideEffect** - Async composition with SideEffect short-circuiting and precise effect unions
+- **pipeAsyncSideEffect** - Compose async/sync functions, stopping at the first `SideEffect`; the default when any step is async
 - **pipeAsyncSideEffectStrict** - *Deprecated* alias of `pipeAsyncSideEffect` (removed in 1.0)
+- **pipeAsync** - Compose async/sync functions without early exit; a `SideEffect` is passed on as a value
+- **pipeAsyncStrict** - *Deprecated* alias of `pipeAsync` (removed in 1.0)
 - **delay** - Wait for specified milliseconds
 - **timeout** - Execute promise with timeout limit
 - **retry** - Retry failed operations with optional delay
@@ -795,51 +817,54 @@ const safeResult = runPipeResult<number[], 'NO_ODDS'>(widened); // number[] | 'N
 
 Provide generics when inference is lost; prefer `isSideEffect` for precise narrowing.
 
-### Pipe vs PipeAsync
+### Choosing a Pipe
 
-**Default choice: Start with `pipe` / `pipeAsync`**
+Look at all the steps and take the first row that matches:
 
-Most data transformations are pure and don't need SideEffect handling. Use `pipe` for sync operations and `pipeAsync` for async operations. **Only switch to SideEffect-aware pipes when you actually need** early termination or error handling with side effects.
+| Your steps | Pipe |
+|---|---|
+| At least one is async | `pipeAsyncSideEffect` |
+| All are sync, at least one can fail | `pipeSideEffect` |
+| All are sync, none can fail | `pipe` |
 
-**Pure Pipelines (every step runs):**
-- **`pipe`** - Synchronous, **pure** transformations (99% of cases)
-- **`pipeAsync`** - Async, **pure** transformations (99% of cases)
+- A step fails by returning `SideEffect.of(() => failure)`. The pipe stops there, and the result type is the exact union of the value and every failure. Without such a step the result is the plain value (`Promise<T>` for the async pipe).
+- Pipes do not catch exceptions. Catch the ones you expect inside the step and return a `SideEffect`.
+- Handle the result once, outside the pipeline, with `matchSideEffect` or `runPipeResult`.
+- If a Promise or a `SideEffect` reaches a step that does not accept it, the compile error names the pipe to use.
 
-**SideEffect-Aware Pipelines (stop at the first `SideEffect`):**
-- **`pipeSideEffect`** - **Only when you need** SideEffect short-circuiting (sync)
-- **`pipeAsyncSideEffect`** - **Only when you need** SideEffect short-circuiting (async)
+`pipeAsync` runs async steps like `pipeAsyncSideEffect` but does not stop at a `SideEffect`: the next step receives it as a value. Use it when you want that. Existing code that uses it keeps working. The `*Strict` variants (`pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`) are deprecated aliases since 0.15.0.
 
-All four check every step at compile time and keep TypeScript's inference. The `*Strict` variants (`pipeStrict`, `pipeAsyncStrict`, `pipeSideEffectStrict`, `pipeAsyncSideEffectStrict`) are deprecated aliases since 0.15.0.
-
-**Important:**
-- `pipe` and `pipeAsync` are for **pure** functions only—they don't handle `SideEffect`. If your pipeline can return `SideEffect`, use `pipeSideEffect` or `pipeAsyncSideEffect` instead.
-
+<!-- inference-usability: golden-path -->
 ```typescript
-// Pure sync pipe - no SideEffect handling
-const processNumbers = pipe(
-  filter((n: number) => n > 0),
-  map(n => n * 2),
-  sum
+import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
+
+type Order = { item: string; qty: number };
+
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
+
+// Sync step that can fail
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
+
+// Async step that can fail
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// Every step receives a plain value: no Promise, no SideEffect
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => `${order.qty} x ${order.item}`
 );
 
-// Pure async pipe - no SideEffect handling
-const fetchAndProcess = pipeAsync(
-  async (id: string) => fetchUser(id),
-  (user) => user.profile,  // Sync step is OK
-  async (profile) => enrichProfile(profile)
-);
-
-// SideEffect-aware sync pipe
-const validateAndProcess = pipeSideEffect(
-  (n: number) => n > 0 ? n : SideEffect.of(() => 'Invalid'),
-  (n) => n * 2
-);
-
-// SideEffect-aware async pipe
-const fetchAndValidate = pipeAsyncSideEffect(
-  async (id: string) => fetchUser(id),
-  (user) => user.verified ? user : SideEffect.of(() => 'Not verified')
-);
+// Boundary: handle both outcomes once
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => `Ordered ${summary}`,
+  effect: (failure) => `Rejected: ${failure.effect()}` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'
 ```
 
 ### SideEffect Composition Rule
@@ -848,7 +873,7 @@ const fetchAndValidate = pipeAsyncSideEffect(
 
 When an input or step can produce a `SideEffect`, the result includes its precise effect type: `T | SideEffect<E>` (or `Promise<T | SideEffect<E>>` for async). If no effect can occur, the result is plain `T` (or `Promise<T>`).
 
-While a result can still contain a `SideEffect`, continue with SideEffect-aware pipes. After handling or narrowing away the effect at the boundary, ordinary values can use `pipe` or `pipeAsync` again.
+While a result can still contain a `SideEffect`, continue with SideEffect-aware pipes. After handling or narrowing away the effect at the boundary, choose the next pipe from its own steps again.
 
 ```typescript
 import { pipe, pipeSideEffect, SideEffect } from 'fp-pack';
@@ -922,7 +947,7 @@ first10Evens(Stream.range(1, 1000000)); // Only processes ~10 items, not 1 milli
 
 ```typescript
 // Main library (implement/*)
-import { pipe, map, filter, pipeAsync } from 'fp-pack';
+import { pipe, pipeAsyncSideEffect, map, filter } from 'fp-pack';
 
 // Stream functions (lazy iterables)
 import { map, filter, toArray, range } from 'fp-pack/stream';

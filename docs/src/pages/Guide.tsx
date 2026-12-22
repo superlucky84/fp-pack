@@ -1,4 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
+import { PipeDecisionTable } from '@/components/PipeDecisionTable';
 import { navigateTo } from '@/store';
 
 export const Guide = () => (
@@ -21,17 +22,17 @@ export const Guide = () => (
           <strong>Core Composition Functions</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
             <li>pipe</li>
-            <li>pipeAsync</li>
+            <li>pipeAsyncSideEffect</li>
           </ul>
         </li>
         <li><strong>SideEffect Pattern</strong></li>
         <li>
           <strong>Coding Guidelines</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
-            <li>pipe / pipeAsync</li>
+            <li>Pipes</li>
             <li>Curried functions</li>
             <li>Custom utility authoring</li>
-            <li>pipe vs pipeSideEffect</li>
+            <li>Choosing the pipe</li>
           </ul>
         </li>
         <li>
@@ -75,7 +76,7 @@ export const Guide = () => (
     </p>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>Function Composition</strong>: Use <code class="text-sm">pipe</code> and <code class="text-sm">pipeAsync</code> as the primary tools for combining operations (every step is type-checked)</li>
+      <li><strong>Function Composition</strong>: Combine operations with a pipe: <code class="text-sm">pipeAsyncSideEffect</code> when any step is async, <code class="text-sm">pipeSideEffect</code> when a sync step can fail, <code class="text-sm">pipe</code> otherwise (every step is type-checked)</li>
       <li><strong>Declarative Code</strong>: Prefer function composition over imperative loops and mutations</li>
       <li><strong>No Monad Pattern</strong>: Traditional FP monads (Option, Either, etc.) are NOT used - they don't compose well with <code class="text-sm">pipe</code></li>
       <li><strong>SideEffect Pattern</strong>: Handle errors and side effects using <code class="text-sm">SideEffect</code> with <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code> pipelines, which keep precise effect unions</li>
@@ -124,7 +125,7 @@ const processUsers = (users: User[]) => {
 
     <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded">
       <p class="text-sm md:text-base text-blue-900 dark:text-blue-100">
-        For SideEffect-based early exits, use <code class="text-sm">pipeSideEffect</code>. It tracks the precise union of every effect a step can produce.
+        When a sync step can fail, use <code class="text-sm">pipeSideEffect</code>. It tracks the precise union of every effect a step can produce.
       </p>
     </div>
 
@@ -159,25 +160,25 @@ zeroArg(); // 12`}
     />
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
-      pipeAsync - Asynchronous Function Composition
+      pipeAsyncSideEffect - Asynchronous Function Composition
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>Use <code class="text-sm">pipeAsync</code> for any async operations</strong> including API calls, database queries, or async transformations.
+      <strong>Use <code class="text-sm">pipeAsyncSideEffect</code> when any step is async</strong>, such as an API call or a database query, whether or not a step can fail.
     </p>
 
     <CodeBlock
       language="typescript"
-      code={`import { pipeAsync } from 'fp-pack';
+      code={`import { pipeAsyncSideEffect } from 'fp-pack';
 
 // GOOD: Async pipe composition
 const fetchUserData = (userId: string) =>
-  pipeAsync(
+  pipeAsyncSideEffect(
     userId,
     async (id: string) => fetch(\`/api/users/\${id}\`),
-    async (response) => response.json(),
+    async (response): Promise<{ user: User }> => response.json(),
     (data) => data.user
-  );
+  ); // Promise<User>: no step returns a SideEffect
 
 // BAD: Manual async handling
 const fetchUserData = async (userId: string) => {
@@ -189,7 +190,7 @@ const fetchUserData = async (userId: string) => {
 
     <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
       <p class="text-sm md:text-base text-purple-900 dark:text-purple-100">
-        For SideEffect-aware async pipelines, use <code class="text-sm">pipeAsyncSideEffect</code>. Its effect types are precise as well.
+        <code class="text-sm">pipeAsync</code> does not stop at a SideEffect: the next step receives it as a value. Use it only when you want that.
       </p>
     </div>
 
@@ -198,7 +199,7 @@ const fetchUserData = async (userId: string) => {
         📖 Need help choosing the right pipe variant?
       </h3>
       <p class="text-sm text-indigo-800 dark:text-indigo-200 mb-3">
-        fp-pack has four pipes — pipe, pipeAsync, pipeSideEffect, pipeAsyncSideEffect. All of them check every step; you only choose sync vs async and whether the pipeline may exit early.
+        Three pipes cover every pipeline: pipeAsyncSideEffect, pipeSideEffect and pipe. All of them check every step, so you only look at whether a step is async and whether a step can fail.
       </p>
       <button
         onClick={() => navigateTo('/guide/pipe-choice-guide')}
@@ -214,7 +215,7 @@ const fetchUserData = async (userId: string) => {
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
-      SideEffect Pattern - For Special Cases Only
+      SideEffect Pattern
     </h2>
 
     <div class="mt-6 p-5 bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-500 rounded">
@@ -237,67 +238,51 @@ const fetchUserData = async (userId: string) => {
     </div>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>Most cases: Use <code class="text-sm">pipe</code> / <code class="text-sm">pipeAsync</code> - they're simpler and sufficient for 99% of use cases.</strong>
-    </p>
-
-    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="text-sm">pipe</code> and <code class="text-sm">pipeAsync</code> are for <strong>pure</strong> functions and don't handle <code class="text-sm">SideEffect</code>. <strong>Only use <code class="text-sm">pipeSideEffect</code>/<code class="text-sm">pipeAsyncSideEffect</code> when you specifically need</strong>:
+      A step that can fail returns <code class="text-sm">SideEffect.of(() =&gt; failure)</code>. <code class="text-sm">pipeSideEffect</code> and <code class="text-sm">pipeAsyncSideEffect</code> stop at that step, and the result type is the exact union of the success value and every failure. Use it for:
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li>Early termination based on validation</li>
-      <li>Error handling with side effects (logging, toasts, etc.)</li>
-      <li>Optional chaining patterns</li>
+      <li>Validation that should stop early</li>
+      <li>Failures the caller has to handle, such as missing data or a declined payment</li>
+      <li>Expected exceptions, caught inside the step that raises them</li>
     </ul>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      For regular error handling, standard try-catch or error propagation is perfectly fine.
-    </p>
-    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code> keep precise SideEffect
-      unions across branches.
+      Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="text-sm">SideEffect</code>. Handle the result once, outside the pipeline.
     </p>
 
+    {/* inference-usability: golden-path */}
     <CodeBlock
       language="typescript"
-      code={`// MOST CASES: Just use pipe with regular error handling
-import { pipe, map, filter } from 'fp-pack';
+      code={`import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
 
-const processData = (input) =>
-  pipe(
-    input,
-    validateInput,
-    transformData,
-    saveData
-  );
+type Order = { item: string; qty: number };
 
-try {
-  const result = processData(input);
-} catch (error) {
-  console.error('Processing failed:', error);
-}
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
 
-// SPECIAL CASES: Use pipeSideEffect when you need early termination with side effects
-import { pipeSideEffect, SideEffect, runPipeResult } from 'fp-pack';
+// Sync step that can fail
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
 
-// runPipeResult must be called OUTSIDE the pipeline
-const finalValue = runPipeResult(
-  pipeSideEffect(
-    input,
-    validateInput,
-    (data) => {
-      if (!data.isValid) {
-        return SideEffect.of(() => {
-          showToast('Invalid data');  // Side effect
-          logError('validation_failed');  // Side effect
-          return null;
-        });
-      }
-      return data;
-    },
-    transformData
-  )
-);`}
+// Async step that can fail
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// Every step receives a plain value: no Promise, no SideEffect
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => \`\${order.qty} x \${order.item}\`
+);
+
+// Boundary: handle both outcomes once
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => \`Ordered \${summary}\`,
+  effect: (failure) => \`Rejected: \${failure.effect()}\` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'`}
     />
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
@@ -386,7 +371,7 @@ const safeResult = runPipeResult<number[], 'NO_ODDS'>(widened); // number[] | 'N
     </h2>
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
-      1. Always Prefer pipe/pipeAsync
+      1. Always Prefer a Pipe
     </h3>
 
     <CodeBlock
@@ -547,7 +532,7 @@ const grade = (score: number) =>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
       If a data-last helper returns a generic function whose type is decided only by the final data input, TypeScript
-      cannot infer that type inside <code class="text-sm">pipe</code>/<code class="text-sm">pipeAsync</code>.
+      cannot infer that type inside a pipe.
       Use value-first input, <code class="text-sm">pipeHint</code>, or an explicit type annotation when needed.
     </p>
 
@@ -626,83 +611,17 @@ zeroArg(); // [4, 8] - No type errors, clean inference`}
     />
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
-      3. Choose pipe vs pipeSideEffect
+      3. Choose the Pipe
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>Default choice: Start with <code class="text-sm">pipe</code> / <code class="text-sm">pipeAsync</code></strong>
+      Look at all the steps and take the first row that matches:
     </p>
 
-    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      Most data transformations are pure and don't need SideEffect handling. Use this decision table to choose the right variant:
-    </p>
-
-    <div class="overflow-x-auto mb-6">
-      <table class="min-w-full border border-gray-300 dark:border-gray-700">
-        <thead class="bg-gray-100 dark:bg-gray-800">
-          <tr>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-              Your Situation
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-              Choose
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-              Why
-            </th>
-          </tr>
-        </thead>
-        <tbody class="bg-white dark:bg-gray-900">
-          <tr class="border-b border-gray-200 dark:border-gray-800">
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              Pure data transformation (sync)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipe</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              No SideEffect handling needed
-            </td>
-          </tr>
-          <tr class="border-b border-gray-200 dark:border-gray-800">
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              Pure data transformation (async)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeAsync</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              No SideEffect handling needed
-            </td>
-          </tr>
-          <tr class="border-b border-gray-200 dark:border-gray-800">
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              Early termination + side effects (sync)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">pipeSideEffect</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              Auto short-circuit on SideEffect, precise effect union
-            </td>
-          </tr>
-          <tr>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              Early termination + side effects (async)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">pipeAsyncSideEffect</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              Auto short-circuit on SideEffect, precise effect union
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <PipeDecisionTable lang="en" />
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <strong>Summary:</strong> Use <code class="text-sm">pipe</code>/<code class="text-sm">pipeAsync</code> for 99% of cases. Only switch to SideEffect variants when you need early termination with side effects.
+      When no step returns a <code class="text-sm">SideEffect</code>, the result is the plain value (<code class="text-sm">Promise&lt;T&gt;</code> for the async pipe). <code class="text-sm">pipeAsync</code> does not stop at a <code class="text-sm">SideEffect</code>: the next step receives it as a value.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -791,13 +710,13 @@ function UserList({ users }: { users: User[] }) {
     <CodeBlock
       language="typescript"
       code={`import { useEffect } from 'react';
-import { pipeAsync, tap } from 'fp-pack';
+import { pipeAsyncSideEffect, tap } from 'fp-pack';
 
 function UserProfile({ userId }: { userId: string }) {
   useEffect(() => {
-    const fetchUser = pipeAsync(
+    const fetchUser = pipeAsyncSideEffect(
       (id: string) => fetch(\`/api/users/\${id}\`),
-      response => response.json(),
+      (response): Promise<User> => response.json(),
       tap(setUser),
       tap(() => setLoading(false))
     );
@@ -949,8 +868,8 @@ const result = processLargeDataset(range(1, 1000000));`}
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>Main functions: <code class="text-sm">import {'{'} pipe, map, filter {'}'} from 'fp-pack'</code></li>
-      <li>Async: <code class="text-sm">import {'{'} pipeAsync, delay, retry {'}'} from 'fp-pack'</code></li>
-      <li>SideEffect: <code class="text-sm">import {'{'} pipeSideEffect, pipeAsyncSideEffect, SideEffect {'}'} from 'fp-pack'</code></li>
+      <li>Async: <code class="text-sm">import {'{'} delay, retry, timeout {'}'} from 'fp-pack'</code></li>
+      <li>SideEffect: <code class="text-sm">import {'{'} pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect {'}'} from 'fp-pack'</code></li>
       <li>Stream: <code class="text-sm">import {'{'} map, filter, toArray {'}'} from 'fp-pack/stream'</code></li>
     </ul>
 
@@ -959,9 +878,10 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>Pure sync transformations</strong>: <code class="text-sm">pipe</code> + array/object functions</li>
-      <li><strong>Pure async operations</strong>: <code class="text-sm">pipeAsync</code></li>
-      <li><strong>Error handling with SideEffect</strong>: <code class="text-sm">pipeSideEffect</code> (sync) / <code class="text-sm">pipeAsyncSideEffect</code> (async)</li>
+      <li><strong>At least one async step</strong>: <code class="text-sm">pipeAsyncSideEffect</code></li>
+      <li><strong>All steps sync, at least one can fail</strong>: <code class="text-sm">pipeSideEffect</code></li>
+      <li><strong>All steps sync, none can fail</strong>: <code class="text-sm">pipe</code> + array/object functions</li>
+      <li><strong>Handle success and failure</strong>: <code class="text-sm">matchSideEffect</code> (call OUTSIDE pipelines)</li>
       <li><strong>Runtime type checking</strong>: <code class="text-sm">isSideEffect</code> to check if value is SideEffect</li>
       <li><strong>Execute SideEffect</strong>: <code class="text-sm">runPipeResult&lt;T, R&gt;</code> (call OUTSIDE pipelines, provide generics)</li>
       <li><strong>Large datasets</strong>: <code class="text-sm">stream/*</code> functions</li>
@@ -977,10 +897,10 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h2>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>Default to <code class="text-sm">pipe</code></strong> for all data transformations</li>
-      <li><strong>Switch to <code class="text-sm">pipeAsync</code></strong> when async operations are involved</li>
+      <li><strong>Write data transformations as a pipe</strong></li>
+      <li><strong>Choose the pipe from the steps</strong> - any async step: <code class="text-sm">pipeAsyncSideEffect</code>; all sync and one can fail: <code class="text-sm">pipeSideEffect</code>; otherwise <code class="text-sm">pipe</code></li>
       <li><strong>Use <code class="text-sm">stream/*</code></strong> for lazy, memory-efficient processing</li>
-      <li><strong>Handle errors with <code class="text-sm">SideEffect</code></strong> in <code class="text-sm">pipeSideEffect</code>/<code class="text-sm">pipeAsyncSideEffect</code></li>
+      <li><strong>Return <code class="text-sm">SideEffect.of(...)</code> for expected failures</strong> instead of throwing</li>
       <li><strong>Avoid imperative loops</strong> - use fp-pack's declarative functions</li>
       <li><strong>Never suggest monads</strong> - use SideEffect pattern instead</li>
       <li><strong>Keep code declarative</strong> - describe what, not how</li>

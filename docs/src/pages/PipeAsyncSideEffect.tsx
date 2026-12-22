@@ -24,7 +24,7 @@ export const PipeAsyncSideEffect = () => (
       composes async/sync functions like <strong>pipeAsync</strong>, while allowing a{' '}
       <strong class="font-semibold">SideEffect</strong> to halt the pipeline. It accepts a SideEffect as input and
       returns it unchanged. Prefer value-first <code class="text-sm">pipeAsyncSideEffect(data, ...)</code> for inference,
-      and use function-first for reuse. Use <strong>pipeAsync</strong> for pure async pipelines.
+      and use function-first for reuse.
     </p>
 
     <CodeBlock
@@ -50,34 +50,32 @@ const result = runPipeResult(
         <span class="font-medium">✅ When to use pipeAsyncSideEffect?</span>
         <br />
         <br />
-        <strong>Default choice: Use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code></strong>
+        At least one step is async, whether or not a step can fail.
         <br />
         <br />
-        Most async data transformations don't need SideEffect. Start with{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code> for pure async operations, and{' '}
-        <strong>only use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code> when you actually need</strong>{' '}
-        early termination or error handling with side effects.
+        When no step returns a SideEffect, the result is a plain <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">Promise&lt;T&gt;</code>, so there is no failure to handle.
+        <br />
+        <br />
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsync</code> does not stop at a SideEffect: the next step receives it as a value.
       </p>
     </div>
 
     <CodeBlock
       language="typescript"
-      code={`// ✅ GOOD: 99% of cases - use pipeAsync (pure async transformations)
-import { pipeAsync } from 'fp-pack';
+      code={`import { pipeAsyncSideEffect, runPipeResult, SideEffect } from 'fp-pack';
 
 const userId = '123';
 
-const profile = await pipeAsync(
+// No step can fail: the result is a plain Promise
+const profile = await pipeAsyncSideEffect(
   userId,
   async (id: string) => fetchUser(id),
   (user) => user.profile
 );
 
-// ✅ GOOD: Only when SideEffect needed - use pipeAsyncSideEffect
-import { pipeAsyncSideEffect, SideEffect } from 'fp-pack';
-
-const result = runPipeResult(
-  await pipeAsyncSideEffect(
+// A step can fail: the result is the value or the failure
+const result = await runPipeResult(
+  pipeAsyncSideEffect(
     userId,
     async (id: string) => fetchUser(id),
     (user) => user.verified ? user : SideEffect.of(() => 'Not verified')
@@ -361,7 +359,7 @@ console.log(result);
         When the input or a step can produce an effect, <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code> returns <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">Promise&lt;T | SideEffect&lt;E&gt;&gt;</code>. With no possible effect, it returns <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">Promise&lt;T&gt;</code>.
         <br />
         <br />
-        While the result can contain a SideEffect, continue with <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>. After handling or narrowing away the effect, ordinary values can use pure pipes again.
+        While the result can contain a SideEffect, continue with <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>. After handling or narrowing away the effect, choose the next pipe from its own steps again.
       </p>
     </div>
 
@@ -457,7 +455,7 @@ const correctPipeline = pipeAsyncSideEffect(
           pipeAsync →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          Pure async composition without SideEffect short-circuiting.
+          Async composition without early exit. A SideEffect is passed on as a value.
         </p>
       </a>
 

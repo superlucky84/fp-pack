@@ -1,4 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
+import { PipeDecisionTable } from '@/components/PipeDecisionTable';
 
 export const PipeChoiceGuide_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -7,7 +8,7 @@ export const PipeChoiceGuide_ko = () => (
         파이프 선택 가이드
       </h1>
       <p class="text-xl text-gray-600 dark:text-gray-400 leading-relaxed">
-        두 가지 질문, 네 가지 파이프 — 타입 안전성은 기본입니다
+        두 가지 질문, 세 가지 파이프 — 타입 안전성은 기본입니다
       </p>
     </div>
 
@@ -16,10 +17,59 @@ export const PipeChoiceGuide_ko = () => (
         <strong>0.15.0</strong>부터 모든 파이프가 각 단계를 컴파일 타임에
         검사하면서도 TypeScript의 자연스러운 추론을 그대로 유지합니다. 이제
         추론과 안전성 중 하나를 고를 필요가 없으므로, 파이프 선택은 두 가지
-        질문으로 정리됩니다. <strong>비동기인가?</strong> 그리고{' '}
-        <strong>중간에 조기 종료할 수 있는가?</strong>
+        질문으로 정리됩니다. <strong>비동기 단계가 있는가?</strong> 그리고{' '}
+        <strong>실패할 수 있는 단계가 있는가?</strong>
       </p>
     </div>
+
+    <section class="mb-10">
+      <h2 class="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
+        어떤 파이프를 쓸까
+      </h2>
+      <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+        모든 단계를 보고, 위에서부터 처음으로 맞는 행을 고르세요:
+      </p>
+      <PipeDecisionTable lang="ko" />
+      <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-6">
+        <li>단계는 <code class="text-sm">SideEffect.of(() =&gt; 실패값)</code>을 반환해서 실패를 알립니다. 파이프는 그 단계에서 멈춥니다.</li>
+        <li>파이프는 예외를 잡지 않습니다. 예상되는 예외는 단계 안에서 잡아 <code class="text-sm">SideEffect</code>로 반환하세요.</li>
+        <li>결과는 파이프라인 밖에서 한 번만 처리합니다. <code class="text-sm">matchSideEffect</code>는 성공과 실패를 따로 처리하고, <code class="text-sm">runPipeResult</code>는 값이나 실패를 꺼내 줍니다.</li>
+        <li>파이프 안에 넣는 파이프도 같은 표로 고릅니다. 일반 <code class="text-sm">pipe</code>는 다른 두 파이프의 단계로 써도 됩니다.</li>
+      </ul>
+      {/* inference-usability: golden-path */}
+      <CodeBlock
+        language="typescript"
+        code={`import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
+
+type Order = { item: string; qty: number };
+
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
+
+// 실패할 수 있는 동기 단계
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
+
+// 실패할 수 있는 비동기 단계
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// 각 단계는 Promise도 SideEffect도 아닌 일반 값을 받습니다
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => \`\${order.qty} x \${order.item}\`
+);
+
+// 경계: 성공과 실패를 한 번만 처리합니다
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => \`Ordered \${summary}\`,
+  effect: (failure) => \`Rejected: \${failure.effect()}\` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'`}
+      />
+    </section>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-8">
       추론 친화적인 사용성이 우선입니다. 일반적인 파이프라인은 중간 값에 타입을
@@ -39,14 +89,14 @@ export const PipeChoiceGuide_ko = () => (
           </div>
           <div class="flex-1">
             <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-0">
-              파이프라인이 중간에 끝날 수 있나요?
+              실패할 수 있는 단계가 있나요?
             </h3>
           </div>
         </div>
 
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            fp-pack에서 조기 종료는 명시적으로 선택하는 것입니다. 일반{' '}
+            실패할 수 있는 단계가 있으면 멈출 수 있는 파이프가 필요합니다. 일반{' '}
             <code class="text-sm">pipe</code>는 절대 중간에 멈추지 않습니다.
             모든 단계가 실행되고, <code class="text-sm">SideEffect</code>를
             포함한 모든 값이 데이터로 다음 단계에 전달됩니다. 반면{' '}
@@ -61,14 +111,14 @@ export const PipeChoiceGuide_ko = () => (
             language="typescript"
             code={`import { pipe, pipeSideEffect, SideEffect, runPipeResult } from 'fp-pack';
 
-// 조기 종료 없음: 모든 단계가 항상 실행됨
+// 실패하는 단계가 없음: 모든 단계가 항상 실행됨
 const toLabel = pipe(
   (user: User) => user.name,
   (name) => name.trim(),
   (name) => \`@\${name}\`
 );
 
-// 조기 종료: 첫 SideEffect에서 멈추고, 경계에서 한 번만 처리
+// 실패할 수 있음: 첫 SideEffect에서 멈추고, 경계에서 한 번만 처리
 const findEmail = pipeSideEffect(
   (id: string) => users.get(id) ?? SideEffect.of(() => 'NOT_FOUND' as const),
   (user) => user.email ?? SideEffect.of(() => 'NO_EMAIL' as const),
@@ -110,18 +160,24 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
           </div>
           <div class="flex-1">
             <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-0">
-              비동기인가요?
+              비동기 단계가 있나요?
             </h3>
           </div>
         </div>
 
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            어느 단계라도 <code class="text-sm">Promise</code>를 반환하면 비동기
-            버전인 <code class="text-sm">pipeAsync</code> 또는{' '}
-            <code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요. 각
-            단계는 이전 단계의 await된 값을 받고, 파이프라인은 항상{' '}
-            <code class="text-sm">Promise</code>를 반환합니다.
+            어느 단계라도 <code class="text-sm">Promise</code>를 반환하면{' '}
+            <code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요. 실패할 수 있는
+            단계가 없어도 마찬가지입니다. 각 단계는 이전 단계의 await된 값을
+            받습니다. <code class="text-sm">SideEffect</code>를 반환하는 단계가 없으면 결과는
+            일반 <code class="text-sm">Promise&lt;T&gt;</code>이므로 처리할 실패도 없습니다.
+          </p>
+
+          <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <code class="text-sm">pipeAsync</code>도 비동기 단계를 실행하지만{' '}
+            <code class="text-sm">SideEffect</code>를 만나도 멈추지 않고 다음 단계에 값으로
+            넘깁니다. 그 동작이 필요할 때만 사용하세요.
           </p>
         </div>
       </section>
@@ -142,7 +198,9 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
             이전 단계의 출력을 받을 수 없는 입력 타입을 가진 단계는 컴파일
-            에러입니다. 인라인 콜백과 커리된 유틸리티는 첫 번째 인자 이후
+            에러입니다. 에러는 문제가 되는 단계에서 시작하고, 받은 타입과
+            받을 수 있는 타입을 함께 보여줍니다. Promise나 SideEffect가 맞지
+            않는 파이프에 들어오면 어떤 파이프를 써야 하는지도 알려줍니다. 인라인 콜백과 커리된 유틸리티는 첫 번째 인자 이후
             32단계까지 문맥에서 타입을 추론합니다. 더 긴 체인도 이미 타입이
             정해진 함수라면 검사하며, 긴 인라인 체인은 작은 파이프로 나누세요.
             명시적인 any나 검증되지 않은 타입 단언은 TypeScript 검사를 우회할 수 있습니다.
@@ -154,7 +212,15 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
 const toUpper = (s: string) => s.toUpperCase();
 
 pipe(1, toId, toUpper);
-// ❌ 에러: PipeError<number, string>
+//            ~~~~~~~
+// ❌ Type 'number' is not assignable to type 'string'.
+
+const load = async (id: number) => ({ name: 'Ada' });
+const greet = (user: { name: string }) => 'Hi ' + user.name;
+
+pipe(1, load, greet);
+//            ~~~~~
+// ❌ "Step 2 receives a Promise. Use pipeAsyncSideEffect"
 
 pipe(1, (x) => x.toString(), toUpper); // ✅ string — 인라인 → 미리 정의한 함수도 그대로 동작`}
           />
@@ -241,50 +307,52 @@ sortedUnique(['b', 'a', 'b']); // ['a', 'b']`}
           <table class="min-w-full">
             <thead class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-850">
               <tr>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-                  &nbsp;
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  파이프
                 </th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-                  동기
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  단계
                 </th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-                  비동기
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  조기 종료
+                </th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
+                  결과
                 </th>
               </tr>
             </thead>
             <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
-              <tr class="hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-colors">
-                <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  <strong>조기 종료 없음</strong>
-                  <br />
-                  모든 단계 실행
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeAsyncSideEffect</code>
                 </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
-                    pipe
-                  </code>
-                </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
-                    pipeAsync
-                  </code>
-                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">동기, 비동기</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">첫 SideEffect에서 멈춤</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">Promise&lt;T | SideEffect&lt;E&gt;&gt;</code>, 실패하는 단계가 없으면 <code class="text-xs">Promise&lt;T&gt;</code></td>
               </tr>
-              <tr class="hover:bg-purple-50 dark:hover:bg-purple-950/20 transition-colors">
-                <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  <strong>조기 종료</strong>
-                  <br />첫 SideEffect에서 멈춤
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeSideEffect</code>
                 </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">
-                    pipeSideEffect
-                  </code>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">동기</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">첫 SideEffect에서 멈춤</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">T | SideEffect&lt;E&gt;</code>, 실패하는 단계가 없으면 <code class="text-xs">T</code></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipe</code>
                 </td>
-                <td class="px-6 py-4 text-sm">
-                  <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">
-                    pipeAsyncSideEffect
-                  </code>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">동기</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">없음: 모든 단계 실행</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">T</code></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />SideEffect를 넘김
                 </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">동기, 비동기</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">없음: 모든 단계 실행</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">Promise&lt;T&gt;</code></td>
               </tr>
             </tbody>
           </table>

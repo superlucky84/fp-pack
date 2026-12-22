@@ -25,9 +25,15 @@ If fp-pack IS installed:
 CODING GUIDELINES:
 
 1. COMPOSITION PRIORITY
-   - Use \`pipe\` / \`pipeAsync\` for 2+ step transformations
-   - For single steps, call the function directly (no pipe needed)
+   - Use a pipe for 2+ steps; for a single step, call the function directly
+   - Choose the pipe from the steps; the first match wins:
+     1. At least one is async: \`pipeAsyncSideEffect\`
+     2. All are sync, at least one can fail: \`pipeSideEffect\`
+     3. All are sync, none can fail: \`pipe\`
+   - Choose \`pipeAsync\` only to pass a \`SideEffect\` on as a value: it does not stop there
    - Prefer value-first: \`pipe(value, ...)\` for better type inference
+   - Let pipe infer intermediate parameters; do not add assertions to silence a broken chain. Contextual inference covers 32 steps after the first argument. Compose smaller pipelines beyond that limit; longer already typed chains remain checked.
+   - \`pipeWithDeps\` infers intermediate values and intersects dependency contracts. Default and deprecated variants have identical checks. Annotate the dependency contract where needed, not every value parameter.
    - Use function-first only for reusable pipelines
    - For trivial one-liners, native JS is acceptable when it's clearer
 
@@ -44,12 +50,13 @@ CODING GUIDELINES:
    - Keep branching logic within pipe chains when possible
 
 4. SIDE EFFECT HANDLING
-   - Use \`pipeSideEffect*\` / \`pipeAsyncSideEffect*\` for early termination
-   - Effect unions are precise; do not use the deprecated \`*Strict\` variants
-   - Wrap side effects in \`SideEffect.of()\`
-   - Call \`runPipeResult\` OUTSIDE pipelines
-   - Use \`isSideEffect\` for precise type narrowing
-   - Try-catch outside pipelines is acceptable; inside pipelines prefer SideEffect
+   - A step fails by returning \`SideEffect.of(() => failure)\`; the pipe stops at that step
+   - Write failure codes \`as const\`; the result type is the exact union of all failures
+   - Handle the result once, OUTSIDE the pipeline: \`matchSideEffect\` for success and failure, \`runPipeResult\` to unwrap
+   - For an async pipeline, \`await runPipeResult(pipeline(input))\`
+   - Await an async pipeline before \`isSideEffect\` or \`matchSideEffect\`
+   - Use \`isSideEffect\` for an early return with precise type narrowing
+   - Do not use the deprecated \`*Strict\` variants
 
 5. LAZY EVALUATION FOR LARGE DATA
    - Use \`fp-pack/stream\` functions for large/unbounded datasets
@@ -57,10 +64,10 @@ CODING GUIDELINES:
    - Suggest stream utilities when processing efficiency matters
 
 6. ERROR HANDLING
-   - Use SideEffect pattern for errors within pipelines
+   - Use the SideEffect pattern for failures the caller has to handle
+   - Pipes do not catch exceptions: catch expected ones inside the step and return a \`SideEffect\`
    - Traditional try-catch is acceptable at boundaries/outside pipelines
-   - Use \`isSideEffect\` for type-safe error branching
-   - Call \`runPipeResult\` or \`matchSideEffect\` outside pipelines
+   - Give untyped data a type where it enters: \`async (res): Promise<User> => res.json()\`
 
 7. PRACTICAL BALANCE
    - Reach for fp-pack when composition adds clarity or reuse
@@ -76,8 +83,8 @@ CODING GUIDELINES:
 
 IMPORT PATHS:
 - Core functions: \`import { pipe, map, filter } from 'fp-pack'\`
-- Async functions: \`import { pipeAsync, delay } from 'fp-pack'\`
-- SideEffect pattern: \`import { pipeSideEffect, SideEffect, isSideEffect, runPipeResult } from 'fp-pack'\`
+- Async helpers: \`import { delay, retry, timeout } from 'fp-pack'\`
+- SideEffect pattern: \`import { pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect, runPipeResult } from 'fp-pack'\`
 - Stream functions: \`import { map, filter, toArray } from 'fp-pack/stream'\`
 
 GUIDANCE APPROACH:

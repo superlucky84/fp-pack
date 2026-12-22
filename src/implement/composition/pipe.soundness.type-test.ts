@@ -9,6 +9,7 @@ import tap from './tap';
 import identity from './identity';
 import map from '../array/map';
 import filter from '../array/filter';
+import pipeWithDeps from './pipeWithDeps';
 import prop from '../object/prop';
 import streamFilter from '../../stream/filter';
 import streamZip from '../../stream/zip';
@@ -137,3 +138,57 @@ export type DestructuredInStreamIsStrict = Expect<
 declare const anyInput: any;
 export const anyData = pipe(anyInput, (value) => value.length as number);
 export type AnyDataIsStrict = Expect<Equal<typeof anyData, number>>;
+
+// --- type parameters as input ---
+// Inside a generic function the first step is checked against the constraint of T.
+
+type HasId = { id: number };
+export const genericInput = <T extends string>(x: T) => ({
+  sync: pipe(x, (s) => s.length),
+  async: pipeAsync(x, (s) => s.length),
+  effect: pipeSideEffect(x, (s) => (s ? s.length : SideEffect.of(() => 'EMPTY' as const))),
+  asyncEffect: pipeAsyncSideEffect(x, async (s) => s.length, numToStr),
+});
+export type GenericInputIsStrict = Expect<
+  Equal<
+    ReturnType<typeof genericInput<'a'>>,
+    { sync: number; async: Promise<number>; effect: number | SideEffect<'EMPTY'>; asyncEffect: Promise<string> }
+  >
+>;
+// The caller's own step, typed with T.
+export const genericStep = <T>(x: T, fn: (t: T) => string) => ({
+  sync: pipe(x, fn, strLen),
+  async: pipeAsync(x, fn, (s) => s.length),
+  effect: pipeSideEffect(x, fn, strLen),
+  asyncEffect: pipeAsyncSideEffect(x, fn, (s) => s.length),
+});
+export type GenericStepIsStrict = Expect<
+  Equal<
+    ReturnType<typeof genericStep<number>>,
+    { sync: number; async: Promise<number>; effect: number; asyncEffect: Promise<number> }
+  >
+>;
+export const genericDeps = <T extends HasId>(x: T) => pipeWithDeps(pipe)(x, (v, deps: { by: number }) => v.id * deps.by);
+
+export const genericMismatch = <T extends number, U, V extends HasId>(x: T, u: U, v: V) => {
+  // @ts-expect-error T extends number, the step takes a string
+  pipe(x, strLen);
+  // @ts-expect-error T extends number, the step takes a string
+  pipeAsync(x, strLen);
+  // @ts-expect-error T extends number, the step takes a string
+  pipeSideEffect(x, strLen);
+  // @ts-expect-error T extends number, the step takes a string
+  pipeAsyncSideEffect(x, strLen);
+  // @ts-expect-error nothing is known about U
+  pipe(u, (y) => y.nonExistent);
+  // @ts-expect-error nothing is known about U
+  pipeAsync(u, (y) => y.nonExistent);
+  // @ts-expect-error nothing is known about U
+  pipeSideEffect(u, (y) => y.nonExistent);
+  // @ts-expect-error nothing is known about U
+  pipeAsyncSideEffect(u, (y) => y.nonExistent);
+  // @ts-expect-error the first step's result is checked as well
+  pipe(v, (y) => y.id, strLen);
+  // @ts-expect-error V extends HasId, the step takes a string
+  pipeWithDeps(pipe)(v, (y: string, deps: { by: number }) => y.length * deps.by);
+};

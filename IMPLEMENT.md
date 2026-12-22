@@ -1,5 +1,71 @@
 # IMPLEMENT — Inference Usability
 
+## Active release — 0.17.0 (2026-12-22)
+
+1. [x] **REL Phase 5 — Version 0.17.0.** package.json, CHANGELOG heading and README
+   upgrade section. Gate: REL-07, every part of `release:check`, publish dry run.
+
+Next, by the owner: merge PR 10, which deploys the docs, then run "Release to npm" on main
+(REL-MT-8, REL-MT-9). Until that run the site describes 0.17.0 while npm serves 0.16.0.
+
+## Active feature — golden path (2026-12-22)
+
+Branch `feat/ax-dx`, part 1 of issue #9, after part 2 below. Parts 3 (README comparison)
+and 4 (agent benchmark) have not started.
+
+1. [x] **GP Phase 1 — Rule and skills.** Decision table, five rules and one example in
+   SKILL.md; split skill files and the agent add-on follow it. Gate: GP-01, GP-03.
+2. [x] **GP Phase 2 — Docs.** README, `fp-pack-full.md`, Pipe Choice Guide, Guide,
+   SideEffect Guide, the pipe pages and the AI agent pages, EN and KO. Gate: GP-02.
+3. [x] **GP Phase 3 — Diagnostics and guard.** Promise message; table and add-on
+   comparison in `check-packed-pipe.mjs`. Gate: GP-04, guard failing on a changed copy.
+
+Handoff:
+
+- validation: 569 tests; type tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2 with 68
+  doc examples; docs lint and build; the example gives the documented value in all eight
+  places; both guards fail when a copy is changed.
+- not measured: whether agents follow the rule. That is part 4.
+- left for part 3: the top of the README and the home page still present `pipe` and
+  `pipeAsync` first. API pages for other functions keep their `pipeAsync` examples.
+
+## Active feature — pipe diagnostics (2026-12-22)
+
+Branch `feat/ax-dx`, part 2 of issue #9.
+
+1. [x] **AX Phase 1 — Measure.** 71 broken pipelines on main: where the error starts and
+   what it says.
+2. [x] **AX Phase 2 — Fix.** Shared `pipeCheck.ts`, regenerated signatures, new fallback
+   in the four pipes and `pipeWithDeps`. Gate: AX-01 to AX-04 and AX-07 tests, failing on
+   main.
+3. [x] **AX Phase 3 — Compatibility.** `any`/`unknown`/union steps, random calls and docs
+   examples compared with main. Gate: AX-05, AX-06.
+4. [x] **AX Phase 4 — Docs.** README, Pipe Choice Guide (EN/KO), skills, CHANGELOG.
+5. [x] **AX Phase 5 — Silent async misuse.** `runPipeResult` takes a Promise;
+   `isSideEffect`/`matchSideEffect` reject one that can hold a `SideEffect`. Gate: AX-08
+   and AX-09 tests, failing before the change.
+6. [x] **AX Phase 6 — Review fixes.** Type parameters as input, Promise input messages,
+   `pipeWithDeps` argument count, nested Promises in `runPipeResult`, wording for
+   `pipeAsync`. Gate: AX-10 and AX-11 tests, failing before the change.
+
+Handoff:
+
+- result: the error starts at the failing step in 71 of 71 cases (main: 3); average
+  message length 629 → 337 characters. All 92 cases of `pipeDiagnostics.test.ts` fail on
+  main's source.
+- validation: 569 tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
+  build; 3,000 random calls with no wrong verdict and no changed result type; 1,500 random
+  calls with a type parameter as input, no wrong verdict (0.16.0 rejects all 624 correct
+  ones); 1,681 docs and skills examples from main with the same 425 failing on both. 36 of
+  8,415 variables in those failing examples get another type; all depend on undeclared names or implicit `any`.
+- cost: type instantiations 333,094 → 380,888 (+14%, new tests included).
+- async misuse: `await runPipeResult(pipeAsyncSideEffect(...))` returned the raw
+  `SideEffect`, although the docs recommended exactly that call, and the form example in
+  `fp-pack-full.md` never showed its validation errors. Owner decision on
+  2026-12-22: `runPipeResult` accepts the Promise, the other two reject it in the types.
+- known: `SideEffect.of(() => ({ code: 'INVALID' }))` widens `code` to `string`;
+  `runPipeResult` as a pipeline step gives `unknown`.
+
 ## Active revision — pre-release review fixes (2026-11-07)
 
 1. [x] **RF Phase 4 — Reproduce.** Case matrix on main and branch; add failing

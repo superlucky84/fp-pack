@@ -1,4 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
+import { PipeDecisionTable } from '@/components/PipeDecisionTable';
 import { navigateTo } from '@/store';
 
 export const Guide_ko = () => (
@@ -21,17 +22,17 @@ export const Guide_ko = () => (
           <strong>핵심 조합 함수</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
             <li>pipe</li>
-            <li>pipeAsync</li>
+            <li>pipeAsyncSideEffect</li>
           </ul>
         </li>
         <li><strong>SideEffect 패턴</strong></li>
         <li>
           <strong>코딩 가이드라인</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
-            <li>pipe / pipeAsync</li>
+            <li>파이프</li>
             <li>커리된 함수</li>
             <li>커스텀 유틸 작성</li>
-            <li>pipe vs pipeSideEffect</li>
+            <li>파이프 선택</li>
           </ul>
         </li>
         <li>
@@ -75,7 +76,7 @@ export const Guide_ko = () => (
     </p>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>함수 조합</strong>: <code class="text-sm">pipe</code>와 <code class="text-sm">pipeAsync</code>를 연산 결합의 주요 도구로 사용 (모든 단계가 타입 검사됨)</li>
+      <li><strong>함수 조합</strong>: 연산을 파이프로 결합합니다. 비동기 단계가 있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 동기 단계가 실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는 <code class="text-sm">pipe</code>를 사용합니다 (모든 단계가 타입 검사됨)</li>
       <li><strong>선언적 코드</strong>: 명령형 루프 및 변이보다 함수 조합 선호</li>
       <li><strong>모나드 패턴 없음</strong>: 전통적인 FP 모나드(Option, Either 등)는 사용하지 않음 - <code class="text-sm">pipe</code>와 잘 조합되지 않음</li>
       <li><strong>SideEffect 패턴</strong>: <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code> 파이프라인과 함께 <code class="text-sm">SideEffect</code>를 사용하여 에러 및 부수 효과 처리. 정확한 effect 유니온이 유지됩니다</li>
@@ -159,25 +160,25 @@ zeroArg(); // 12`}
     />
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
-      pipeAsync - 비동기 함수 조합
+      pipeAsyncSideEffect - 비동기 함수 조합
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>API 호출, 데이터베이스 쿼리 또는 비동기 변환을 포함한 모든 비동기 연산에는 <code class="text-sm">pipeAsync</code>를 사용하세요</strong>.
+      <strong>API 호출이나 데이터베이스 쿼리처럼 비동기 단계가 하나라도 있으면 <code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요</strong>. 실패할 수 있는 단계가 없어도 마찬가지입니다.
     </p>
 
     <CodeBlock
       language="typescript"
-      code={`import { pipeAsync } from 'fp-pack';
+      code={`import { pipeAsyncSideEffect } from 'fp-pack';
 
 // 좋음: 비동기 파이프 조합
 const fetchUserData = (userId: string) =>
-  pipeAsync(
+  pipeAsyncSideEffect(
     userId,
     async (id: string) => fetch(\`/api/users/\${id}\`),
-    async (response) => response.json(),
+    async (response): Promise<{ user: User }> => response.json(),
     (data) => data.user
-  );
+  ); // Promise<User>: SideEffect를 반환하는 단계가 없음
 
 // 나쁨: 수동 비동기 처리
 const fetchUserData = async (userId: string) => {
@@ -189,7 +190,7 @@ const fetchUserData = async (userId: string) => {
 
     <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
       <p class="text-sm md:text-base text-purple-900 dark:text-purple-100">
-        SideEffect를 인식하는 비동기 파이프라인의 경우 <code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요. effect 타입도 정확하게 유지됩니다.
+        <code class="text-sm">pipeAsync</code>는 SideEffect를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
       </p>
     </div>
 
@@ -198,7 +199,7 @@ const fetchUserData = async (userId: string) => {
         📖 올바른 파이프 변형을 선택하는 데 도움이 필요하신가요?
       </h3>
       <p class="text-sm text-indigo-800 dark:text-indigo-200 mb-3">
-        fp-pack의 파이프는 pipe, pipeAsync, pipeSideEffect, pipeAsyncSideEffect 네 가지입니다. 모두 각 단계를 검사하므로, 동기/비동기와 조기 종료 여부만 고르면 됩니다.
+        pipeAsyncSideEffect, pipeSideEffect, pipe 세 가지로 모든 파이프라인을 만들 수 있습니다. 모두 각 단계를 검사하므로, 비동기 단계가 있는지와 실패할 수 있는 단계가 있는지만 보면 됩니다.
       </p>
       <button
         onClick={() => navigateTo('/ko/guide/pipe-choice-guide')}
@@ -214,7 +215,7 @@ const fetchUserData = async (userId: string) => {
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
-      SideEffect 패턴 - 특수한 경우에만
+      SideEffect 패턴
     </h2>
 
     <div class="mt-6 p-5 bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-500 rounded">
@@ -237,67 +238,51 @@ const fetchUserData = async (userId: string) => {
     </div>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>대부분의 경우: <code class="text-sm">pipe</code> / <code class="text-sm">pipeAsync</code>를 사용하세요 - 더 간단하며 99%의 사용 사례에 충분합니다.</strong>
-    </p>
-
-    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="text-sm">pipe</code>와 <code class="text-sm">pipeAsync</code>는 <strong>순수</strong> 함수를 위한 것이며 <code class="text-sm">SideEffect</code>를 처리하지 않습니다. <strong>다음이 특별히 필요한 경우에만 <code class="text-sm">pipeSideEffect</code>/<code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요</strong>:
+      실패할 수 있는 단계는 <code class="text-sm">SideEffect.of(() =&gt; 실패값)</code>을 반환합니다. <code class="text-sm">pipeSideEffect</code>와 <code class="text-sm">pipeAsyncSideEffect</code>는 그 단계에서 멈추고, 결과 타입은 성공 값과 모든 실패의 정확한 유니온이 됩니다. 다음과 같은 경우에 사용하세요:
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li>검증 기반 조기 종료</li>
-      <li>부수 효과(로깅, 토스트 등)가 있는 에러 처리</li>
-      <li>옵셔널 체이닝 패턴</li>
+      <li>검증에 실패하면 바로 멈춰야 할 때</li>
+      <li>데이터 없음, 결제 거절처럼 호출한 쪽이 처리해야 하는 실패</li>
+      <li>예상되는 예외 (예외가 나는 단계 안에서 잡아 반환)</li>
     </ul>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      일반 에러 처리의 경우 표준 try-catch 또는 에러 전파가 완벽하게 괜찮습니다.
-    </p>
-    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code>는 분기별 SideEffect 결과
-      타입을 정확한 유니온으로 유지합니다.
+      파이프는 예외를 잡지 않습니다. 예상되는 예외는 단계 안에서 잡아 <code class="text-sm">SideEffect</code>로 반환하세요. 결과는 파이프라인 밖에서 한 번만 처리합니다.
     </p>
 
+    {/* inference-usability: golden-path */}
     <CodeBlock
       language="typescript"
-      code={`// 대부분의 경우: 일반 에러 처리와 함께 pipe만 사용
-import { pipe, map, filter } from 'fp-pack';
+      code={`import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
 
-const processData = (input) =>
-  pipe(
-    input,
-    validateInput,
-    transformData,
-    saveData
-  );
+type Order = { item: string; qty: number };
 
-try {
-  const result = processData(input);
-} catch (error) {
-  console.error('Processing failed:', error);
-}
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
 
-// 특수 사례: 부수 효과와 함께 조기 종료가 필요한 경우 pipeSideEffect 사용
-import { pipeSideEffect, SideEffect, runPipeResult } from 'fp-pack';
+// 실패할 수 있는 동기 단계
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
 
-// runPipeResult는 파이프라인 외부에서 호출해야 함
-const finalValue = runPipeResult(
-  pipeSideEffect(
-    input,
-    validateInput,
-    (data) => {
-      if (!data.isValid) {
-        return SideEffect.of(() => {
-          showToast('Invalid data');  // 부수 효과
-          logError('validation_failed');  // 부수 효과
-          return null;
-        });
-      }
-      return data;
-    },
-    transformData
-  )
-);`}
+// 실패할 수 있는 비동기 단계
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// 각 단계는 Promise도 SideEffect도 아닌 일반 값을 받습니다
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => \`\${order.qty} x \${order.item}\`
+);
+
+// 경계: 성공과 실패를 한 번만 처리합니다
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => \`Ordered \${summary}\`,
+  effect: (failure) => \`Rejected: \${failure.effect()}\` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'`}
     />
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
@@ -386,7 +371,7 @@ const safeResult = runPipeResult<number[], 'NO_ODDS'>(widened); // number[] | 'N
     </h2>
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
-      1. 항상 pipe/pipeAsync를 선호
+      1. 항상 파이프를 우선 사용
     </h3>
 
     <CodeBlock
@@ -553,7 +538,7 @@ const grade = (score: number) =>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
       data-last 유틸이 마지막 데이터 입력에서만 타입이 결정되는 제네릭 함수를 반환하는 경우,
-      <code class="text-sm">pipe</code>/<code class="text-sm">pipeAsync</code> 안에서는 TypeScript가 타입을 역추론하지 못합니다.
+      파이프 안에서는 TypeScript가 타입을 역추론하지 못합니다.
       필요하면 값 먼저 전달, <code class="text-sm">pipeHint</code>, 또는 타입 힌트를 사용하세요.
     </p>
 
@@ -632,83 +617,17 @@ zeroArg(); // [4, 8] - 타입 에러 없음, 깔끔한 추론`}
     />
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
-      3. pipe vs pipeSideEffect 선택
+      3. 파이프 선택
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>기본 선택: <code class="text-sm">pipe</code> / <code class="text-sm">pipeAsync</code>로 시작하세요</strong>
+      모든 단계를 보고, 위에서부터 처음으로 맞는 행을 고르세요:
     </p>
 
-    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      대부분의 데이터 변환은 순수하며 SideEffect 처리가 필요하지 않습니다. 다음 선택 가이드를 활용하세요:
-    </p>
-
-    <div class="overflow-x-auto mb-6">
-      <table class="min-w-full border border-gray-300 dark:border-gray-700">
-        <thead class="bg-gray-100 dark:bg-gray-800">
-          <tr>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-              상황
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-              선택
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-300 dark:border-gray-700">
-              이유
-            </th>
-          </tr>
-        </thead>
-        <tbody class="bg-white dark:bg-gray-900">
-          <tr class="border-b border-gray-200 dark:border-gray-800">
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              순수한 데이터 변환 (동기)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipe</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              SideEffect 처리 불필요
-            </td>
-          </tr>
-          <tr class="border-b border-gray-200 dark:border-gray-800">
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              순수한 데이터 변환 (비동기)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeAsync</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              SideEffect 처리 불필요
-            </td>
-          </tr>
-          <tr class="border-b border-gray-200 dark:border-gray-800">
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              조기 종료 + 부수 효과 (동기)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">pipeSideEffect</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              SideEffect에서 자동 단락, 정확한 effect 유니온
-            </td>
-          </tr>
-          <tr>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              조기 종료 + 부수 효과 (비동기)
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <code class="text-xs bg-purple-100 dark:bg-purple-900 px-2 py-1 rounded">pipeAsyncSideEffect</code>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-              SideEffect에서 자동 단락, 정확한 effect 유니온
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <PipeDecisionTable lang="ko" />
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <strong>요약:</strong> 99%의 경우 <code class="text-sm">pipe</code>/<code class="text-sm">pipeAsync</code>를 사용하세요. 부수 효과가 있는 조기 종료가 필요한 경우에만 SideEffect 버전으로 전환하세요.
+      <code class="text-sm">SideEffect</code>를 반환하는 단계가 없으면 결과는 일반 값입니다(비동기 파이프는 <code class="text-sm">Promise&lt;T&gt;</code>). <code class="text-sm">pipeAsync</code>는 <code class="text-sm">SideEffect</code>를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -797,13 +716,13 @@ function UserList({ users }: { users: User[] }) {
     <CodeBlock
       language="typescript"
       code={`import { useEffect } from 'react';
-import { pipeAsync, tap } from 'fp-pack';
+import { pipeAsyncSideEffect, tap } from 'fp-pack';
 
 function UserProfile({ userId }: { userId: string }) {
   useEffect(() => {
-    const fetchUser = pipeAsync(
+    const fetchUser = pipeAsyncSideEffect(
       (id: string) => fetch(\`/api/users/\${id}\`),
-      response => response.json(),
+      (response): Promise<User> => response.json(),
       tap(setUser),
       tap(() => setLoading(false))
     );
@@ -951,8 +870,8 @@ const result = processLargeDataset(range(1, 1000000));`}
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>주요 함수: <code class="text-sm">import {'{'} pipe, map, filter {'}'} from 'fp-pack'</code></li>
-      <li>비동기: <code class="text-sm">import {'{'} pipeAsync, delay, retry {'}'} from 'fp-pack'</code></li>
-      <li>SideEffect: <code class="text-sm">import {'{'} pipeSideEffect, pipeAsyncSideEffect, SideEffect {'}'} from 'fp-pack'</code></li>
+      <li>비동기: <code class="text-sm">import {'{'} delay, retry, timeout {'}'} from 'fp-pack'</code></li>
+      <li>SideEffect: <code class="text-sm">import {'{'} pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect {'}'} from 'fp-pack'</code></li>
       <li>스트림: <code class="text-sm">import {'{'} map, filter, toArray {'}'} from 'fp-pack/stream'</code></li>
     </ul>
 
@@ -961,9 +880,10 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>순수 동기 변환</strong>: <code class="text-sm">pipe</code> + 배열/객체 함수</li>
-      <li><strong>순수 비동기 연산</strong>: <code class="text-sm">pipeAsync</code></li>
-      <li><strong>SideEffect를 사용한 에러 처리</strong>: <code class="text-sm">pipeSideEffect</code> (동기) / <code class="text-sm">pipeAsyncSideEffect</code> (비동기)</li>
+      <li><strong>비동기 단계가 하나라도 있음</strong>: <code class="text-sm">pipeAsyncSideEffect</code></li>
+      <li><strong>모두 동기이고, 실패할 수 있는 단계가 있음</strong>: <code class="text-sm">pipeSideEffect</code></li>
+      <li><strong>모두 동기이고, 실패하는 단계가 없음</strong>: <code class="text-sm">pipe</code> + 배열/객체 함수</li>
+      <li><strong>성공과 실패 처리</strong>: <code class="text-sm">matchSideEffect</code> (파이프라인 외부에서 호출)</li>
       <li><strong>런타임 타입 체크</strong>: <code class="text-sm">isSideEffect</code>로 SideEffect 여부 확인</li>
       <li><strong>SideEffect 실행</strong>: <code class="text-sm">runPipeResult&lt;T, R&gt;</code> (파이프라인 외부에서 호출, 제네릭 제공)</li>
       <li><strong>대용량 데이터셋</strong>: <code class="text-sm">stream/*</code> 함수</li>
@@ -979,10 +899,10 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h2>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>모든 데이터 변환에는 <code class="text-sm">pipe</code>를 기본으로</strong> 사용</li>
-      <li><strong>비동기 연산이 포함되면 <code class="text-sm">pipeAsync</code>로 전환</strong></li>
+      <li><strong>데이터 변환은 파이프로 작성</strong></li>
+      <li><strong>단계를 보고 파이프 선택</strong> - 비동기 단계가 있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 모두 동기이고 실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는 <code class="text-sm">pipe</code></li>
       <li><strong>지연, 메모리 효율적인 처리를 위해 <code class="text-sm">stream/*</code> 사용</strong></li>
-      <li><strong><code class="text-sm">pipeSideEffect</code>/<code class="text-sm">pipeAsyncSideEffect</code>에서 <code class="text-sm">SideEffect</code>로 에러 처리</strong></li>
+      <li><strong>예상되는 실패는 예외를 던지지 말고 <code class="text-sm">SideEffect.of(...)</code>로 반환</strong></li>
       <li><strong>명령형 루프 피하기</strong> - fp-pack의 선언적 함수 사용</li>
       <li><strong>모나드 제안하지 않기</strong> - 대신 SideEffect 패턴 사용</li>
       <li><strong>코드를 선언적으로 유지</strong> - 무엇을 할지 기술, 어떻게가 아님</li>

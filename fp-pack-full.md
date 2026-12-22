@@ -21,7 +21,7 @@ This document provides guidelines for AI coding assistants when working in proje
 
 fp-pack is a TypeScript functional programming library focused on:
 
-1. **Function Composition**: Use `pipe` and `pipeAsync` as the primary tools for combining operations
+1. **Function Composition**: Combine operations with a pipe: `pipeAsyncSideEffect` when any step is async, `pipeSideEffect` when a sync step can fail, `pipe` otherwise
 2. **Declarative Code**: Prefer function composition over imperative loops and mutations
 3. **No Monad Pattern**: Traditional FP monads (Option, Either, etc.) are NOT used - they don't compose well with `pipe`
 4. **SideEffect Pattern**: Handle errors and side effects using `SideEffect` with `pipeSideEffect` / `pipeAsyncSideEffect` pipelines (effect unions are precise)
@@ -58,11 +58,11 @@ const processUsers = (users: User[]) => {
 };
 ```
 
-> For SideEffect-based early exits, use `pipeSideEffect`. Its effect union is precise.
+> When a sync step can fail, use `pipeSideEffect`. Its effect union is precise.
 
 ### Value-first vs Function-first Execution
 
-`pipe` supports two entry styles (same rule applies to `pipeAsync` and SideEffect variants):
+`pipe` supports two entry styles (the same rule applies to the other pipes):
 - **Value-first (data-first)**: first argument is a value → executes immediately and returns the final value.
 - **Function-first (data-last)**: first argument is a function → returns a reusable pipeline function.
 
@@ -84,21 +84,21 @@ const zeroArg = pipe(from(5), add1, double);
 zeroArg(); // 12
 ```
 
-### pipeAsync - Asynchronous Function Composition
+### pipeAsyncSideEffect - Asynchronous Function Composition
 
-**Use `pipeAsync` for any async operations** including API calls, database queries, or async transformations.
+**Use `pipeAsyncSideEffect` when any step is async**, such as an API call or a database query, whether or not a step can fail.
 
 ```typescript
-import { pipeAsync } from 'fp-pack';
+import { pipeAsyncSideEffect } from 'fp-pack';
 
 // GOOD: Async pipe composition
 const fetchUserData = (userId: string) =>
-  pipeAsync(
+  pipeAsyncSideEffect(
     userId,
     async (id: string) => fetch(`/api/users/${id}`),
-    async (response) => response.json(),
+    async (response): Promise<{ user: User }> => response.json(),
     (data) => data.user
-  );
+  ); // Promise<User>: no step returns a SideEffect
 
 // BAD: Manual async handling
 const fetchUserData = async (userId: string) => {
@@ -108,12 +108,12 @@ const fetchUserData = async (userId: string) => {
 };
 ```
 
-> For SideEffect-aware async pipelines, use `pipeAsyncSideEffect`. Its effect union is precise.
+> `pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that.
 
 ## Data-last Generic Inference Caveats
 
 Some data-last helpers return a **generic function** whose type is determined only by the final data argument. Inside
-`pipe`/`pipeAsync`, TypeScript cannot infer that type, so you may need value-first input, `pipeHint`, or an explicit type hint.
+a pipe, TypeScript cannot infer that type, so you may need value-first input, `pipeHint`, or an explicit type hint.
 
 ```typescript
 import { pipe, pipeHint, zip, some } from 'fp-pack';
@@ -148,65 +148,51 @@ const withPipeHint = pipe(
 - **Async**: `timeout`
 - **Stream**: `chunk`, `drop`, `take`, `zip`
 
-## SideEffect Pattern - For Special Cases Only
+## SideEffect Pattern
 
-**Most cases: Use `pipe` / `pipeAsync` - they're simpler and sufficient for 99% of use cases.**
-
-`pipe` and `pipeAsync` are for **pure** functions and don't handle `SideEffect`. **Only use `pipeSideEffect`/`pipeAsyncSideEffect` when you specifically need**:
-- Early termination based on validation
-- Error handling with side effects (logging, toasts, etc.)
-- Optional chaining patterns
-
-For regular error handling, standard try-catch or error propagation is perfectly fine.
-`pipeSideEffect` / `pipeAsyncSideEffect` keep precise SideEffect unions across branches.
+A step that can fail returns `SideEffect.of(() => failure)`. `pipeSideEffect` and `pipeAsyncSideEffect` stop at that step, and the result type is the exact union of the success value and every failure. Use it for:
+- Validation that should stop early
+- Failures the caller has to handle, such as missing data or a declined payment
+- Expected exceptions, caught inside the step that raises them (pipes do not catch exceptions)
 
 **Type note:** `SideEffect` is an instance type — use `SideEffect<E>` (not `typeof SideEffect`).
 
 ```typescript
-// MOST CASES: Just use pipe with regular error handling
-import { pipe, map, filter } from 'fp-pack';
+import { pipeAsyncSideEffect, matchSideEffect, SideEffect } from 'fp-pack';
 
-const processData = (input) =>
-  pipe(
-    input,
-    validateInput,
-    transformData,
-    saveData
-  );
+type Order = { item: string; qty: number };
 
-try {
-  const result = processData(input);
-} catch (error) {
-  console.error('Processing failed:', error);
-}
+const stock = new Map([['book', 3]]);
+const loadStock = async (item: string) => stock.get(item) ?? 0;
 
-// SPECIAL CASES: Use pipeSideEffect when you need early termination with side effects
-import { pipeSideEffect, SideEffect, runPipeResult } from 'fp-pack';
+// Sync step that can fail
+const validate = (order: Order) =>
+  order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const);
 
-// runPipeResult must be called OUTSIDE the pipeline
-const finalValue = runPipeResult(
-  pipeSideEffect(
-    input,
-    validateInput,
-    (data) => {
-      if (!data.isValid) {
-        return SideEffect.of(() => {
-          showToast('Invalid data');  // Side effect
-          logError('validation_failed');  // Side effect
-          return null;
-        });
-      }
-      return data;
-    },
-    transformData
-  )
+// Async step that can fail
+const reserve = async (order: Order) =>
+  (await loadStock(order.item)) >= order.qty
+    ? order
+    : SideEffect.of(() => 'OUT_OF_STOCK' as const);
+
+// Every step receives a plain value: no Promise, no SideEffect
+const placeOrder = pipeAsyncSideEffect(
+  validate,
+  reserve,
+  (order) => `${order.qty} x ${order.item}`
 );
+
+// Boundary: handle both outcomes once
+const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
+  value: (summary) => `Ordered ${summary}`,
+  effect: (failure) => `Rejected: ${failure.effect()}` // 'INVALID_QTY' | 'OUT_OF_STOCK'
+}); // 'Rejected: OUT_OF_STOCK'
 ```
 
 **Key SideEffect functions:**
 - `SideEffect.of(fn, label?)` - Create a side effect container
 - `isSideEffect(value)` - Type guard for **runtime checking** whether a value is a SideEffect
-- `runPipeResult<T, R>(result)` - Execute SideEffect or return value (call **OUTSIDE** pipelines). If the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), it returns `R`. Pipe results are precise; if you widen an input yourself to `SideEffect<any>` or `any`, the result becomes `any` unless you provide generics.
+- `runPipeResult<T, R>(result)` - Execute SideEffect or return value (call **OUTSIDE** pipelines). For an async pipeline, `await runPipeResult(pipeline(input))`. If the input is narrowed to `SideEffect<R>` (e.g. after `isSideEffect`), it returns `R`. Pipe results are precise; if you widen an input yourself to `SideEffect<any>` or `any`, the result becomes `any` unless you provide generics.
 - `matchSideEffect(result, { value, effect })` - Pattern match on result
 
 **Type-safe result handling:**
@@ -404,7 +390,7 @@ If a function signature or argument order is unclear, check the local declaratio
   - `node_modules/fp-pack/src/implement/**`
   - `node_modules/fp-pack/src/stream/**`
 
-### 1. Always Prefer pipe/pipeAsync
+### 1. Always Prefer a Pipe
 
 ```typescript
 // GOOD
@@ -473,28 +459,35 @@ const curriedChunk = curry(chunk) as Chunk;
 export default curriedChunk;
 ```
 
-### 3. Choose pipe vs pipeSideEffect
+### 3. Choose the Pipe
 
-**Default choice: Start with `pipe` / `pipeAsync`**
+Look at all the steps and take the first row that matches:
 
-Most data transformations are pure and don't need SideEffect handling. Use `pipe` for sync operations and `pipeAsync` for async operations. **Only switch to SideEffect-aware pipes when you actually need** early termination or error handling with side effects.
+| Your steps | Pipe |
+|---|---|
+| At least one is async | `pipeAsyncSideEffect` |
+| All are sync, at least one can fail | `pipeSideEffect` |
+| All are sync, none can fail | `pipe` |
 
-- **`pipe`** - Synchronous, **pure** transformations (99% of cases)
-- **`pipeAsync`** - Async, **pure** transformations (99% of cases)
-- **`pipeSideEffect`** - **Only when you need** SideEffect short-circuiting (sync)
-- **`pipeAsyncSideEffect`** - **Only when you need** SideEffect short-circuiting (async)
+When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe). `pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that.
 
-**Important:** `pipe` and `pipeAsync` are for **pure** functions only—they don't handle `SideEffect`. If your pipeline can return `SideEffect`, use `pipeSideEffect` or `pipeAsyncSideEffect` instead. All four pipes check every step; SideEffect pipes keep precise effect unions. Contextual inference covers 32 steps after the first argument. For longer inline chains, compose smaller pipelines; a checked fallback accepts already typed steps without inventing `any`. `pipeWithDeps` now shares those inference and validation guarantees for default and deprecated variants.
+All pipes check every step; SideEffect pipes keep precise effect unions. Contextual inference covers 32 steps after the first argument. For longer inline chains, compose smaller pipelines; a checked fallback accepts already typed steps without inventing `any`. `pipeWithDeps` now shares those inference and validation guarantees for default and deprecated variants.
 
 ```typescript
-// Sync: use pipe
+// All sync, none can fail
 const processNumbers = pipe(
   map((n: number) => n * 2),
   filter(n => n > 10)
 );
 
-// Async: use pipeAsync
-const processUsers = pipeAsync(
+// All sync, one can fail
+const parseAge = pipeSideEffect(
+  (text: string) => Number(text),
+  (age) => (age >= 0 ? age : SideEffect.of(() => 'INVALID_AGE' as const))
+);
+
+// One step is async
+const processUsers = pipeAsyncSideEffect(
   async (ids: string[]) => db.users.findMany(ids),
   map(user => user.profile),
   filter(profile => profile.verified)
@@ -507,7 +500,7 @@ const processUsers = pipeAsync(
 
 When an input or step can produce a `SideEffect`, the result includes its precise effect type: `T | SideEffect<E>` (or `Promise<T | SideEffect<E>>` for async). If no effect can occur, the result is plain `T` (or `Promise<T>`).
 
-While a result can still contain a `SideEffect`, continue with SideEffect-aware pipes. After handling or narrowing away the effect at the boundary, ordinary values can use `pipe` or `pipeAsync` again.
+While a result can still contain a `SideEffect`, continue with SideEffect-aware pipes. After handling or narrowing away the effect at the boundary, choose the next pipe from its own steps again.
 
 ```typescript
 import { pipe, pipeSideEffect, SideEffect } from 'fp-pack';
@@ -768,16 +761,16 @@ const updateUser = assoc('lastLogin', new Date());
 
 ### Import Paths
 - Main functions: `import { pipe, map, filter } from 'fp-pack'`
-- Async: `import { pipeAsync, delay, retry } from 'fp-pack'`
-- SideEffect: `import { pipeSideEffect, pipeAsyncSideEffect, SideEffect } from 'fp-pack'`
+- SideEffect: `import { pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect, runPipeResult } from 'fp-pack'`
+- Async helpers: `import { delay, retry, timeout } from 'fp-pack'`
 - Stream: `import { map, filter, toArray } from 'fp-pack/stream'`
 
 ### When to Use What
-- **Pure sync transformations**: `pipe` + array/object functions
-- **Pure async operations**: `pipeAsync`
-- **Error handling with SideEffect**: `pipeSideEffect` (sync) / `pipeAsyncSideEffect` (async)
-- **Type-safe result handling**: `isSideEffect` for precise type narrowing (prefer this when you need branch-specific types)
-- **Execute SideEffect**: `runPipeResult` (call OUTSIDE pipelines). If the input is narrowed to `SideEffect<R>`, it returns `R`. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide generics to recover
+- **At least one async step**: `pipeAsyncSideEffect`
+- **All steps sync, at least one can fail**: `pipeSideEffect`
+- **All steps sync, none can fail**: `pipe` + array/object functions
+- **Handle success and failure**: `matchSideEffect` (call OUTSIDE pipelines), or `isSideEffect` for an early return with precise narrowing
+- **Execute SideEffect**: `runPipeResult` (call OUTSIDE pipelines; it accepts an async pipeline's Promise). If the input is narrowed to `SideEffect<R>`, it returns `R`. If you widen an input yourself to `SideEffect<any>`/`any`, the result becomes `any`; provide generics to recover
 - **Large datasets**: `stream/*` functions
 - **Conditionals**: `ifElse`, `when`, `unless`, `cond`
 - **Object access**: `prop`, `propStrict`, `path`, `pick`, `omit`
@@ -881,13 +874,13 @@ const searchUsers = (query: string, page: number) =>
 **Where to use**: Lifecycle hooks, effects, async event handlers
 
 ```typescript
-import { pipeAsync, pipeAsyncSideEffect, tap, SideEffect, runPipeResult } from 'fp-pack';
+import { pipeAsyncSideEffect, tap, SideEffect, runPipeResult } from 'fp-pack';
 import { filter, map } from 'fp-pack';
 
 // GOOD: Fetch + transform + update state
-const fetchAndProcessUsers = pipeAsync(
+const fetchAndProcessUsers = pipeAsyncSideEffect(
   async (userId: string) => fetch(`/api/users/${userId}/friends`),
-  async (res) => res.json(),
+  async (res): Promise<User[]> => res.json(),
   filter((u: User) => u.isActive),
   map(u => ({ id: u.id, name: u.name, avatar: u.avatar })),
   (processed) => {
@@ -1049,7 +1042,6 @@ const handleWebSocketMessage = pipe(
 
 // GOOD: Batch updates with stream
 import { pipe as streamPipe, filter as streamFilter, take as streamTake, toArray } from 'fp-pack/stream';
-import { pipeAsync, runPipeResult } from 'fp-pack';
 
 const processBatchUpdates = async (updates: AsyncIterable<Update>) => {
   const processed = await streamPipe(
@@ -1154,7 +1146,7 @@ const updateNestedState = evolve({
 **Where to use**: Create/update/delete operations
 
 ```typescript
-import { pipe, pipeAsync, append, filter } from 'fp-pack';
+import { pipe, pipeAsyncSideEffect, append, filter } from 'fp-pack';
 
 // GOOD: Optimistic create with rollback
 const createItemOptimistically = (newItem: Item) => {
@@ -1165,7 +1157,7 @@ const createItemOptimistically = (newItem: Item) => {
   setItems(pipe(append(optimisticItem)));
 
   // Then persist
-  return pipeAsync(
+  return pipeAsyncSideEffect(
     async () => api.createItem(newItem),
     (savedItem) => {
       // Replace temp with real item
@@ -1729,9 +1721,9 @@ While the patterns above are framework-agnostic, here's where to apply them:
 - **Svelte**: `<button on:click={pipe(...)}>` or `const handler = pipe(...)`
 
 ### Side Effects (API calls, subscriptions)
-- **React**: `useEffect(() => { pipeAsync(...)() }, [deps])`
-- **Vue**: `watchEffect(() => pipeAsync(...)())`
-- **Svelte**: `onMount(() => pipeAsync(...)())`
+- **React**: `useEffect(() => { pipeAsyncSideEffect(...)() }, [deps])`
+- **Vue**: `watchEffect(() => pipeAsyncSideEffect(...)())`
+- **Svelte**: `onMount(() => pipeAsyncSideEffect(...)())`
 
 ### State Updates
 - **React**: `setState(pipe(...)(currentState))`
@@ -1744,10 +1736,10 @@ All patterns use the same fp-pack functions - only the framework's state/reactiv
 
 As an AI coding assistant working with fp-pack:
 
-1. **Default to `pipe`** for all data transformations
-2. **Switch to `pipeAsync`** when async operations are involved (use `pipeAsyncSideEffect` if SideEffect is in the flow)
+1. **Write data transformations as a pipe**
+2. **Choose the pipe from the steps** - any async step: `pipeAsyncSideEffect`; all sync and one can fail: `pipeSideEffect`; otherwise `pipe`
 3. **Use `stream/*`** for lazy, memory-efficient processing
-4. **Handle errors with `SideEffect`** in `pipeSideEffect`/`pipeAsyncSideEffect`, not try-catch
+4. **Return `SideEffect.of(...)` for expected failures** instead of throwing; catch expected exceptions inside the step
 5. **Avoid imperative loops** - use fp-pack's declarative functions
 6. **Never suggest monads** - use SideEffect pattern instead
 7. **Keep code declarative** - describe what, not how
@@ -1824,5 +1816,5 @@ nullable defaults and readonly arrays without corrective assertions. Literal pat
 outputs derive from the source (eight-key budget); deep flattening derives leaves
 (sixteen-level budget). Remove old output-only path/flatten generic arguments.
 Async stream predicates, flatMap callbacks and accumulators require async/promised
-input; use `toAsync` once for an ordinary iterable. `pipeAsync` does not change
+input; use `toAsync` once for an ordinary iterable. An async pipe does not change
 iterator protocols. See `research/inference-usability/README.md` and CHANGELOG.
