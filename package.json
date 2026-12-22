@@ -1,6 +1,6 @@
 {
   "name": "fp-pack",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "type": "module",
   "description": "Functional programming utilities library for TypeScript",
   "keywords": [
@@ -34,14 +34,24 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/fp-pack.umd.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/fp-pack.umd.cjs"
+      }
     },
     "./stream": {
-      "types": "./dist/stream/index.d.ts",
-      "import": "./dist/stream/index.mjs",
-      "require": "./dist/fp-pack-stream.umd.cjs"
+      "import": {
+        "types": "./dist/stream/index.d.ts",
+        "default": "./dist/stream/index.mjs"
+      },
+      "require": {
+        "types": "./dist/stream/index.d.cts",
+        "default": "./dist/fp-pack-stream.umd.cjs"
+      }
     }
   },
   "typesVersions": {
@@ -67,7 +77,7 @@
   "scripts": {
     "demo:build": "node scripts/build-playground-site.mjs",
     "dev": "vite",
-    "build": "vite build && vite build --config vite.umd.config.ts && vite build --config vite.umd.stream.config.ts && node scripts/copy-skills.mjs",
+    "build": "vite build && vite build --config vite.umd.config.ts && vite build --config vite.umd.stream.config.ts && node scripts/node-types.mjs && node scripts/copy-skills.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",

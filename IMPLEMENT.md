@@ -1,12 +1,30 @@
 # IMPLEMENT — Inference Usability
 
+## Active release — 0.17.1 (2026-12-22)
+
+Branch `fix/node-types`. The bug is older than 0.17.0; 0.14.0 has it too.
+
+1. [x] **NODE Phase 1 — Declarations, `exports`, packed check.** Gate: NODE-01, NODE-02.
+2. [x] **REL Phase 6 — Version 0.17.1.** Gate: REL-08, every part of `release:check`,
+   publish dry run.
+
+Handoff:
+
+- validation: Bundler, Node10, Node16, Node18, Node20 and NodeNext, each as ES module and
+  CommonJS where both exist, on TS 5.9.3, 6.0.3 and 7.0.2; Bundler, Node10, Node16 and
+  NodeNext on TS 5.4. `attw` and `publint` report no error. The packed check fails when
+  the CommonJS types or one extension are taken out.
+- known: TypeScript below 5.4 cannot read the types, because they use `NoInfer`. This is
+  older than 0.17.1.
+
+Next, by the owner: merge, then run "Release to npm" on main (NODE-MT-1).
+
 ## Active release — 0.17.0 (2026-12-22)
 
 1. [x] **REL Phase 5 — Version 0.17.0.** package.json, CHANGELOG heading and README
    upgrade section. Gate: REL-07, every part of `release:check`, publish dry run.
 
-Next, by the owner: merge PR 10, which deploys the docs, then run "Release to npm" on main
-(REL-MT-8, REL-MT-9). Until that run the site describes 0.17.0 while npm serves 0.16.0.
+PR 10 was merged and 0.17.0 published on 2026-12-22 (REL-MT-8).
 
 ## Active feature — golden path (2026-12-22)
 

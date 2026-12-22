@@ -18,7 +18,7 @@ try {
   const files = new Set(packed[0].files.map(file => file.path));
   for (const path of [
     'CHANGELOG.md', 'dist/fp-pack.umd.js', 'dist/fp-pack-stream.umd.js',
-    ...Object.values(metadata.exports).flatMap(entry => Object.values(entry).map(path => path.replace(/^\.\//, ''))),
+    ...Object.values(metadata.exports).flatMap(entry => Object.values(entry)).flatMap(condition => Object.values(condition)).map(path => path.replace(/^\.\//, '')),
   ]) assert.ok(files.has(path), `Missing published file: ${path}`);
   assert.ok(![...files].some(path => path.startsWith('dist/') && path.includes('.type-test.')), 'Type-test declarations leaked into dist');
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
@@ -90,10 +90,21 @@ try {
       declaration: true, emitDeclarationOnly: true, exactOptionalPropertyTypes: true, types: [], outDir: './declarations',
     }, include: ['consumer.ts', 'regressions.ts', ...additionalFiles],
   }));
+  // Node's module rules read other files than bundlers do: extensions are required, and Node16
+  // lets a file that uses `require` load only CommonJS declarations.
+  const nodeFiles = ['node-esm.mts', 'node-commonjs.cts'];
+  for (const name of nodeFiles) copyFileSync(join(consumer, 'consumer.ts'), join(consumer, name));
+  const nodeModules = ['Node16', 'NodeNext'];
+  for (const module of nodeModules) {
+    writeFileSync(join(consumer, `tsconfig.${module}.json`), JSON.stringify({
+      compilerOptions: { target: 'ES2022', module, strict: true, noEmit: true, types: [] }, files: nodeFiles,
+    }));
+  }
   const compilers = [join(root, 'node_modules/typescript/bin/tsc'), ...process.argv.slice(2).map(p => resolve(p))];
   for (const compiler of compilers) {
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.json')]);
-    console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer + declaration emit passed (${exampleCount} documentation examples)`);
+    for (const module of nodeModules) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.${module}.json`)]);
+    console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer (Bundler, Node16, NodeNext) + declaration emit passed (${exampleCount} documentation examples)`);
   }
   run(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
