@@ -1,12 +1,11 @@
 # Changelog
 
-## Unreleased — Golden path and pipe diagnostics
+## 0.17.0
 
 - Skills, agent add-on, README and docs give one rule for choosing a pipe:
   `pipeAsyncSideEffect` when any step is async, `pipeSideEffect` when all steps are sync
   and one can fail, `pipe` otherwise. It replaces "`pipe`/`pipeAsync` for 99% of cases".
   `pipeAsync` is unchanged and documented for passing a `SideEffect` on as a value.
-
 - `runPipeResult` accepts the Promise of an async pipeline and returns a Promise of
   the result, so `await runPipeResult(pipeAsyncSideEffect(...))` runs the effect.
   Before, it returned the Promise unchanged and the awaited result could still be a
@@ -16,7 +15,6 @@
 - **New compile error:** `isSideEffect` and `matchSideEffect` reject the Promise of a
   pipeline that can produce a `SideEffect`. They treated it as a success. Await the
   pipeline first. A Promise without a `SideEffect` inside is still accepted.
-
 - A type error in `pipe`, `pipeAsync`, `pipeSideEffect`, `pipeAsyncSideEffect` and
   `pipeWithDeps` now starts at the step that does not accept its input. Before, a
   step's own parameter type could change what the previous step was inferred to

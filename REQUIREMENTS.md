@@ -1,5 +1,17 @@
 # REQUIREMENTS — Inference Usability
 
+## Active release — 0.17.0 (2026-12-22)
+
+Owner decision: PR 10 (golden path and pipe diagnostics) is released as 0.17.0. It is a
+minor version because it adds compile errors.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-07 | Version 0.17.0 in package.json, CHANGELOG and README upgrade notes; the packed skills and guides carry it; nothing shipped says unreleased | grep; release:check |
+
+Scope: version and release notes. Merging and starting the npm release are the owner's
+actions.
+
 ## Active feature — golden path (2026-12-22)
 
 Part 1 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): one rule for

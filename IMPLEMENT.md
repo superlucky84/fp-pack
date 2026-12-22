@@ -1,5 +1,13 @@
 # IMPLEMENT — Inference Usability
 
+## Active release — 0.17.0 (2026-12-22)
+
+1. [x] **REL Phase 5 — Version 0.17.0.** package.json, CHANGELOG heading and README
+   upgrade section. Gate: REL-07, every part of `release:check`, publish dry run.
+
+Next, by the owner: merge PR 10, which deploys the docs, then run "Release to npm" on main
+(REL-MT-8, REL-MT-9). Until that run the site describes 0.17.0 while npm serves 0.16.0.
+
 ## Active feature — golden path (2026-12-22)
 
 Branch `feat/ax-dx`, part 1 of issue #9, after part 2 below. Parts 3 (README comparison)

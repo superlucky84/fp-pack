@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Release 0.17.0 checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| REL-MT-8 | After merge: Actions → Release to npm → Run workflow on main, first with dry run, then without | npm shows 0.17.0 with provenance; tag `fp-pack@0.17.0` exists |
+| REL-MT-9 | Install 0.17.0 in a project and break one pipeline | The error starts at the failing step |
+
 ## Golden path checks — 2026-12-22
 
 | ID | Check | Pass criterion |

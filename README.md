@@ -34,6 +34,7 @@ If you want functional composition without a lot of ceremony, `fp-pack` is desig
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.17.0](#upgrading-to-0170)
 - [Upgrading to 0.16.0](#upgrading-to-0160)
 - [Upgrading to 0.15.0](#upgrading-to-0150)
 - [AI Agent Skills (Optional)](#ai-agent-skills-optional)
@@ -189,6 +190,24 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.17.0
+
+0.17.0 gives one rule for [choosing a pipe](#choosing-a-pipe) and makes pipe errors start
+at the step that does not fit. At runtime only `runPipeResult` changes: it accepts the
+Promise of an async pipeline, so `await runPipeResult(pipeAsyncSideEffect(...))` runs the
+effect. `runPipeResult(await pipeline)` works as before.
+
+Some calls that compiled before, but did not do what their types said, now report errors:
+
+- `isSideEffect(promise)` and `matchSideEffect(promise, ...)`, when the Promise can hold a
+  `SideEffect`: await the pipeline first.
+- `pipeAsync(promise, step)` and `pipeAsyncSideEffect(promise, step)`: pass `await promise`.
+  No pipe awaits its input.
+- A saved pipeline with an array helper right after a stream step: use the helper from
+  `fp-pack/stream`, or put `toArray` before it.
+
+See the [0.17.0 notes](CHANGELOG.md#0170) for the full list.
 
 ## Upgrading to 0.16.0
 
