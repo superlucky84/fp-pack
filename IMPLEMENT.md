@@ -36,6 +36,9 @@ Handoff:
   CommonJS where both exist, on TS 5.9.3, 6.0.3 and 7.0.2; Bundler, Node10, Node16 and
   NodeNext on TS 5.4. `attw` and `publint` report no error. The packed check fails when
   the CommonJS types or one extension are taken out.
+- review of PR 11: `node-types.mjs` can run twice and accepts imports that already have an
+  extension; the packed check also emits declarations with Node16 and NodeNext, and works
+  with npm 12. The published files did not change.
 - known: TypeScript below 5.4 cannot read the types, because they use `NoInfer`. This is
   older than 0.17.1.
 
