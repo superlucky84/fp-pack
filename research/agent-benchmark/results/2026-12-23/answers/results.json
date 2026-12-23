@@ -1,0 +1,224 @@
+{
+  "booking.haiku": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 54,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 56,
+    "errors": []
+  },
+  "booking.sonnet": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 46,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 40,
+    "errors": []
+  },
+  "contacts.haiku": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeSideEffect",
+        "expected": "pipeSideEffect",
+        "line": 26,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 46,
+    "errors": []
+  },
+  "contacts.sonnet": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeSideEffect",
+        "expected": "pipeSideEffect",
+        "line": 15,
+        "right": true
+      },
+      {
+        "name": "pipeSideEffect",
+        "expected": "pipeSideEffect",
+        "line": 44,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 49,
+    "errors": []
+  },
+  "plan.haiku": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 30,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 41,
+    "errors": []
+  },
+  "plan.sonnet": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 29,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 38,
+    "errors": []
+  },
+  "quote.haiku": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 45,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 47,
+    "errors": []
+  },
+  "quote.sonnet": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 47,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 40,
+    "errors": []
+  },
+  "refund.haiku": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 43,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 51,
+    "errors": []
+  },
+  "refund.sonnet": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 45,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 48,
+    "errors": []
+  },
+  "report.haiku": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 11,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 55,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 58,
+    "errors": []
+  },
+  "report.sonnet": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 11,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 51,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 63,
+    "errors": []
+  }
+}

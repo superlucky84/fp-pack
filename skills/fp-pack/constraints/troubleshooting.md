@@ -9,7 +9,10 @@ Read a pipe error in this order:
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
    - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`. In `pipeWithDeps`: `more than two arguments`, `(value, deps) => step(value, deps, ...)`.
    - `Await the pipeline before isSideEffect` (or `matchSideEffect`): pass `await pipeline(input)`.
-3. Otherwise compare the two types in the message: the step's input and the value it receives.
+3. One lambda without a parameter type hides these texts. Then look for the received type itself:
+   - `SideEffect<...>`, as in `Property 'id' does not exist on type 'User | SideEffect<...>'`: change the pipe to `pipeSideEffect`, or to `pipeAsyncSideEffect` if a step is async.
+   - `Promise<...>`, as in `Property 'id' does not exist on type 'Promise<User>'`: change the pipe to `pipeAsyncSideEffect`. In step 1, await the input instead.
+4. Otherwise compare the two types in the message: the step's input and the value it receives.
    Fix that step or convert the value in a step before it. Do not cast with `as`.
 
 A step or value typed `any` turns the checks off for the step after it.

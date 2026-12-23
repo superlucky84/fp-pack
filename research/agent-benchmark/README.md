@@ -16,7 +16,8 @@ Coding agents write six small workflows with fp-pack and its shipped skill
 npm install
 npm test                     # the grader: references pass, planted mistakes are found
 npm run prompts -- <folder>  # writes one prompt.md per task
-npm run repairs -- <folder>  # the same for a file with one planted mistake and the tsc output
+npm run repairs -- <folder>  # prompts for a file with one planted mistake and its tsc output,
+                             # with and without the skill
 npm run grade -- <folder>    # grades <folder>/<task>.<anything>/solution.ts
 ```
 
@@ -36,6 +37,8 @@ npm run grade -- <folder>    # grades <folder>/<task>.<anything>/solution.ts
 
 The answer runs in its own process without environment variables, network functions and write
 access, for at most 10 seconds.
+
+Results: [2026-12-23](results/2026-12-23/README.md).
 
 The check says how well agents follow the skill. It does not compare fp-pack with other styles; the
 plan for that is in `DESIGN.md` ("Agent benchmark design").

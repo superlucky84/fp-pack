@@ -5,6 +5,8 @@
 - README and home page open with a typed error pipeline and compare it with `try/catch`,
   neverthrow and Effect. The four versions, their tests and the measurements are in
   `examples/order-workflow`. The library is unchanged.
+- The skill says which pipe to use when a lambda without a parameter type hides the
+  `PipeError` text of a type error.
 
 ## 0.17.2
 

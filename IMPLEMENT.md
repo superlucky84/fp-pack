@@ -17,13 +17,28 @@ Files:
 
 Evidence: `npm test` in that folder, 24 tests, before the first answer.
 
-### CHECK Phase 2 — Answers and report: in progress
+### CHECK Phase 2 — Answers and report: done
 
 Refs: CHECK-01, CHECK-02, CHECK-06, CHECK-DC-1, CHECK-DC-2
 
 - [x] 6 tasks x 2 models: 12 first answers.
-- [ ] 6 planted mistakes, repaired by Haiku with the output of `tsc` only.
-- [ ] Read every answer next to its grade. Report, and changes to the skill where they help.
+- [x] 6 planted mistakes, repaired by Haiku with and without the skill: 12 answers.
+- [x] Read every answer next to its grade. Report, and one change to the skill.
+
+Files:
+- `research/agent-benchmark/`
+- `skills/fp-pack/SKILL.md`
+- `skills/fp-pack/constraints/troubleshooting.md`
+
+Result: `research/agent-benchmark/results/2026-12-23/README.md`. With the skill, 18 of 18 answers
+compile, work and use the right pipe. Without it, 6 of 6 repairs work and 2 of 6 keep fp-pack.
+
+Handoff:
+
+- done: check with Claude, report, skill.
+- next: the owner decides whether to try to show the `PipeError` text also when a step is a lambda
+  without a parameter type (AX-DC-3). Merge of this branch.
+- blocked: nothing.
 
 ## Feature on hold — agent benchmark (2026-12-23): designed, needs API keys
 
@@ -105,7 +120,7 @@ Entry: phase 5; the owner's yes to the new estimate.
 
 Exit: both tables are identical; the owner has read the report.
 
-Handoff:
+On hold:
 
 - done: requirements, design proposal, price estimate.
 - next, once there are API keys: BENCH-DC-1, then BENCH-DC-2 to BENCH-DC-4, one at a time.

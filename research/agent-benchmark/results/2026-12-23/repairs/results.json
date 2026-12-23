@@ -1,0 +1,196 @@
+{
+  "booking.guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 33,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 53,
+    "errors": []
+  },
+  "booking.no-guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 33,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 46,
+    "errors": []
+  },
+  "contacts.guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeSideEffect",
+        "expected": "pipeSideEffect",
+        "line": 11,
+        "right": true
+      },
+      {
+        "name": "pipeSideEffect",
+        "expected": "pipeSideEffect",
+        "line": 29,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 50,
+    "errors": []
+  },
+  "contacts.no-guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": false,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [],
+    "escapes": [],
+    "lines": 33,
+    "errors": []
+  },
+  "plan.guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 28,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 38,
+    "errors": []
+  },
+  "plan.no-guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 7,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 36,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 42,
+    "errors": []
+  },
+  "quote.guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 22,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 30,
+    "errors": []
+  },
+  "quote.no-guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": false,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [],
+    "escapes": [],
+    "lines": 24,
+    "errors": []
+  },
+  "refund.guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 38,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 51,
+    "errors": []
+  },
+  "refund.no-guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": false,
+    "cases": 10,
+    "wrong": [],
+    "pipes": [],
+    "escapes": [],
+    "lines": 30,
+    "errors": []
+  },
+  "report.guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": true,
+    "cases": 11,
+    "wrong": [],
+    "pipes": [
+      {
+        "name": "pipeAsyncSideEffect",
+        "expected": "pipeAsyncSideEffect",
+        "line": 49,
+        "right": true
+      }
+    ],
+    "escapes": [],
+    "lines": 63,
+    "errors": []
+  },
+  "report.no-guide": {
+    "compiles": true,
+    "works": true,
+    "rightPipes": false,
+    "cases": 11,
+    "wrong": [],
+    "pipes": [],
+    "escapes": [],
+    "lines": 33,
+    "errors": []
+  }
+}

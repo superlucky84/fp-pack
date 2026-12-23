@@ -20,7 +20,8 @@
 
 - [x] **CHECK-DC-6 — Repairs are tested with planted mistakes.** All first answers compiled, so
   there was nothing to repair. Each reference solution gets one typical mistake, and Haiku sees the
-  file, the specification and the output of `tsc`, but not the skill. Validate CHECK-02.
+  file, the specification and the output of `tsc`, once with the skill and once without. The second
+  shows what the messages say on their own. Validate CHECK-02.
 
 ## Agent benchmark design — 2026-12-23: proposal, on hold
 
