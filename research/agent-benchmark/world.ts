@@ -23,5 +23,8 @@ export type Case = {
   run: () => unknown;
   /** The reply; for an exception, the Error that must arrive. */
   expect: Reply | Error;
+  /** The calls in their order. */
   calls: string[];
+  /** Calls that may follow, where the specification does not forbid them. */
+  mayFollow?: string[];
 };

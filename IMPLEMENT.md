@@ -15,23 +15,27 @@ Refs: CHECK-03, CHECK-04, CHECK-05, CHECK-DC-3, CHECK-DC-4, CHECK-DC-5
 Files:
 - `research/agent-benchmark/`
 
-Evidence: `npm test` in that folder, 24 tests, before the first answer.
+Evidence: `npm test` in that folder: 24 tests before the first answer, 33 now.
 
 ### CHECK Phase 2 — Answers and report: done
 
-Refs: CHECK-01, CHECK-02, CHECK-06, CHECK-DC-1, CHECK-DC-2
+Refs: CHECK-01, CHECK-02, CHECK-06, CHECK-DC-1, CHECK-DC-2, CHECK-DC-6, CHECK-DC-7
 
 - [x] 6 tasks x 2 models: 12 first answers.
 - [x] 6 planted mistakes, repaired by Haiku with and without the skill: 12 answers.
 - [x] Read every answer next to its grade. Report, and one change to the skill.
+- [x] Review of PR 15: skill text, three faults of the grader, two claims of the report. All 24
+  answers graded again, same grades.
 
 Files:
 - `research/agent-benchmark/`
 - `skills/fp-pack/SKILL.md`
 - `skills/fp-pack/constraints/troubleshooting.md`
+- `src/implement/composition/pipeDiagnostics.test.ts`
 
 Result: `research/agent-benchmark/results/2026-12-23/README.md`. With the skill, 18 of 18 answers
-compile, work and use the right pipe. Without it, 6 of 6 repairs work and 2 of 6 keep fp-pack.
+compile and work, and all 13 that had to choose a pipe chose the right one. Without it, 6 of 6
+repairs work and 2 of 6 keep fp-pack.
 
 Handoff:
 

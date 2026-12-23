@@ -173,9 +173,10 @@ Read a pipe error in this order:
    - `Step N receives a SideEffect. Use pipeSideEffect` (or `pipeAsyncSideEffect`): change the pipe.
    - `Step N needs more than one argument. Wrap it: (value) => step(value, ...)`. In `pipeWithDeps`: `more than two arguments`, `(value, deps) => step(value, deps, ...)`.
    - `Await the pipeline before isSideEffect` (or `matchSideEffect`): pass `await pipeline(input)`.
-3. One lambda without a parameter type hides these texts. Then look for the received type itself:
-   - `SideEffect<...>`, as in `Property 'id' does not exist on type 'User | SideEffect<...>'`: change the pipe to `pipeSideEffect`, or to `pipeAsyncSideEffect` if a step is async.
-   - `Promise<...>`, as in `Property 'id' does not exist on type 'Promise<User>'`: change the pipe to `pipeAsyncSideEffect`. In step 1, await the input instead.
+3. A lambda without a parameter type hides the `Step N ...` texts. The compiler then only says, for example, `Property 'id' does not exist on type 'User | SideEffect<...>'`. First look where that is:
+   - In a step, and the type has a `SideEffect<...>`: change the pipe to `pipeSideEffect`, or to `pipeAsyncSideEffect` if a step is async.
+   - In a step, and the type is a `Promise<...>`: change the pipe to `pipeAsyncSideEffect`. No pipe awaits its input: for a Promise there, pass `await value`.
+   - After the pipe, on its result: do not change the pipe. Await an async pipeline, then handle the result with `matchSideEffect`.
 4. Otherwise compare the two types in the message: the step's input and the value it receives.
    Fix that step or convert the value in a step before it. Do not cast with `as`.
 

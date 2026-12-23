@@ -3,13 +3,14 @@
 ## Agent check with Claude design — 2026-12-23
 
 - [x] **CHECK-DC-1 — Subagents of a Claude Code session answer.** They need no API key. Each one
-  starts without this conversation, reads one prompt file and writes one answer file; any other
-  tool call makes the answer invalid. Their system prompt and settings are those of Claude Code,
+  starts without this conversation, reads one prompt file, writes one answer file and reports that
+  it is done; any other tool call makes the answer invalid. Their system prompt and settings are those of Claude Code,
   so the result is not comparable with direct API calls. Validate CHECK-05.
 - [x] **CHECK-DC-2 — Sonnet and Haiku.** A smaller model shows more easily where the skill is
   unclear than the strongest one. Validate CHECK-01.
 - [x] **CHECK-DC-3 — The prompt has the shipped `SKILL.md`**, the specification and the
-  declarations of the services. It says "use fp-pack and follow the guide" and names no pipe.
+  declarations of the services. It says "use fp-pack and follow the guide" and names no pipe. The
+  exception is `plan`, whose existing code has one, so it does not count for CHECK-01.
   Validate CHECK-01.
 - [x] **CHECK-DC-4 — The tasks of the benchmark (W1 to W6).** W3 is synchronous, so that
   `pipeSideEffect` is the right answer once. BENCH-DC-6 to BENCH-DC-8 also apply. Validate
@@ -17,11 +18,13 @@
 - [x] **CHECK-DC-5 — The type checker decides which pipe is right.** For each pipe call the
   grader asks TypeScript whether a step returns a Promise and whether one can return a
   `SideEffect`, and reads the decision table with that. Validate CHECK-04.
-
 - [x] **CHECK-DC-6 — Repairs are tested with planted mistakes.** All first answers compiled, so
   there was nothing to repair. Each reference solution gets one typical mistake, and Haiku sees the
   file, the specification and the output of `tsc`, once with the skill and once without. The second
   shows what the messages say on their own. Validate CHECK-02.
+- [x] **CHECK-DC-7 — The skill asks where the type is, not only which type it is.** `Property 'id'
+  does not exist on type 'User | SideEffect<...>'` is the message for a wrong pipe and also for the
+  unhandled result of a right one. `pipeDiagnostics.test.ts` pins both. Validate CHECK-06.
 
 ## Agent benchmark design — 2026-12-23: proposal, on hold
 

@@ -26,17 +26,18 @@ npm run grade -- <folder>    # grades <folder>/<task>.<anything>/solution.ts
 - **compiles**: no error from TypeScript 5.9 in `strict` mode.
 - **works**: every case gives the right reply and calls the right services in the right order. The
   cases make each service fail or throw. A wrong case is one of
-  - `hidden`: a failure or an exception is reported as something else, for example as a success;
+  - `hidden`: a failure gives a success reply, or an exception gives any reply;
   - `escaped`: an expected failure rejects or throws;
   - `changed error`: an exception arrives, but not the same one;
-  - `wrong reply`, `wrong calls`.
+  - `wrong reply`: another status or body; `wrong calls`: another service, or another order.
 - **pipes**: every pipe call is the one in the decision table of the skill. The grader asks the
   type checker what the steps return. `matchSideEffect` and `runPipeResult` inside a pipe are wrong.
 - **casts** (`as`, `!`, `any`, `@ts-ignore`) and **lines** to review: formatted, without comments
   and blank lines.
 
-The answer runs in its own process without environment variables, network functions and write
-access, for at most 10 seconds.
+The answer runs in its own process for at most 10 seconds, without environment variables and write
+access. It can load only `fp-pack`, `fp-pack/stream` and `./services.ts`, so it has no network. This
+stops accidents. It does not stop an answer that sets out to fool the grader.
 
 Results: [2026-12-23](results/2026-12-23/README.md).
 

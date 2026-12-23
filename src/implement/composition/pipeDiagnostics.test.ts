@@ -93,6 +93,24 @@ const cases: Record<string, Case> = {
     code: 'matchSideEffect(/*!*/pipeAsyncSideEffect(order, reserve), { value: (v) => v, effect: (e) => e })',
     message: ['"Await the pipeline before matchSideEffect"'],
   },
+  // A lambda without a parameter type hides the PipeError (AX-DC-3). The skill quotes these messages
+  // and tells the first two, where the pipe is wrong, from the last two, where it is right.
+  'pipe: SideEffect in an untyped lambda': {
+    code: 'pipe(order, validate, (o) => o./*!*/id)',
+    message: ["Property 'id' does not exist on type 'Order | SideEffect<"],
+  },
+  'pipeSideEffect: Promise in an untyped lambda': {
+    code: 'pipeSideEffect(order, loadStock, (s) => s./*!*/left)',
+    message: ["Property 'left' does not exist on type 'Promise<Stock>'"],
+  },
+  'pipeSideEffect: result used without handling the failure': {
+    code: 'pipeSideEffect(order, validate, (o) => o)./*!*/id',
+    message: ["Property 'id' does not exist on type 'Order | SideEffect<"],
+  },
+  'pipeAsyncSideEffect: result used without await': {
+    code: 'pipeAsyncSideEffect(order, reserve)./*!*/left',
+    message: ["Property 'left' does not exist on type 'Promise<Stock | SideEffect<"],
+  },
 };
 for (const p of pipes) for (const [name, value] of Object.entries(shared(p))) cases[`${p}: ${name}`] = value;
 

@@ -1,14 +1,26 @@
 // Grades answers without a model and without network:
 //   node grade.mjs <folder>    grades <folder>/<answer>/solution.ts, where the name of an answer
-//                              starts with its task: refund.sonnet, refund.sonnet.repaired
+//                              starts with its task: refund.sonnet, refund.guide
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import prettier from 'prettier';
 import ts from 'typescript';
 import { TASKS } from './prompt.mjs';
 
 const here = import.meta.dirname;
+// TypeScript names files with "/", also on Windows. The folder of the repository can have any name.
+const library = `${realpathSync(resolve(here, 'node_modules/fp-pack')).split(sep).join('/')}/`;
+/** An answer runs without the environment, the right to write and other modules (sandbox.mjs). */
+export const SANDBOX = [
+  '--permission',
+  `--allow-fs-read=${here}/*`,
+  '--experimental-transform-types',
+  '--no-warnings',
+  '--import',
+  pathToFileURL(resolve(here, 'sandbox.mjs')).href,
+];
 const PIPES = ['pipe', 'pipeAsync', 'pipeSideEffect', 'pipeAsyncSideEffect'];
 const { options } = ts.parseJsonConfigFileContent(
   ts.readConfigFile(resolve(here, 'tsconfig.json'), ts.sys.readFile).config, ts.sys, here, undefined, undefined
@@ -37,7 +49,10 @@ function pipeCalls(checker, file) {
     const symbol = checker.getSymbolAtLocation(node);
     return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
   };
-  const fromFpPack = (node) => original(node)?.declarations?.some((d) => d.getSourceFile().fileName.includes('/fp-pack/'));
+  const fromFpPack = (node) => original(node)?.declarations?.some((d) => d.getSourceFile().fileName.startsWith(library));
+  // `pipe` in pipe(...), and in fp.pipe(...) after `import * as fp`.
+  const called = ({ expression }) =>
+    ts.isIdentifier(expression) ? expression : ts.isPropertyAccessExpression(expression) ? expression.name : undefined;
   const imported = (node) => {
     // `import { pipe as p }` still counts as pipe.
     const specifier = checker.getSymbolAtLocation(node)?.declarations?.find(ts.isImportSpecifier);
@@ -45,8 +60,9 @@ function pipeCalls(checker, file) {
   };
   const visit = (node, inPipe) => {
     let inside = inPipe;
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && fromFpPack(node.expression)) {
-      const name = imported(node.expression);
+    const callee = ts.isCallExpression(node) ? called(node) : undefined;
+    if (callee && fromFpPack(callee)) {
+      const name = imported(callee);
       const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1;
       if (PIPES.includes(name)) {
         const steps = node.arguments.map((arg) => checker.getTypeAtLocation(arg)).filter((t) => t.getCallSignatures().length);
@@ -99,12 +115,8 @@ export async function grade(task, source, id = task) {
   const errors = ts.getPreEmitDiagnostics(program).map((d) => ts.formatDiagnostic(d, {
     getCanonicalFileName: (name) => name, getCurrentDirectory: () => dir, getNewLine: () => '\n',
   }).trimEnd());
-  const imports = file.statements.filter(ts.isImportDeclaration).map((node) => node.moduleSpecifier.text);
-  const forbidden = imports.filter((name) => !['fp-pack', 'fp-pack/stream', './services.ts'].includes(name));
 
-  // The answer runs without the environment, the network functions and the right to write.
-  const flags = ['--permission', `--allow-fs-read=${here}/*`, '--experimental-transform-types', '--no-warnings', '--import', 'data:text/javascript,for (const name of ["fetch","WebSocket","EventSource"]) delete globalThis[name];'];
-  const child = forbidden.length ? { error: `imports ${forbidden}` } : spawnSync(process.execPath, [...flags, 'run.ts'], { cwd: dir, env: {}, timeout: 10_000, encoding: 'utf8' });
+  const child = spawnSync(process.execPath, [...SANDBOX, 'run.ts'], { cwd: dir, env: {}, timeout: 10_000, encoding: 'utf8' });
   let cases = [];
   let failed;
   try {

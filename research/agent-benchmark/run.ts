@@ -4,7 +4,7 @@ import { world } from './world.ts';
 
 const { cases } = await import('./tests.ts');
 const results = [];
-for (const { name, kind, answers = {}, run, expect, calls } of cases) {
+for (const { name, kind, answers = {}, run, expect, calls, mayFollow = [] } of cases) {
   world.calls = [];
   world.answers = Object.fromEntries(Object.entries(answers).map(([key, list]) => [key, [...list]]));
   let reply;
@@ -22,10 +22,13 @@ for (const { name, kind, answers = {}, run, expect, calls } of cases) {
       : threw ? 'escaped'
       : isDeepStrictEqual({ ...reply }, expect) ? 'ok'
       : kind === 'failure' && !(reply?.status >= 400) ? 'hidden' : 'wrong reply';
+  const rightCalls =
+    isDeepStrictEqual(world.calls.slice(0, calls.length), calls) &&
+    world.calls.slice(calls.length).every((call) => mayFollow.includes(call));
   results.push({
     name,
     kind,
-    outcome: outcome === 'ok' && !isDeepStrictEqual(world.calls, calls) ? 'wrong calls' : outcome,
+    outcome: outcome === 'ok' && !rightCalls ? 'wrong calls' : outcome,
     ...(threw && error !== expect ? { error: String(error) } : {}),
   });
 }
