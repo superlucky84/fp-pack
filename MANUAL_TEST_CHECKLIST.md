@@ -1,6 +1,6 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
-## Agent benchmark checks — 2026-12-23
+## Agent benchmark checks — 2026-12-23 (on hold)
 
 | ID | Check | Pass criterion |
 |---|---|---|

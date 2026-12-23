@@ -1,9 +1,34 @@
 # IMPLEMENT — Inference Usability
 
-## Active feature — agent benchmark (2026-12-23): in design
+## Active feature — agent check with Claude (2026-12-23)
 
-Branch `feat/agent-benchmark`, part 4 of issue #9. No code yet. Phases 1 to 4 cost nothing;
-phases 5 and 6 call paid APIs and each needs the owner's yes.
+Branch `feat/agent-benchmark`, in place of part 4 of issue #9. Code: `research/agent-benchmark/`.
+
+### CHECK Phase 1 — Tasks and grader: done
+
+Refs: CHECK-03, CHECK-04, CHECK-05, CHECK-DC-3, CHECK-DC-4, CHECK-DC-5
+
+- [x] Six specifications, services, tests and fp-pack reference solutions.
+- [x] Grader: type check, injected failures, pipe choice, casts, review size.
+- [x] Tests: references pass; an empty answer fails; every planted mistake is found.
+
+Files:
+- `research/agent-benchmark/`
+
+Evidence: `npm test` in that folder, 24 tests, before the first answer.
+
+### CHECK Phase 2 — Answers and report: in progress
+
+Refs: CHECK-01, CHECK-02, CHECK-06, CHECK-DC-1, CHECK-DC-2
+
+- [ ] 6 tasks x 2 models; a second turn for answers that do not compile.
+- [ ] Read every answer next to its grade. Report, and changes to the skill where they help.
+
+## Feature on hold — agent benchmark (2026-12-23): designed, needs API keys
+
+Part 4 of issue #9 as the issue describes it. On hold: no API keys and no budget. Phases 1 to 4
+cost nothing; phases 5 and 6 call paid APIs and each needs the owner's yes. Tasks and grader of
+the check above can be the start of phases 1 and 2.
 
 ### BENCH Phase 1 — Tasks and reference solutions: planned
 
@@ -82,8 +107,8 @@ Exit: both tables are identical; the owner has read the report.
 Handoff:
 
 - done: requirements, design proposal, price estimate.
-- next: the owner decides BENCH-DC-1, then BENCH-DC-2 to BENCH-DC-4, one at a time.
-- blocked: the prompt builder in phase 1 waits for BENCH-DC-1.
+- next, once there are API keys: BENCH-DC-1, then BENCH-DC-2 to BENCH-DC-4, one at a time.
+- blocked: API keys and budget.
 
 ## Active feature — error pipeline comparison (2026-12-22)
 

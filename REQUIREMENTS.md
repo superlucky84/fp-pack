@@ -1,6 +1,24 @@
 # REQUIREMENTS — Inference Usability
 
-## Active feature — agent benchmark (2026-12-23): in design
+## Active feature — agent check with Claude (2026-12-23)
+
+Owner decision: there are no API keys and no budget for the comparison below, so it is on hold.
+In its place, Claude agents write six small workflows with fp-pack and its skill. This checks two
+of the three success criteria of [issue #9](https://github.com/superlucky84/fp-pack/issues/9).
+
+| ID | Requirement | Validation |
+|---|---|---|
+| CHECK-01 | It shows whether agents choose the pipe that the decision table names | type-aware check of every pipe call in the answers |
+| CHECK-02 | It shows whether an answer with type errors is right after one round of compiler output | second turn with the output of `tsc` only |
+| CHECK-03 | It shows failures that an answer hides or lets escape, also when it compiles | injected failures |
+| CHECK-04 | The grader is right before a model is asked | reference solutions pass; planted mistakes are found |
+| CHECK-05 | Every answer is saved and can be graded again without a model | `npm run grade` |
+| CHECK-06 | What the answers get wrong leads to a change in the skill or the messages, or to a note why not | report |
+
+Not claimed: that fp-pack is better than another style. One company's models, one style and
+twelve answers cannot show that, and nothing in the README or on the website refers to it.
+
+## Feature on hold — agent benchmark (2026-12-23): designed, needs API keys
 
 Part 4 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): a small benchmark that
 anyone can repeat. Coding models write the same workflows with `try/catch`, neverthrow, Effect
