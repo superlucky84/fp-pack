@@ -20,7 +20,7 @@ infers its type from the predicate gets `any` from it, and so does every later s
 | PRED-02 | `isNil` is a type guard: after `when(isNil, stop)` the next step gets the value without `null` and `undefined`, without an annotation | same file; `SideEffect`, async pipe and default value |
 | PRED-03 | `when` and `unless` use what a type guard says about the value that they leave as it is, as `ifElse` already does | same file |
 | PRED-04 | The predicates stay usable outside a pipe, also with `any`, `unknown` and values that are never empty | same file; `any` is the risk, see PRED-DC-3 |
-| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower; the runtime code is unchanged | existing type tests unchanged; generated calls and the built JavaScript compared with 0.17.4 |
+| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower, also in generic functions with a declared result and without `strictNullChecks`; the runtime code is unchanged | existing type tests unchanged; generated calls and the built JavaScript compared with 0.17.4; `predicates.loose.type-test.ts` |
 | PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files | `check-packed-pipe.mjs` |
 | PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
 | PRED-08 | A predicate helper as the first step of a saved pipeline can still be called | `predicates.type-test.ts` |
@@ -46,6 +46,12 @@ Known limits, each pinned in `predicates.type-test.ts`:
 - Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a callback
   with the parameter type `NonNullable<T>` and a type guard of your own are not accepted. Both are
   the same in 0.17.4.
+- In such a function TypeScript does not read `v['a']` when T is constrained by an index signature,
+  `T extends Record<string, number>`, and `null` was ruled out. It was `any` before. Annotate the
+  parameter: `(v: T) => v['a']`.
+- A guard of your own of the form `<T>(value: T | null | undefined) => value is T`: saved in `ifElse` with
+  an annotated first callback, the last callback gets the whole value and not only `null`; and a value whose
+  type is only `null` is not accepted.
 
 ## Fix — declaration files of libraries (2026-12-23)
 

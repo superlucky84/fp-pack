@@ -9,7 +9,7 @@
 
 Checked on 2026-12-23 with the language service of TS 5.9.3, not in an editor. PRED-MT-1: both show
 `Post`. Only inside a function with a type parameter the hover is longer, such as
-`Exclude<First<"pipe", T | null>, null | undefined>`. PRED-MT-2 is open: the code in this repository
+`(First<"pipe", T | null> & undefined) | Exclude<First<"pipe", T | null>, null | undefined>`. PRED-MT-2 is open: the code in this repository
 that uses fp-pack does not use these predicates.
 
 ## Declaration file checks — 2026-12-23

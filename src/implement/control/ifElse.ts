@@ -8,13 +8,24 @@ type Rest<T, S> = [Exclude<T, S>] extends [never] ? T : Exclude<T, S>;
 // isNil has its own branch. Inside a function with a type parameter TypeScript does not replace that
 // parameter in P, so a type read from P would stay unresolved for the callers of the function.
 type Guard<S> = (value: any) => value is S;
-type NamesNil<P> = P extends Guard<null> | Guard<undefined> ? false : P extends Guard<null | undefined> ? true : false;
-type Nil<T> = 0 extends 1 & T ? null | undefined : T & (null | undefined);
-type Passed<T, P> = NamesNil<P> extends true ? Nil<T> : P extends Guard<infer S> ? S : T;
-type Failed<T, P> = NamesNil<P> extends true ? Exclude<T, null | undefined> : P extends Guard<infer S> ? Rest<T, S> : T;
+// What a guard for null or undefined names: [null], [undefined], both, or [never] when the value can be
+// neither. A generic guard of your own ends in `false`: its type is read from P. So does every guard
+// without strictNullChecks, where null belongs to every type.
+type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
+  ? P extends Guard<'none'>
+    ? P extends <V>(value: V) => boolean ? false : [never]
+    : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
+  : false;
+type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? S : T;
+type Failed<T, P> = Names<P> extends [infer N]
+  ? Exclude<T, null | undefined> | (T & Exclude<null | undefined, N>)
+  : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
 type Given<T, P> = [T][P extends any ? 0 : never];
+
+// Without a value to go by, the annotation of a callback says what T is.
+type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 
 type IfElse = {
   <T, P extends Predicate<T> = Predicate<T>>(
@@ -39,9 +50,9 @@ type IfElse = {
   ): RTrue | RFalse;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
-  <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
+  <F, T = Annotated<F>, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
     predicate: P,
-    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
+    onTrue: F & ((value: Given<Passed<T, P>, P>) => RTrue),
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse
   ): (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(

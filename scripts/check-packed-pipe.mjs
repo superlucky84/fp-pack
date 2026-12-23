@@ -50,6 +50,7 @@ try {
     'src/implement/composition/savedPipeline.type-test.ts',
     'src/stream/inference.type-test.ts',
     'src/implement/control/predicates.type-test.ts',
+    'src/implement/control/predicates.loose.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
     const filename = `usability-${index}.ts`;
@@ -128,6 +129,11 @@ try {
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, exactOptionalPropertyTypes: true, types: [], noEmit: true },
     files: ['compare-calls.ts'],
   }));
+  // A project without `strictNullChecks`, where `null` belongs to every type.
+  writeFileSync(join(consumer, 'tsconfig.loose.json'), JSON.stringify({
+    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, strictNullChecks: false, types: [], noEmit: true },
+    files: [`usability-${usabilityFiles.findIndex(path => path.endsWith('predicates.loose.type-test.ts'))}.ts`],
+  }));
   // Node's module rules read other files than bundlers do: extensions are required, and Node16
   // lets a file that uses `require` load only CommonJS declarations.
   const nodeFiles = Object.entries({ node: 'consumer', declarations: inferred }).flatMap(([name, source]) =>
@@ -157,6 +163,7 @@ try {
       assert.ok(name === 'tools' || declaration.length < 20_000, `The written type of ${name} has ${declaration.length} characters`);
     }
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.compare.json')]);
+    run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.loose.json')]);
     for (const module of nodeModules) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.${module}.json`)]);
     console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer (Bundler, Node16, NodeNext) + declaration emit passed (${exampleCount} documentation examples)`);
   }

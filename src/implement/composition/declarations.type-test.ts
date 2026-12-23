@@ -1,5 +1,5 @@
 import {
-  SideEffect, assoc, complement, curry, curryN, equals, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
+  SideEffect, assoc, complement, curry, curryN, equals, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
   pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
   pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, unless, when,
 } from '../../index';
@@ -96,6 +96,11 @@ export const orAnonymous = when(isNil, () => 'anon');
 export const orNo = when(isEmpty, () => SideEffect.of(() => 'NO' as const));
 export const isOne = equals(1);
 export const guardedName = guard(complement(isNil), 'anon');
+export const guardedStep = guard(complement(isNil))('anon');
+export const trimmed = <T extends string>(x: T | null) => pipe(x, unless(isNil, (v) => v.trim()), (v) => v);
+export const compact = <T,>(xs: T[]) => pipe(xs, filter(complement(isNil)));
+export const neverNil = <T extends HasId>(x: T) => pipeSideEffect(x, when(isNil, () => SideEffect.of(() => 'NO' as const)), (v) => v.id);
+export const hasNick = evolve({ nick: complement(isNil) });
 export const onlyList = <T extends HasId>(x: T | string[]) => unless((v: unknown): v is unknown[] => Array.isArray(v), () => null, x);
 export const readName = path(['user', 'profile', 'names', 0, 'first']);
 export const setName = assocPath(['user', 'profile', 'names', 0, 'first'], 'fp-pack');

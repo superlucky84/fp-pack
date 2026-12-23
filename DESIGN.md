@@ -15,7 +15,7 @@
   the guard is `value is any` for an `any`, and TypeScript leaves `never` on the other side:
   `isNil(x) ? 0 : x.foo` would stop compiling. That code is common, so `Nil<T>` treats `any`
   separately. A guard without T, `value is null | undefined`, was tried too: T then grows by
-  `undefined` in `when` and `unless`. Validate PRED-04.
+  `undefined` in `when` and `unless`. See PRED-DC-13 for the exact type. Validate PRED-04.
 - [x] **PRED-DC-4 — `when` returns `Exclude<T, S> | R`, `unless` the part of T that S names, `| R`
   (PRED-DC-11).** A guard that says no excludes S, the rule that TypeScript uses for `else` and
   `ifElse` for its third argument. When the callback returns a T, the overload now infers R as well,
@@ -24,8 +24,8 @@
 - [x] **PRED-DC-5 — A callback does not decide T.** Its parameter is not an inference site any more
   (`Given`). In `unless(isNil, (v: Post) => v.title)` T became `Post`, and the step then rejected
   `Post | null`. `NoInfer` does the same, but stays visible as `NoInfer<Post>` in the result of a
-  callback that returns its parameter. A callback decides T only when nothing else does, through
-  the older signatures at the end. Validate PRED-02/PRED-05.
+  callback that returns its parameter. A callback decides T only when nothing else does (PRED-DC-14).
+  Validate PRED-02/PRED-05.
 - [x] **PRED-DC-6 — One more signature for generic guards.** TypeScript first looks at a step
   without its generic arguments. `isNil` is one, and `P & Predicate<T>` is then a plain predicate that
   rejects a callback for a part of T. The extra signature takes the predicate as `P` alone. It stands
@@ -36,11 +36,15 @@
 - [x] **PRED-DC-7 — No new public types.** The helper types stay local to each file, so TypeScript
   writes them out in declaration files and no name becomes permanent (DECL-DC-3). The price is the
   same few lines in `when.ts`, `unless.ts` and `ifElse.ts`. Validate PRED-06.
-- [x] **PRED-DC-9 — A guard for both `null` and `undefined` is read from T, not from P.** In
+- [x] **PRED-DC-9 — What a guard for `null` or `undefined` leaves is read from T, not from P.** In
   `<T extends Item>(x: T | null) => pipe(x, when(isNil, stop), ...)` P holds the T of the function, and
   TypeScript does not replace it for a caller. The result was then a type that nothing accepts, worse
-  than the `any` before. `NamesNil<P>` has its answer inside the function already, and everything else
-  is computed from T. Validate PRED-07.
+  than the `any` before. `Names<P>` has its answer inside the function already, and everything else is
+  computed from T: `null`, `undefined`, both, or neither when the value can be none of them, as for a
+  `T extends Item`. The first version knew only the guard for both; for a `T extends string` or
+  `T extends Item | null` TypeScript names only `null`, and `unless(isNil, (v) => v.trim())` did not
+  compile. A generic guard of your own, `<T>(v: T) => v is NonNullable<T>`, is still read from P.
+  Validate PRED-07.
 - [x] **PRED-DC-10 — The check of the first step reads the input once.** `TakesUnknown` stayed
   unresolved for a generic function that another function returned, and the pipeline could not be
   called. 0.17.4 has this too, for a generic predicate of your own; with PRED-DC-1 the predicates of
@@ -58,7 +62,31 @@
 - [x] **PRED-DC-12 — `guard` has a signature for a predicate without a type.** Its default value must be
   a T, and in `const orAnon = guard(complement(isNil), 'anon')` nothing names T. The new signature
   returns `<V>(value: V) => V | D`. It applies only while T is unknown: in a pipe the default must fit
-  the value, as before. Validate PRED-01/PRED-05.
+  the value, as before. `guard(complement(isNil))('anon')`, one argument at a time, has a signature of
+  its own for the same reason: T came from the default there, and the value had to be a `string`.
+  Validate PRED-01/PRED-05.
+- [x] **PRED-DC-13 — The guard of `isNil` names a part of T, also for TypeScript.** `Nil<T>` was
+  `null | undefined` in its branch for `any`. For a type parameter TypeScript does not know which branch
+  applies, so `Nil<T>` was not a T, and `<T>(xs: T[]): T[] => filter(complement(isNil))(xs)` did not
+  compile; the same for `unless`, `find`, `takeWhile`, `dropWhile` and `guard`.
+  `Extract<null | undefined, T>` is the same type for `any`, and always a T. `(value: T) => value is ...`,
+  without the `| Nil<T>` in the parameter, was tried first: pipes in generic functions then failed.
+  Validate PRED-05/PRED-07.
+- [x] **PRED-DC-14 — A saved helper takes T from the annotation of its callback.** In
+  `when(isNil, (v: Post | null | undefined) => post)` nothing else names T, and the callback accepts what
+  `isNil` names, so the call was accepted with an `unknown` T. The signature for generic guards now has
+  `Annotated<F>` as the default of T. A default is used only when nothing gives T, so PRED-DC-5 holds.
+  It is on that signature alone: on the first ones an inline `tap(...)` gets `unknown` again. A callback
+  of type `any` is left to the other signatures (`NotAny`); with `any` TypeScript takes this one first
+  and returns `unknown`. Validate PRED-05.
+- [x] **PRED-DC-15 — Without `strictNullChecks` the helpers do not ask what a guard names.** There `null`
+  belongs to every type and every guard for `null` looks like one that names nothing. `Names<P>` is then
+  `false`, and the type is read from P. The packed check compiles one file in this mode.
+  Validate PRED-05/PRED-06.
+- [x] **PRED-DC-16 — `evolve` takes every value for a transformation without a type.** It reads the input
+  of a transformation from its parameter, and for `complement(isNil)` that is `never`. No value fits, so
+  `evolve({ nick: complement(isNil) })` could not be called. The pipes, `curry` and the other
+  functions that read a function type were compared too; none of them lost a call. Validate PRED-05.
 - [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
   on the `any` can get new compile errors.
 

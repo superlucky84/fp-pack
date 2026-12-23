@@ -1,0 +1,34 @@
+import { complement, evolve, filter, guard, ifElse, isNil, pipe, pipeSideEffect, SideEffect, unless, when } from '../../index';
+
+// PRED-05: also for a project without `strictNullChecks`, where `null` belongs to every type and isNil
+// names nothing that TypeScript can use. scripts/check-packed-pipe.mjs compiles this file that way.
+type Post = { id: string };
+type Typed<T, V> = 0 extends 1 & T ? never : [T] extends [V] ? T : never;
+declare const post: Post;
+const stop = () => SideEffect.of(() => 1);
+const typed = <V,>() => <T,>(value: Typed<T, V> & T): T => value;
+
+export const loose = [
+  typed<Post | SideEffect<number>>()(pipeSideEffect(post, when(isNil, stop), (v) => v)),
+  typed<string>()(pipe(post, unless(isNil, (v) => v.id), (v) => v)),
+  typed<string | number>()(pipe(post, ifElse(isNil, () => 0, (v) => v.id), (v) => v)),
+  typed<Post>()(guard(complement(isNil), post)(post)),
+  typed<Post[]>()(pipe([post], filter(complement(isNil)))),
+  typed<boolean>()(evolve({ id: complement(isNil) })(post).id),
+];
+export const looseGeneric = {
+  unless: <T extends Post>(x: T) => pipe(x, unless(isNil, (v) => v.id), (v) => v),
+  unlessLast: <T extends Post>(x: T) => unless(isNil, (v) => v.id, x),
+  whenValue: <T extends Post>(x: T) => pipe(x, when(isNil, (v) => [v]), (v) => v),
+  ifElse: <T extends Post>(x: T) => pipe(x, ifElse(isNil, () => 0, (v) => v.id), (v) => v),
+  ifElseLast: <T extends Post>(x: T) => ifElse(isNil, (v) => [v], (v) => ({ v }), x),
+  exit: <T extends Post>(x: T) => pipeSideEffect(x, when(isNil, stop), (v) => v.id),
+  returned: <T,>(x: T, f: (v: T) => T): T => when(isNil, f)(x),
+  compact: <T,>(xs: T[]): T[] => pipe(xs, filter(complement(isNil))),
+};
+
+// Without `strictNullChecks` the callback of isNil gets `null`, with it a Post is never null.
+export const looseCallback = looseGeneric.ifElseLast(post);
+type Nil = null extends 'none' ? null : never;
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+export const looseCallbackType: Equal<typeof looseCallback, Nil[] | { v: Post }> = true;

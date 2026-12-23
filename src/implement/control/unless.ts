@@ -8,8 +8,14 @@ type Rest<T, S> = [Exclude<T, S>] extends [never] ? T : Exclude<T, S>;
 // isNil has its own branch. Inside a function with a type parameter TypeScript does not replace that
 // parameter in P, so a type read from P would stay unresolved for the callers of the function.
 type Guard<S> = (value: any) => value is S;
-type NamesNil<P> = P extends Guard<null> | Guard<undefined> ? false : P extends Guard<null | undefined> ? true : false;
-type Nil<T> = 0 extends 1 & T ? null | undefined : T & (null | undefined);
+// What a guard for null or undefined names: [null], [undefined], both, or [never] when the value can be
+// neither. A generic guard of your own ends in `false`: its type is read from P. So does every guard
+// without strictNullChecks, where null belongs to every type.
+type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
+  ? P extends Guard<'none'>
+    ? P extends <V>(value: V) => boolean ? false : [never]
+    : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
+  : false;
 // The part of T that a guard for S accepts. A guard can name more than T: Array.isArray names any[],
 // and `any` or Record<string, unknown> must not replace the type of the value.
 type Named<S> = S extends readonly (infer E)[] ? (0 extends 1 & E ? readonly unknown[] : S) : S;
@@ -22,8 +28,10 @@ type Narrowed<T, S> = [Matching<T, Named<S>>] extends [never]
   : [S] extends [T]
     ? Matching<T, Named<S>>
     : Overlap<T, Named<S>>;
-type Passed<T, P> = NamesNil<P> extends true ? Nil<T> : P extends Guard<infer S> ? Narrowed<T, S> : T;
-type Failed<T, P> = NamesNil<P> extends true ? Exclude<T, null | undefined> : P extends Guard<infer S> ? Rest<T, S> : T;
+type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? Narrowed<T, S> : T;
+type Failed<T, P> = Names<P> extends [infer N]
+  ? Exclude<T, null | undefined> | (T & Exclude<null | undefined, N>)
+  : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
 type Given<T, P> = [T][P extends any ? 0 : never];
@@ -31,6 +39,11 @@ type Given<T, P> = [T][P extends any ? 0 : never];
 type Same<T, P, R> = P extends Guard<any>
   ? [R] extends [Passed<T, P>] ? Passed<T, P> : Passed<T, P> | R
   : T;
+
+// Without a value to go by, the annotation of a callback says what T is. A callback that is `any` says
+// nothing and is left to the other signatures.
+type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
+type NotAny<F> = 0 extends 1 & F ? never : unknown;
 
 type Unless = {
   <T, P extends Predicate<T> = Predicate<T>>(predicate: P & Predicate<T>): <R>(fn: (value: Failed<T, P>) => R) => (value: T) => Passed<T, P> | R;
@@ -40,7 +53,7 @@ type Unless = {
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
-  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Passed<T, P> | R;
+  <F, T = Annotated<F>, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
   // Explicit <T, R> type arguments from earlier versions.
   <T, R>(predicate: (value: T) => boolean): (fn: (value: T) => R) => (value: T) => T | R;

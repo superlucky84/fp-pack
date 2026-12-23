@@ -4,6 +4,7 @@ import {
   cond,
   dropWhile,
   equals,
+  evolve,
   filter,
   find,
   guard,
@@ -223,11 +224,19 @@ export type Unguarded = Expect<
   >
 >;
 
+declare const newPost: (init?: Partial<Post>) => Post;
 // Saved without a pipe around it: the callback or the type arguments decide T.
 export const saved = {
   same: when(isEmpty, (text: string) => `${text}!`),
   other: when(isEmpty, (text: string) => text.length),
   unless: unless(isNil, (text: string) => text.length),
+  nil: when(isNil, (_: Post | null | undefined) => newPost()),
+  nilOptional: when(isNil, newPost),
+  nilOnly: when(isNil, (_: null | undefined) => 0),
+  nilOther: unless((v) => v !== null, (v: Post | null | undefined) => (v ? 1 : 0)),
+  nilIfElse: ifElse(isNil, (_: Post | null) => null, (v) => v.id),
+  ownGuard: when(isPresent, (v: object | null) => v),
+  firstStep: pipe(when(isNil, (_: Post | null | undefined) => newPost()), (v) => v)(maybePost),
   oneArgument: when<string | null>(isNil, () => 'x'),
   twoArguments: when<string, number>((text) => text === '', (text) => text.length),
   steps: ifElse((post: Post | null) => post === null)(() => 0)((post) => post),
@@ -238,13 +247,30 @@ export type Saved = Expect<
     {
       same: (value: string) => string;
       other: (value: string) => string | number;
-      unless: (value: string) => string | number;
+      unless: (value: string) => number;
+      nil: (value: Post | null | undefined) => Post;
+      nilOptional: (value: Partial<Post> | undefined) => Post | Partial<Post>;
+      nilOnly: (value: null | undefined) => number;
+      nilOther: (value: Post | null | undefined) => 0 | 1 | Post | undefined;
+      nilIfElse: (value: Post | null) => string | null;
+      ownGuard: (value: object | null) => object | null;
+      firstStep: Post;
       oneArgument: (value: string | null) => string | null;
       twoArguments: (value: string) => string | number;
       steps: (value: Post | null) => number | Post;
     }
   >
 >;
+
+// A callback without a type does not turn the value into `any` or `unknown`.
+declare const untyped: any;
+export const untypedCallbacks = [
+  pipe(maybePost, when(isNil, untyped), (v) => v),
+  pipe(maybePost, unless(isNil, untyped), (v) => v),
+  pipe(maybePost, when((v) => v === null, untyped), (v) => v),
+  when(isNil, untyped)(maybePost),
+] satisfies (Post | null)[];
+export type UntypedCallbacks = Expect<Equal<0 extends 1 & (typeof untypedCallbacks)[number] ? 'any' : 'typed', 'typed'>>;
 
 // A saved pipeline takes the type from its first step.
 export const savedPipelines = {
@@ -368,6 +394,126 @@ export type GenericResults = Expect<
   >
 >;
 
+// The result is still a T for the function itself, so that it can say so: the types of 0.17.4 (PRED-05).
+export const returned = {
+  unlessNil: <T,>(x: T | undefined, f: (v: T) => T): T | undefined => unless(isNil, (v) => f(v as T), x),
+  unlessNilSaved: <T,>(x: T | null, f: (v: T | null) => T | null): T | null => unless(isNil, f)(x),
+  unlessNilCurried: <T,>(f: (v: T) => T): ((v: T) => T) => unless(isNil, f),
+  unlessNilValue: <T,>(x: T): T | null => unless(isNil, () => null)(x),
+  unlessOwn: <T,>(x: T, f: (v: T) => T): T => unless((v: T): v is Exclude<T, null> => v !== null, f, x),
+  whenNil: <T,>(x: T | null, d: T): T | null => when(isNil, () => d, x),
+  whenOwn: <T,>(x: T, f: (v: T) => T): T => when(isPresent, f)(x),
+  compact: <T,>(xs: T[]): T[] => pipe(xs, filter(complement(isNil))),
+  compactSaved: <T,>(xs: T[]): T[] => filter(complement(isNil))(xs),
+  onlyNil: <T,>(xs: T[]): T[] => filter(isNil)(xs),
+  find: <T,>(xs: T[]): T | undefined => find(complement(isNil))(xs),
+  takeWhile: <T,>(xs: T[]): T[] => pipe(xs, takeWhile(complement(isNil))),
+  dropWhile: <T,>(xs: T[]): T[] => dropWhile(isNil)(xs),
+  guard: <T,>(d: T): ((v: T) => T) => guard(complement(isNil), d),
+  guardOneByOne: <T,>(d: T): ((v: T) => T) => guard(complement(isNil))(d),
+  narrowed: <T extends HasId>(x: T | null): T | number => {
+    if (isNil(x)) return 0;
+    const item: T = x;
+    return item;
+  },
+};
+
+// The type parameter can be anything, also a string or a value that is never null.
+const constrained = {
+  text: <T extends string>(x: T | null) => pipe(x, unless(isNil, (v) => v.trim()), (v) => v),
+  textLast: <T extends string>(x: T | null) => unless(isNil, (v) => v.trim(), x),
+  textWhen: <T extends string>(x: T | null) => pipe(x, when(isNil, (v) => [v]), (v) => v),
+  textOrNull: <T extends string | null>(x: T) => pipe(x, unless(isNil, (v) => v.trim()), (v) => v),
+  count: <T extends number>(x: T | undefined) => pipe(x, ifElse(isNil, () => '-', (v) => v.toFixed()), (v) => v),
+  flag: <T extends boolean>(x: T | null) => pipe(x, unless(isNil, (v) => !v), (v) => v),
+  neverNil: <T extends HasId>(x: T) => pipe(x, unless(isNil, (v) => v.id), (v) => v),
+  neverNilIfElse: <T extends HasId>(x: T) => pipe(x, ifElse(isNil, () => '-', (v) => [v]), (v) => v),
+  neverNilText: <T extends string>(x: T) => pipe(x, when(isNil, () => 'd'), (v) => v),
+  exitNeverNil: <T extends HasId>(x: T) => pipeSideEffect(x, when(isNil, notFound), (v) => v.id),
+  property: <T extends HasId, K extends keyof T>(x: T | null, key: K) => pipeSideEffect(x, when(isNil, notFound), (v) => v[key]),
+};
+export const constrainedResults = {
+  text: constrained.text(maybeSize),
+  textLast: constrained.textLast(maybeSize),
+  textWhen: constrained.textWhen(maybeSize),
+  textOrNull: constrained.textOrNull(maybeSize),
+  count: constrained.count(1 as 1 | undefined),
+  flag: constrained.flag(true as boolean | null),
+  neverNil: constrained.neverNil({ id: 1 } as Item),
+  neverNilIfElse: constrained.neverNilIfElse({ id: 1 } as Item),
+  neverNilText: constrained.neverNilText('s' as Size),
+  exitNeverNil: constrained.exitNeverNil({ id: 1 } as Item),
+  property: constrained.property(maybeItem, 'name'),
+};
+export type ConstrainedResults = Expect<
+  Equal<
+    typeof constrainedResults,
+    {
+      text: string | null;
+      textLast: string | null;
+      textWhen: Size | null[];
+      textOrNull: string | null;
+      count: string;
+      flag: boolean | null;
+      neverNil: number;
+      neverNilIfElse: string | Item[];
+      neverNilText: Size | 'd';
+      exitNeverNil: number | SideEffect<number>;
+      property: string | SideEffect<number> | undefined;
+    }
+  >
+>;
+// Known limit: TypeScript does not index `Exclude<T, null>` with a string, also not for a T with an index signature.
+// @ts-expect-error can't be used to index type
+export const indexed = <T extends Record<string, number>>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), (v) => v['a']);
+
+// A guard that can never be true for the value, and a generic guard of your own.
+declare const isWhatever: (value: unknown) => value is any;
+declare const isPresent: <T>(value: T) => value is NonNullable<T>;
+export const guardKinds = {
+  neverTrue: when((v) => typeof v === 'string', (v) => [v], maybePost),
+  neverTrueOther: ifElse((v) => typeof v === 'string', () => 0, (v) => ({ v }), maybePost),
+  onlyUndefined: pipe(optionalName, when((v) => v === undefined, () => 0), (v) => v),
+  onlyUndefinedUnless: pipe(optionalName, unless((v) => v === undefined, () => 0), (v) => v),
+  onlyUndefinedIfElse: pipe(optionalName, ifElse((v) => v === undefined, (v) => ({ yes: v }), (v) => ({ no: v })), (v) => v),
+  namesAny: when(isWhatever, (v) => [v], maybePost),
+  namesAnyUnless: unless(isWhatever, () => 0, maybePost),
+  namesAnyIfElse: ifElse(isWhatever, (v) => ({ yes: v }), () => 0, maybePost),
+  ownGeneric: when(isPresent, (v: Post | null) => v)(maybePost),
+  ownGenericUnless: unless(isPresent, () => 0)(maybePost),
+  ownGenericIfElse: ifElse(isPresent, (v: Post | null) => [v], () => 0)(maybePost),
+};
+export type GuardKinds = Expect<
+  Equal<
+    typeof guardKinds,
+    {
+      neverTrue: Post | never[] | null;
+      neverTrueOther: number | { v: Post | null };
+      onlyUndefined: string | number | null;
+      onlyUndefinedUnless: number | undefined;
+      onlyUndefinedIfElse: { yes: undefined } | { no: string | null };
+      namesAny: any[];
+      namesAnyUnless: number | Post | null;
+      namesAnyIfElse: number | { yes: any };
+      ownGeneric: Post | null;
+      ownGenericUnless: number | Post;
+      ownGenericIfElse: number | (Post | null)[];
+    }
+  >
+>;
+
+// Known limits of a guard that names T without null and undefined. Saved in ifElse with an annotation, the
+// last callback gets the whole value (only null in 0.17.4), and a value that is only `null` is not accepted.
+declare const isDefined: <T>(value: T | null | undefined) => value is T;
+export const definedOrNot = ifElse(isDefined, (_: Post | null) => 0, (v) => [v]);
+export type DefinedOrNot = Expect<Equal<typeof definedOrNot, (value: Post | null) => number | (Post | null)[]>>;
+// @ts-expect-error No overload matches this call
+export const onlyNullValue = ifElse(isDefined, () => 'x', (v) => [v], null);
+
+// evolve reads the input of a transformation. complement(isNil) names none.
+export const evolved = pipe({ name: 'a', nick: null as string | null }, evolve({ nick: complement(isNil) }), (v) => v);
+export type EvolvedResult = Expect<Equal<(typeof evolved)['nick'], boolean>>;
+
 // PRED-DC-9: the first step of a saved pipeline decides its input. A predicate there names no type.
 export const firstSteps = {
   effect: pipeSideEffect(when(isNil, notFound), (v) => v)(maybePost),
@@ -477,7 +623,9 @@ export const guards = {
   savedType: guard(isType('string'), 'x')(1),
   savedPath: guard(hasPath(['a']), { a: 1 })({ b: 1 }),
   savedEquals: guard(equals(1), 1)(2),
-  oneByOne: guard(isEmpty)('x')('y'),
+  oneByOne: guard(complement(isNil))('anon')(maybeName),
+  oneByOneOther: guard(isType('string'))('x')(1),
+  oneByOnePipe: pipe(maybeName, guard(complement(isNil))('anon'), (v) => v),
   own: guard((v: string | null) => v !== null, 'x')(maybeName),
 };
 export type Guards = Expect<
@@ -492,7 +640,9 @@ export type Guards = Expect<
       savedType: string | number;
       savedPath: { a: number } | { b: number };
       savedEquals: number;
-      oneByOne: string;
+      oneByOne: string | null;
+      oneByOneOther: string | number;
+      oneByOnePipe: string | null;
       own: string | null;
     }
   >

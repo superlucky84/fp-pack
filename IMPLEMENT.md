@@ -52,8 +52,9 @@ Refs: PRED-04, PRED-05, PRED-07, PRED-08, PRED-DC-6, PRED-DC-9, PRED-DC-10
 
 Exit: every known limit is in REQUIREMENTS and pinned by a test.
 
-Evidence: 13 deliberate changes to the new types each fail the type tests. In 17 generic functions
-with `isNil`, everything that 0.17.4 accepted is still accepted, now with a type instead of `any`.
+Evidence: 13 deliberate changes to the new types each fail the type tests. 17 generic functions
+with `isNil` that do not declare their result are still accepted, now with a type instead of `any`.
+(Corrected in phase 6: functions that declare it were not checked, and many of them did not compile.)
 Type instantiations without the new tests: 485,596 to 488,060 (+0.5%).
 
 Files:
@@ -131,10 +132,58 @@ Files:
 - `DESIGN.md` (modified)
 - `IMPLEMENT.md` (modified)
 
+### PRED Phase 6 — Findings of the second review: done
+
+Refs: PRED-05, PRED-06, PRED-07, PRED-DC-9, PRED-DC-12, PRED-DC-13, PRED-DC-14, PRED-DC-15, PRED-DC-16
+
+Entry: the second review found valid 0.17.4 code that did not compile any more: generic functions that
+declare their result, and `guard` one argument at a time.
+
+- [x] Wider comparisons before the fix. They found more of the same: generic `filter`, `find`,
+  `takeWhile` and `dropWhile`; `T extends string` in a pipe; `evolve` with `complement(isNil)`; saved
+  helpers whose callback has an annotation; projects without `strictNullChecks`.
+- [x] Failing first: 38 errors in the new tests with the code of phase 5.
+- [x] `isNil`, `when`, `unless`, `ifElse`, `guard` and `evolve`.
+- [x] A test file for projects without `strictNullChecks` in the packed check.
+- [x] The false statement in the evidence of phase 3.
+
+Exit: every generated call that 0.17.4 accepts is accepted, or its error is in the CHANGELOG or in the
+known limits; the parts of `release:check` pass.
+
+Evidence: 86,837 generated expressions compared with 0.17.4, among them 17,088 generic functions, 16,830
+calls with annotated callbacks and 11,700 with callbacks of type `any`. 229 do not compile any more: 120
+defaults of `guard` that do not fit, 78 comparisons that can never be true, 6 with `v['a']`, and 25 with a
+value that is only `null` and a guard of your own. 44 have a wider type, all of them such a guard in a
+saved `ifElse`; 235 before this phase. Without `strictNullChecks`, 34,901 expressions: no new error and no
+wider type. In 1,716 calls every type that TypeScript itself gives to `isX(v) ? v : fn(v)` is accepted.
+38 deliberate changes to the new types each fail the type tests. 582 tests; the packed consumer on TS
+5.9.3, 6.0.3 and 7.0.2; docs lint and build; the 160 JavaScript files in `dist` are identical to the
+published 0.17.4. Type instantiations without the new tests: 485,596 in 0.17.4 and 489,424 now (+0.8%).
+On TS 5.4, checked by hand, nine lines of the new tests differ, for the two reasons of phase 4.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `scripts/check-packed-pipe.mjs` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicates.test.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+- `src/implement/equality/isNil.ts` (modified)
+- `src/implement/object/evolve.ts` (modified)
+- `src/implement/control/predicates.loose.type-test.ts` (added)
+
 Handoff:
 
-- done: phases 1 to 5: code, tests, documents. Latest commit: the one that adds this phase.
-- next: second review; pull request; then the version (PRED-DC-8) in a release branch.
+- done: phases 1 to 6: code, tests, documents. Phase 5 is commit `c132c40`; phase 6 is the commit after it.
+- next: third review; pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Fix — declaration files of libraries (2026-12-23)

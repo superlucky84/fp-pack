@@ -66,6 +66,7 @@ describe('predicates in the control helpers', () => {
 
   it('gives the default of guard, saved or with a value', () => {
     const named = guard(complement(isNil), 'anon');
+    expect(guard(complement(isNil))('anon')(null as string | null)).toBe('anon');
     expect([named(null), named('Kim'), guard(complement(isNil), 'anon', null as string | null)]).toEqual(['anon', 'Kim', 'anon']);
     expect(pipe([] as Post[], guard(complement(isEmpty), [post]))).toEqual([post]);
   });
