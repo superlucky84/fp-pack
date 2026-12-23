@@ -1,5 +1,13 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Agent benchmark checks — 2026-12-23
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| BENCH-MT-1 | Before the full run, read the six specifications and one prompt per style | Nothing in them helps one style more than another |
+| BENCH-MT-2 | Before publishing, read ten answers from each style next to their grades | You agree with every grade; a wrong grade is fixed in the grader and all answers are graded again |
+| BENCH-MT-3 | After the paid runs, compare the spending pages of the API accounts with the report | The amounts agree within 10% |
+
 ## Error pipeline comparison checks — 2026-12-22
 
 | ID | Check | Pass criterion |

@@ -1,5 +1,112 @@
 # fp-pack Design Document
 
+## Agent benchmark design — 2026-12-23: proposal
+
+`[x]` follows from the issue or from a fact in the repository. `[ ]` needs the owner's decision
+and is `TBD` until then.
+
+### Open decisions, in the order they are asked
+
+- [ ] **BENCH-DC-1 — What a model may read: TBD.** Models know neverthrow and Effect from their
+  training and fp-pack hardly at all.
+  - A: nothing. Measures what models remember, and says little about fp-pack in use.
+  - B (recommended): the guide that ships in each npm package: `SKILL.md` of fp-pack (19 kB),
+    `AGENTS.md` of Effect (22 kB), `README.md` of neverthrow (51 kB), nothing for `try/catch`.
+    This is what an agent finds in a project that has the library, and nobody picks or writes
+    a guide for the benchmark.
+  - C: both. Also shows how much a guide helps, for 1.7 to 1.9 times the price of B.
+- [ ] **BENCH-DC-2 — Models, and who runs them: TBD.** Proposal: one model per company in a
+  comparable price range. It decides which API keys are needed.
+- [ ] **BENCH-DC-3 — Repetitions and spending limit: TBD.** See "Size and price".
+- [ ] **BENCH-DC-4 — Publishing: TBD.** Proposal: publish every result, also when fp-pack does
+  not come out ahead, and mention it in the README only after the owner has read it.
+
+### Decided
+
+- [x] **BENCH-DC-5 — Direct API calls, one answer and at most one repair.** The issue asks for
+  the first answer and for one compiler round trip. The second turn contains only the output of
+  `tsc`, never the result of the tests. Consequence: a model cannot open the files that a guide
+  links to. Effect's guide links to example files, so this costs Effect something; the report
+  says so. Validate BENCH-02/BENCH-05.
+- [x] **BENCH-DC-6 — Behavior decides, not the look of the code.** Each service can return each
+  of its expected failures and can throw. The tests inject these one at a time and compare the
+  reply. Validate BENCH-03.
+- [x] **BENCH-DC-7 — No order workflow.** `SKILL.md` and the README contain almost the exact
+  workflow the issue names (validate, stock, charge, notify), so it would measure copying. The
+  tasks use other domains. Validate BENCH-07.
+- [x] **BENCH-DC-8 — Tasks that do not favor fp-pack are included.** Collecting several failures
+  and recovering from one are not what a pipe that stops at the first failure is made for.
+  Leaving them out would decide the result in advance. Validate BENCH-08.
+- [x] **BENCH-DC-9 — Separate programs for asking and grading.** `generate` has network and key
+  and writes raw answers; `grade` has neither and runs the answers in a child process with a
+  time limit, no write access and only the allowed imports. Validate BENCH-09.
+- [x] **BENCH-DC-10 — Outside the pnpm workspace**, like `examples/order-workflow`, with pinned
+  versions: fp-pack 0.17.2, neverthrow 8.2.0, Effect 4.2.1, TypeScript 5.9.3.
+
+### Tasks (proposal)
+
+Each task has a short specification, `services.ts` and the signature to export. The hidden tests
+are the same for all styles.
+
+| ID | Workflow | What makes it hard |
+|---|---|---|
+| BENCH-W1 | Refund a payment: load, check the period, call the bank, write the ledger | Four failures, one reply each |
+| BENCH-W2 | Book an appointment: hold a slot, take a deposit, confirm | Release the slot when a later step fails, and still report the first failure |
+| BENCH-W3 | Import contacts from rows | Report every bad row, not only the first |
+| BENCH-W4 | Get a shipping quote | Retry on `TIMEOUT`, then use a second provider |
+| BENCH-W5 | Change existing code: a service has gained a failure | The request does not name the place to change |
+| BENCH-W6 | Wrap an SDK that throws | Expected exceptions become failures, unexpected ones must not disappear |
+
+W1, W5 and W6 suit fp-pack; W3 and W4 suit the others at least as well; W2 is open.
+
+### What one answer is graded on
+
+| Measure | Definition |
+|---|---|
+| First answer passes | `tsc` strict has no error, all tests pass, the assigned style and no other is used |
+| Repaired | The type check failed at first and everything passes after one turn |
+| Hidden failure | An injected failure ends in a success reply, a wrong failure or silence |
+| Escaped failure | An expected failure rejects the Promise instead of giving its reply |
+| Missed by the compiler | The answer passes `tsc` and still has a hidden or escaped failure |
+| Review size | Lines after Prettier, without blank lines and comments |
+| Tokens | `usage` of the API: output with and without reasoning where the API reports it |
+
+"Missed by the compiler" is the number that tests the claim of the issue: that `tsc` catches what
+an agent gets wrong. Casts, `any` and `@ts-ignore` are counted separately.
+
+An answer that was cut off, refused, or served by another model, and a request that failed, go
+to `errors.jsonl` and are not scored as wrong answers. Their number is in the report.
+
+### Size and price (estimate of 2026-12-23)
+
+6 tasks x 4 styles x 5 repetitions = 120 answers per model, 360 for three models, so 90 per
+style. At that size the 95% interval of an 80% pass rate is 71% to 87%: it shows large
+differences, not small ones. Per model alone (30 per style) it is 63% to 90%.
+
+Standard price with option B. Low: 2,500 output tokens, a quarter needs the second turn. High:
+8,000 output tokens, every answer needs it.
+
+| Model | Input / output per 1M tokens | 120 answers |
+|---|---|---|
+| Claude Opus 5.6 | $4 / $20 | $13 to $48 |
+| Claude Sonnet 5.6 | $2 / $10 | $7 to $24 |
+| GPT-6.3 Astra | $8 / $40 | $26 to $96 |
+| GPT-6.2 Sol | $2 / $10 | $7 to $24 |
+| Gemini 4 Carbon | $4 / $20 | $13 to $48 |
+
+Input is estimated at three characters per token. The batch prices of all three companies are half
+of this. Prices: price pages of Anthropic, [OpenAI](https://developers.openai.com/api/docs/pricing)
+and [Google](https://aistudio.google.com/docs/pricing); check them again before a paid run. The
+pilot replaces these assumptions with measured tokens.
+
+### Risks
+
+- **Everything passes.** Strong models may solve all tasks in all styles, and the benchmark would
+  show nothing. The pilot looks for this first; the answer is harder tasks, not other metrics.
+- **The authors also make fp-pack.** BENCH-08, BENCH-09 and BENCH-DC-8 are the answer to that.
+- **Training data.** The repository is public, so later models may have seen the tasks. The
+  report names the date and the exact models.
+
 ## Error pipeline comparison design — 2026-12-22
 
 - [x] **CMP-DC-1 — Facts instead of judgements.** The table says what each version returns,

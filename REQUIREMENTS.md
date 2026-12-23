@@ -1,5 +1,39 @@
 # REQUIREMENTS — Inference Usability
 
+## Active feature — agent benchmark (2026-12-23): in design
+
+Part 4 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): a small benchmark that
+anyone can repeat. Coding models write the same workflows with `try/catch`, neverthrow, Effect
+and fp-pack, and a program grades the code. Documents: this section and the sections with the
+same title in DESIGN, IMPLEMENT and MANUAL_TEST_CHECKLIST. Code: `research/agent-benchmark/`.
+
+Requested in the issue:
+
+| ID | Requirement | Validation |
+|---|---|---|
+| BENCH-01 | Four styles, realistic workflows with several async steps, current coding models from more than one company | run manifest |
+| BENCH-02 | Share of first answers that pass the type check and the tests | grader, BENCH-T1 |
+| BENCH-03 | Share of failures that the code hides or lets escape | fault injection, BENCH-T2 |
+| BENCH-04 | Tokens used, and lines a person has to review | API usage; formatted source |
+| BENCH-05 | Share of failed type checks that are repaired after one round of compiler output | second turn, BENCH-T3 |
+| BENCH-06 | For fp-pack: share of answers that use the pipe the decision table names, without mixing variants | static check, BENCH-T4 |
+
+Proposed, so that the result can be trusted:
+
+| ID | Requirement | Validation |
+|---|---|---|
+| BENCH-07 | Every style gets the same task text, the same services and the same tests; only the paragraph about the style differs | prompt snapshot test |
+| BENCH-08 | Tasks, prompts, metrics and exclusion rules are committed before the first paid full run. A later change is a new version, never a mix with old results | git history; version in the manifest |
+| BENCH-09 | Every raw answer is saved. Anyone can grade it again without an API key and gets the same table | `npm run grade` on a clean clone |
+| BENCH-10 | No paid request without the owner's explicit yes. The runner prints an estimate first and stops at a spending limit | dry run; limit test |
+| BENCH-11 | Differences are reported with their uncertainty, and a difference inside it is not called a win | report test |
+
+Non-goals: ranking the models; measuring large codebases, speed of development or agents that
+use tools over many turns; a permanent CI job.
+
+Constraint: the result may show no advantage for fp-pack, or a disadvantage. That is a valid
+outcome of this work.
+
 ## Active feature — error pipeline comparison (2026-12-22)
 
 Part 3 of [issue #9](https://github.com/superlucky84/fp-pack/issues/9): the README and the
