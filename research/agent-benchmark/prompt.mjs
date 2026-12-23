@@ -38,21 +38,23 @@ This file exists. Do not change it. These are its declarations:
 \`\`\`ts
 ${declarationsOf(task)}
 \`\`\`
+${guide()}`;
+}
 
+const guide = () => `
 ## Guide of fp-pack
 
 ${read('node_modules/fp-pack/dist/skills/fp-pack/SKILL.md').trim()}
 `;
-}
 
-/** Asks for a repair with nothing but the compiler output: no guide, no hint at the mistake. */
-export function repairPrompt(task, source, errors) {
+/** Asks for a repair with the compiler output, with or without the guide. No hint at the mistake. */
+export function repairPrompt(task, source, errors, withGuide = false) {
   const spec = read('tasks', task, 'spec.md').split('This is the current')[0].trim();
   return `# Your task
 
 \`solution.ts\` does not compile. Write it again so that it compiles with TypeScript 5.9 in \`strict\` mode
 and does what the specification says. Import only from \`fp-pack\`, \`fp-pack/stream\` and
-\`./services.ts\`.
+\`./services.ts\`.${withGuide ? '\nThe project uses fp-pack for its workflows: follow the guide at the end.' : ''}
 
 ## Output of tsc
 
@@ -77,7 +79,7 @@ Do not change this file. These are its declarations:
 \`\`\`ts
 ${declarationsOf(task)}
 \`\`\`
-`;
+${withGuide ? guide() : ''}`;
 }
 
 if (process.argv[1] === import.meta.filename) {

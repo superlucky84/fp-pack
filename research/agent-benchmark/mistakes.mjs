@@ -1,5 +1,6 @@
 // One typical mistake per task, planted in the reference solution: each one is a compile error.
-//   node mistakes.mjs <folder>    writes <folder>/<task>/prompt.md, which asks for the repair
+//   node mistakes.mjs <folder>    writes two prompts per task, which ask for the repair:
+//                                 <task>.no-guide and <task>.guide
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { grade } from './grade.mjs';
@@ -29,8 +30,10 @@ export const mistakes = {
 if (process.argv[1] === import.meta.filename) {
   for (const [task, make] of Object.entries(mistakes)) {
     const { errors } = await grade(task, make(), `mistake-${task}`);
-    const folder = resolve(process.argv[2], task);
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(resolve(folder, 'prompt.md'), repairPrompt(task, make(), errors));
+    for (const withGuide of [false, true]) {
+      const folder = resolve(process.argv[2], `${task}.${withGuide ? 'guide' : 'no-guide'}`);
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(resolve(folder, 'prompt.md'), repairPrompt(task, make(), errors, withGuide));
+    }
   }
 }

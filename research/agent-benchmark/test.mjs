@@ -32,11 +32,12 @@ for (const task of TASKS) {
 }
 
 for (const task of TASKS) {
-  test(`${task}: the planted mistake is a compile error, and the repair prompt has no guide`, async () => {
+  test(`${task}: the planted mistake is a compile error, and the repair prompts are right`, async () => {
     const result = await graded(task, mistakes[task]());
     assert.deepEqual([result.compiles, result.works], [false, false]);
     const text = repairPrompt(task, mistakes[task](), result.errors);
     assert.ok(text.includes('error TS') && !/Golden Path|{{|world/.test(text));
+    assert.ok(repairPrompt(task, mistakes[task](), result.errors, true).includes('## Golden Path'));
   });
 }
 
