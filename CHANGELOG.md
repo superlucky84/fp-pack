@@ -15,7 +15,8 @@
   step reject `null`.
 - **You can get new compile errors** where the code relied on the `any`:
   - a misspelled property, a value that can still be `null` after another predicate, or a comparison
-    with a value that is ruled out or that the type never has, `(v) => v === true` for a `Post | null`;
+    with a value that is ruled out or that the type never has, `(v) => v === true` for a `Post | null` or
+    `v instanceof Error` for a `string`;
   - a default value of `guard` that does not fit: `guard(complement(isNil), 0, name)` for a
     `string | null`;
   - a helper that is saved without a value, `const format = ifElse(isNil, () => '-', (v) => v.toFixed())`.
@@ -24,6 +25,8 @@
   - the same for `when(isNil, fn)` as the first step of a saved pipeline, and for `when(isNil)(fn)`: the
     next step gets `unknown`. Write `when((post: Post | null) => post === null, fn)`, or `when(isNil, fn)`;
   - a value that cannot be `null` for TypeScript is `never` inside `if (isNil(value))`;
+  - with `strict: false`, a saved helper whose only type is the annotation of its callback:
+    `when(() => true, (v: Post) => v)` gives `unknown`. Write the type of the function;
   - `v['a']` after `when(isNil, ...)` in a function with `T extends Record<string, number>`. Annotate the
     parameter: `(v: T) => v['a']`.
 - `guard` can be saved with `isNil` and the like: `const orAnon = guard(complement(isNil), 'anon')` takes

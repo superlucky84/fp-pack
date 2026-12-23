@@ -52,6 +52,11 @@ Known limits, each pinned in `predicates.type-test.ts`:
 - A guard of your own of the form `<T>(value: T | null | undefined) => value is T`: saved in `ifElse` with
   an annotated first callback, the last callback gets the whole value and not only `null`; and a value whose
   type is only `null` is not accepted.
+- With `strictFunctionTypes: false`, which `strict: false` includes, a helper that is saved without a value
+  does not take its type from the callback: `when(() => true, (v: Post) => v)` takes and returns `unknown`,
+  and `ifElse(isEmpty, (v: Post) => v, (v) => [v])` does not compile. TypeScript then accepts the callback for
+  an `unknown` value. Write the type of the function. In a pipe and with a value nothing is lost. Not pinned:
+  the tests are compiled in strict mode.
 
 ## Fix — declaration files of libraries (2026-12-23)
 

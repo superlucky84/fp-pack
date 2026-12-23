@@ -78,7 +78,8 @@
   `Annotated<F>` as the default of T. A default is used only when nothing gives T, so PRED-DC-5 holds.
   It is on that signature alone: on the first ones an inline `tap(...)` gets `unknown` again. A callback
   of type `any` is left to the other signatures (`NotAny`); with `any` TypeScript takes this one first
-  and returns `unknown`. Validate PRED-05.
+  and returns `unknown`. F stands in front of T, so `when<Post | null, number>(...)` must not reach this
+  signature: F, R and P have no default, and two type arguments are too few for it. Validate PRED-05.
 - [x] **PRED-DC-15 — Without `strictNullChecks` the helpers do not ask what a guard names.** There `null`
   belongs to every type and every guard for `null` looks like one that names nothing. `Names<P>` is then
   `false`, and the type is read from P. The packed check compiles one file in this mode.

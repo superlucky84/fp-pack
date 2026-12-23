@@ -24,7 +24,8 @@ type Failed<T, P> = Names<P> extends [infer N]
 // stay visible in the result of a callback that returns its parameter.
 type Given<T, P> = [T][P extends any ? 0 : never];
 
-// Without a value to go by, the annotation of a callback says what T is.
+// Without a value to go by, the annotation of a callback says what T is. F, RTrue, RFalse and P
+// have no default, so that a call with explicit type arguments does not use this signature.
 type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 
 type IfElse = {
@@ -50,7 +51,7 @@ type IfElse = {
   ): RTrue | RFalse;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
-  <F, T = Annotated<F>, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
+  <F, RTrue, RFalse, P extends Predicate<T>, T = Annotated<F>>(
     predicate: P,
     onTrue: F & ((value: Given<Passed<T, P>, P>) => RTrue),
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse

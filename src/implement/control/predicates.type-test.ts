@@ -262,6 +262,31 @@ export type Saved = Expect<
   >
 >;
 
+// Explicit type arguments of 0.17.4, also with a predicate that is a call and with a function as value.
+export const explicit = {
+  when: when<Post | null, number>(complement(isNil), () => 1),
+  unless: unless<string | null, string>(complement(isNil), () => ''),
+  value: when<Post | null, number>(complement(isNil), () => 1, maybePost),
+  ifElse: ifElse<Post | null, number, string>(complement(isNil), () => 1, () => 'a'),
+  function: when<(() => number) | null, number>(isType('string'), () => 1),
+  object: unless<object, number>(isType('string'), () => 1),
+  unknown: when<unknown, number>(isNil, () => 1),
+};
+export type Explicit = Expect<
+  Equal<
+    typeof explicit,
+    {
+      when: (value: Post | null) => number | Post | null;
+      unless: (value: string | null) => string | null;
+      value: number | Post | null;
+      ifElse: (value: Post | null) => string | number;
+      function: (value: (() => number) | null) => number | (() => number) | null;
+      object: (value: object) => number | object;
+      unknown: (value: unknown) => unknown;
+    }
+  >
+>;
+
 // A callback without a type does not turn the value into `any` or `unknown`.
 declare const untyped: any;
 export const untypedCallbacks = [

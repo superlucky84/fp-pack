@@ -146,20 +146,33 @@ declare their result, and `guard` one argument at a time.
 - [x] `isNil`, `when`, `unless`, `ifElse`, `guard` and `evolve`.
 - [x] A test file for projects without `strictNullChecks` in the packed check.
 - [x] The false statement in the evidence of phase 3.
+- [x] A check of the first commit of this phase, `d39c0ca`, with other kinds of calls. It had broken
+  `when<Post | null, number>(complement(isNil), ...)`, with explicit type arguments; fixed.
 
 Exit: every generated call that 0.17.4 accepts is accepted, or its error is in the CHANGELOG or in the
 known limits; the parts of `release:check` pass.
 
-Evidence: 86,837 generated expressions compared with 0.17.4, among them 17,088 generic functions, 16,830
-calls with annotated callbacks and 11,700 with callbacks of type `any`. 229 do not compile any more: 120
-defaults of `guard` that do not fit, 78 comparisons that can never be true, 6 with `v['a']`, and 25 with a
-value that is only `null` and a guard of your own. 44 have a wider type, all of them such a guard in a
-saved `ifElse`; 235 before this phase. Without `strictNullChecks`, 34,901 expressions: no new error and no
-wider type. In 1,716 calls every type that TypeScript itself gives to `isX(v) ? v : fn(v)` is accepted.
-38 deliberate changes to the new types each fail the type tests. 582 tests; the packed consumer on TS
+Evidence: 100,795 generated expressions compared with 0.17.4, among them 17,088 generic functions, 16,830
+calls with annotated callbacks and 11,700 with callbacks of type `any`. 383 do not compile any more:
+
+- 120 defaults of `guard` that do not fit, and 119 calls of `prop('id')` for a value that can be `null` or
+  has no `id`;
+- 78 comparisons that can never be true, 32 `instanceof` on a `string` or a `number`, and 3 conditions that
+  are always true;
+- 6 with `v['a']`, and 25 with a value that is only `null` and a guard of your own (known limits).
+
+51 have a wider type: 44 with such a guard in a saved `ifElse` (235 kinds of calls had one before this
+phase), and 7 times `when(isNil, (v) => (v ? v : 'z'), value)`, where `'z'` is now `string`. Without
+`strictNullChecks`, 34,901 expressions: no new error and no wider type. With `strict: false` only saved
+helpers without a value lose something (known limits). In 1,716 calls every type that TypeScript itself
+gives to `isX(v) ? v : fn(v)` is accepted.
+
+40 deliberate changes to the new types each fail the type tests. 582 tests; the packed consumer on TS
 5.9.3, 6.0.3 and 7.0.2; docs lint and build; the 160 JavaScript files in `dist` are identical to the
-published 0.17.4. Type instantiations without the new tests: 485,596 in 0.17.4 and 489,424 now (+0.8%).
-On TS 5.4, checked by hand, nine lines of the new tests differ, for the two reasons of phase 4.
+published 0.17.4. Type instantiations without the new tests: 485,596 in 0.17.4 and 489,398 now (+0.8%). A
+file with 300 pipes of twelve steps and 300 generic ones, all with these helpers, is checked in 7 to 8 s; 1.8 s
+in 0.17.4, where most of the types were `any`, and 4.4 s after phase 5. On TS 5.4, checked by hand, the new
+tests differ only for the two reasons of phase 4.
 
 Files:
 - `CHANGELOG.md` (modified)
@@ -182,7 +195,8 @@ Files:
 
 Handoff:
 
-- done: phases 1 to 6: code, tests, documents. Phase 5 is commit `c132c40`; phase 6 is the commit after it.
+- done: phases 1 to 6: code, tests, documents. Phase 5 is commit `c132c40`; phase 6 is `d39c0ca` and the
+  commit after it.
 - next: third review; pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 

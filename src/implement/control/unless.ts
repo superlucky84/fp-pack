@@ -40,8 +40,9 @@ type Same<T, P, R> = P extends Guard<any>
   ? [R] extends [Passed<T, P>] ? Passed<T, P> : Passed<T, P> | R
   : T;
 
-// Without a value to go by, the annotation of a callback says what T is. A callback that is `any` says
-// nothing and is left to the other signatures.
+// Without a value to go by, the annotation of a callback says what T is. F, R and P have no
+// default, so that a call with explicit type arguments does not use this signature. A callback that is
+// `any` says nothing and is left to the other signatures as well.
 type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 type NotAny<F> = 0 extends 1 & F ? never : unknown;
 
@@ -53,7 +54,7 @@ type Unless = {
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
-  <F, T = Annotated<F>, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;
+  <F, R, P extends Predicate<T>, T = Annotated<F>>(predicate: P, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
   // Explicit <T, R> type arguments from earlier versions.
   <T, R>(predicate: (value: T) => boolean): (fn: (value: T) => R) => (value: T) => T | R;
