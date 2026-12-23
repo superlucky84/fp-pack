@@ -1,6 +1,6 @@
 # IMPLEMENT — Inference Usability
 
-## Active fix — declaration files of libraries (2026-12-23)
+## Fix — declaration files of libraries (2026-12-23)
 
 Branch `fix/generic-declarations`.
 
@@ -67,8 +67,10 @@ versions, and compared 53 generic function bodies and unusual inputs with 0.17.3
 Handoff:
 
 - done: code, tests, documents, review.
-- next: the owner decides about the pull request and the release.
+- next: release 0.17.4 (below).
 - blocked: nothing.
+
+Merged on 2026-12-23 (PR 17).
 
 ## Active feature — agent check with Claude (2026-12-23)
 
@@ -221,7 +223,25 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.17.3 (2026-12-23)
+## Active release — 0.17.4 (2026-12-23)
+
+Branch `release/0.17.4`.
+
+### REL Phase 9 — Version 0.17.4: done
+
+Refs: REL-11
+
+- [x] Version, CHANGELOG, records of PR 17.
+- [x] `release:check`; comparison with the 0.17.3 package.
+
+Files:
+- `package.json`
+- `CHANGELOG.md`
+- `REQUIREMENTS.md`
+- `IMPLEMENT.md`
+- `MANUAL_TEST_CHECKLIST.md`
+
+## Release — 0.17.3 (2026-12-23)
 
 Branch `release/0.17.3`.
 

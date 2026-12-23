@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.17.4
 
 - Libraries that use fp-pack build with `declaration: true` again. Exporting a generic
   function that uses a pipe, for example `<T extends { id: number }>(x: T) => pipe(x, fn)`,
