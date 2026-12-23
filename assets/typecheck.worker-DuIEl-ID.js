@@ -183,8 +183,9 @@ function flatten<T>(arr: readonly (readonly T[])[]): T[] {
 }
 
 export default flatten;
-`,JFe=`type DeepElement<T, D extends unknown[] = []> = D['length'] extends 16 ? unknown
-  : T extends readonly (infer U)[] ? DeepElement<U, [...D, 0]> : T;
+`,JFe=`export type DeepElement<T, D extends unknown[] = []> = T extends readonly (infer U)[]
+  ? D['length'] extends 16 ? unknown : DeepElement<U, [...D, 0]>
+  : T;
 
 /** flattenDeep - recursively collect array leaves without changing the input. */
 function flattenDeep<T>(arr: readonly T[]): DeepElement<T>[] {
@@ -263,6 +264,7 @@ export { default as init } from './init';
 export { default as range } from './range';
 export { default as partition } from './partition';
 export { default as flattenDeep } from './flattenDeep';
+export type { DeepElement as FlattenDeepElement } from './flattenDeep';
 `,QFe=`/**
  * init - 마지막 요소 제외
  */
@@ -2467,13 +2469,11 @@ export type Curry5<Fn> = Fn extends (a: infer A, b: infer B, c: infer C, d: infe
     }
   : never;
 
-type CurryVariadic<Fn extends (...args: any[]) => any> = Fn extends (...args: infer P) => infer R
-  ? <T extends any[]>(
-      ...args: T
-    ) => T extends P ? R : P extends [...T, ...infer Rest] ? CurryVariadic<(...args: Rest) => R> : never
-  : never;
+export type CurryVariadic<P extends any[], R> = <T extends any[]>(
+  ...args: T
+) => T extends P ? R : P extends [...T, ...infer Rest] ? CurryVariadic<Rest, R> : never;
 
-type CurryByArity<Fn extends (...args: any[]) => any> = Parameters<Fn>['length'] extends 2
+export type Curried<Fn extends (...args: any[]) => any> = Parameters<Fn>['length'] extends 2
   ? Curry2<Fn>
   : Parameters<Fn>['length'] extends 3
     ? Curry3<Fn>
@@ -2481,9 +2481,9 @@ type CurryByArity<Fn extends (...args: any[]) => any> = Parameters<Fn>['length']
       ? Curry4<Fn>
       : Parameters<Fn>['length'] extends 5
         ? Curry5<Fn>
-        : CurryVariadic<Fn>;
-
-export type Curried<Fn extends (...args: any[]) => any> = CurryByArity<Fn>;
+        : Fn extends (...args: infer P) => infer R
+          ? CurryVariadic<P, R>
+          : never;
 
 function curry<Fn extends (...args: any[]) => any>(fn: Fn): Curried<Fn>;
 
@@ -2670,12 +2670,36 @@ export { default as pipeStrict } from './pipeStrict';
 export { default as pipeHint } from './pipeHint';
 export { default as pipeWithDeps } from './pipeWithDeps';
 export type { PipeWithDeps } from './pipeWithDeps';
+// TypeScript writes these names into the declaration files of a library that exports a pipeline or
+// a function that uses one. Its build fails when one is missing (publicTypes.test.ts), and files
+// that are already published need them: do not remove or rename a name here.
 export type { AnySideEffect, EffectOf, EffectOfInput, MaybeSideEffect, PassedOn } from './savedPipeline';
+export type {
+  FirstInput as PipeFirstInput,
+  FromStep as PipeFromStep,
+  SavedInput as PipeSavedInput,
+  TakesUnknown as PipeTakesUnknown,
+} from './savedPipeline';
+export type {
+  CheckedArgs as PipeCheckedArgs,
+  CheckedSteps as PipeCheckedSteps,
+  First as PipeFirst,
+  FirstReturn as PipeFirstReturn,
+  Head as PipeHead,
+  IsFn as PipeIsFn,
+  NextValue as PipeNextValue,
+  NotInferred as PipeNotInferred,
+  PipeError,
+  PipeName,
+  Received as PipeReceived,
+  Step as PipeStep,
+  StepReturns as PipeStepReturns,
+} from './pipeCheck';
 export { default as pipeSideEffect } from './pipeSideEffect';
 export { default as pipeSideEffectStrict } from './pipeSideEffectStrict';
 export { default as compose } from './compose';
 export { default as curry } from './curry';
-export type { Curried, Curry2, Curry3, Curry4, Curry5 } from './curry';
+export type { Curried, Curry2, Curry3, Curry4, Curry5, CurryVariadic } from './curry';
 export { default as curryN } from './curryN';
 export type { CurriedN, CurriedArgs, CurryArity } from './curryN';
 export { default as partial } from './partial';
@@ -2692,7 +2716,7 @@ export { default as memoize } from './memoize';
 export { default as SideEffect } from './sideEffect';
 export { SideEffect as SideEffectClass } from './sideEffect';
 export { isSideEffect, matchSideEffect, runPipeResult } from './sideEffect';
-export type { MatchHandlers } from './sideEffect';
+export type { MatchHandlers, RunResult as PipeRunResult } from './sideEffect';
 `,z8e=`/**
  * memoize - 동일 입력에 대해 결과 캐싱
  */
@@ -5202,7 +5226,7 @@ export function matchSideEffect(result: unknown, handlers: MatchHandlers<any, un
   return result instanceof SideEffect ? handlers.effect(result) : handlers.value(result);
 }
 
-type RunResult<T> = T extends SideEffect<infer R>
+export type RunResult<T> = T extends SideEffect<infer R>
   ? R
   : T extends PromiseLike<infer V>
     ? Promise<Awaited<RunResult<Awaited<V>>>>
@@ -6175,6 +6199,9 @@ export { default as evolve } from './evolve';
 export { default as has } from './has';
 export { default as hasPath } from './hasPath';
 export type { PathKey } from './pathKey';
+// Also needed in the declaration files of libraries; see composition/index.ts.
+export type { At as PathStepValue, PathValue, SetKey as SetPathStep, SetPath } from './path.types';
+export type { DeepMergeResult, DeepMergeRight, MergeResult, MergeRight } from './merge.types';
 `,X4e=`/**
  * keys - 객체 키 배열
  */
@@ -6229,7 +6256,11 @@ type MergeObjects<L, R> = Simplify<
     } & { [K in Extract<OptionalKeys<R>, OptionalKeys<L>>]?: L[K] | R[K] } & Pick<R, Exclude<OptionalKeys<R>, keyof L>>
 >;
 
-export type MergeResult<L, R> = L extends unknown ? (R extends unknown ? MergeObjects<L, R> : never) : never;
+// One name for each side: when only one of them is known, the rest keeps a name in declaration
+// files. Without it, two \`mergeDeep\` steps in a pipe take 100,000 characters there
+// (scripts/check-packed-pipe.mjs).
+export type MergeResult<L, R> = L extends unknown ? MergeRight<L, R> : never;
+export type MergeRight<L, R> = R extends unknown ? MergeObjects<L, R> : never;
 
 type DeepValue<L, R, D extends unknown[]> = D['length'] extends 8
   ? unknown
@@ -6247,10 +6278,9 @@ type DeepValues<L, R, D extends unknown[]> = {
   [K in keyof R]: K extends keyof L ? DeepValue<L[K], R[K], D> : R[K];
 };
 
-export type DeepMergeResult<L, R, D extends unknown[] = []> = L extends unknown
-  ? R extends unknown
-    ? MergeObjects<L, DeepValues<L, R, D>>
-    : never
+export type DeepMergeResult<L, R, D extends unknown[] = []> = L extends unknown ? DeepMergeRight<L, R, D> : never;
+export type DeepMergeRight<L, R, D extends unknown[] = []> = R extends unknown
+  ? MergeObjects<L, DeepValues<L, R, D>>
   : never;
 `,Z4e=`/**
  * mergeAll - 객체 배열 병합 (얕은 병합)
@@ -6349,7 +6379,7 @@ export default curriedPath;
 export type { PathKey };
 `,r6e=`import type { PathKey } from './pathKey';
 
-type At<T, K extends PathKey> = T extends null | undefined
+export type At<T, K extends PathKey> = T extends null | undefined
   ? undefined
   : T extends readonly (infer U)[]
     ? K extends keyof T
@@ -6365,15 +6395,20 @@ type At<T, K extends PathKey> = T extends null | undefined
       ? T[K]
       : undefined;
 
-export type PathValue<T, P extends readonly PathKey[], D extends unknown[] = []> = D['length'] extends 8
-  ? unknown
+// The path comes first in PathValue and SetPath: while it is open, the whole type stays open and
+// keeps its name in declaration files (declarations.type-test.ts).
+export type PathValue<T, P extends readonly PathKey[], D extends unknown[] = []> = P extends readonly [
+  infer K extends PathKey,
+  ...infer Rest extends PathKey[]
+]
+  ? D['length'] extends 8
+    ? unknown
+    : PathValue<At<T, K>, Rest, [...D, 0]>
   : number extends P['length']
     ? unknown
-    : P extends readonly [infer K extends PathKey, ...infer Rest extends PathKey[]]
-      ? PathValue<At<T, K>, Rest, [...D, 0]>
-      : T;
+    : T;
 
-type SetKey<T, K extends PathKey, V> = T extends readonly (infer U)[]
+export type SetKey<T, K extends PathKey, V> = T extends readonly (infer U)[]
   ? K extends number | \`\${number}\`
     ? Array<U | V>
     : Omit<T, K> & Record<K, V>
@@ -6383,13 +6418,18 @@ type SetKey<T, K extends PathKey, V> = T extends readonly (infer U)[]
       ? V[]
       : Record<K, V>;
 
-export type SetPath<T, P extends readonly PathKey[], V, D extends unknown[] = []> = D['length'] extends 8
-  ? unknown
+export type SetPath<T, P extends readonly PathKey[], V, D extends unknown[] = []> = P extends readonly [
+  infer K extends PathKey,
+  ...infer Rest extends PathKey[]
+]
+  ? number extends P['length']
+    ? unknown
+    : D['length'] extends 8
+      ? unknown
+      : SetKey<T, K, SetPath<At<T, K>, Rest, V, [...D, 0]>>
   : number extends P['length']
     ? unknown
-    : P extends readonly [infer K extends PathKey, ...infer Rest extends PathKey[]]
-      ? SetKey<T, K, SetPath<At<T, K>, Rest, V, [...D, 0]>>
-      : V;
+    : V;
 `,i6e=`export type PathKey = string | number | symbol;
 `,o6e=`import curry from '../composition/curry';
 import type { PathKey } from './pathKey';
@@ -6640,6 +6680,7 @@ export type {
   CombinedItem,
   Accumulator
 } from './stream/utils';
+export type { DeepLeaf as StreamFlattenDeepElement } from './stream/flattenDeep';
 `,T6e=`import type { AnyIterableInput, PromiseLikeValue, InputItem, IteratorResultFor } from './utils';
 import { awaitValue, isAsyncInput, isIterable } from './utils';
 import toAsync from './toAsync';
@@ -7240,13 +7281,13 @@ import { awaitValue, isAsyncInput, isIterable } from './utils';
 import toAsync from './toAsync';
 
 /** flattenDeep - lazily flatten nested iterables */
-type DeepLeaf<T, Depth extends unknown[] = []> = Depth['length'] extends 16
-  ? unknown
-  : T extends string
-    ? T
-    : T extends Iterable<infer Item>
-      ? DeepLeaf<Item, [...Depth, 0]>
-      : T;
+export type DeepLeaf<T, Depth extends unknown[] = []> = T extends string
+  ? T
+  : T extends Iterable<infer Item>
+    ? Depth['length'] extends 16
+      ? unknown
+      : DeepLeaf<Item, [...Depth, 0]>
+    : T;
 function flattenDeep<I extends AnyIterableInput<unknown>>(iterable: I): IteratorResultFor<I, DeepLeaf<InputItem<I>>>;
 function flattenDeep(iterable: AnyIterableInput<unknown>): any {
   const walkSync = function* (value: unknown): IterableIterator<unknown> {
@@ -7319,6 +7360,7 @@ export type {
   CombinedItem,
   Accumulator
 } from './utils';
+export type { DeepLeaf as StreamFlattenDeepElement } from './flattenDeep';
 `,w6e=`import type { InputFor, AnyIterableInput, PromiseLikeValue, InputItem, IteratorResultFor } from './utils';
 import { isAsyncInput, isIterable } from './utils';
 import toAsync from './toAsync';
@@ -75771,4 +75813,4 @@ Additional information: BADCLIENT: Bad error code, ${T} not found in range ${l}.
 `+T.stack)}finally{this.performanceData=h}}parseMessage(n){return JSON.parse(n)}toStringMessage(n){return n}getFormatOptions(n){return this.projectService.getFormatCodeOptions(n)}getPreferences(n){return this.projectService.getPreferences(n)}getHostFormatOptions(){return this.projectService.getHostFormatCodeOptions()}getHostPreferences(){return this.projectService.getHostPreferences()}};function kMe(e){const n=e.diagnosticsDuration&&ro(e.diagnosticsDuration,([r,i])=>({...i,file:r}));return{...e,diagnosticsDuration:n}}function Ch(e,n){return{start:n.positionToLineOffset(e.start),end:n.positionToLineOffset($s(e))}}function gpe(e,n,r){const i=Ch(e,r),o=n&&Ch(n,r);return o?{...i,contextStart:o.start,contextEnd:o.end}:i}function ton(e,n){return{start:wMe(n,e.span.start),end:wMe(n,$s(e.span)),newText:e.newText}}function wMe(e,n){return dpe(e)?ion(e.getLineAndCharacterOfPosition(n)):e.positionToLineOffset(n)}function ron(e,n){const r=e.ranges.map(i=>({start:n.positionToLineOffset(i.start),end:n.positionToLineOffset(i.start+i.length)}));return e.wordPattern?{ranges:r,wordPattern:e.wordPattern}:{ranges:r}}function ion(e){return{line:e.line+1,offset:e.character+1}}function oon(e){I.assert(e.textChanges.length===1);const n=Aa(e.textChanges);return I.assert(n.span.start===0&&n.span.length===0),{fileName:e.fileName,textChanges:[{start:{line:0,offset:0},end:{line:0,offset:0},newText:n.newText}]}}function ype(e,n,r,i){const o=aon(e,n,i),{line:s,character:l}=DI(iA(o),r);return{line:s+1,offset:l+1}}function aon(e,n,r){for(const{fileName:i,textChanges:o}of r)if(i===n)for(let s=o.length-1;s>=0;s--){const{newText:l,span:{start:u,length:d}}=o[s];e=e.slice(0,u)+l+e.slice(u+d)}return e}function LMe(e,{fileName:n,textSpan:r,contextSpan:i,isWriteAccess:o,isDefinition:s},{disableLineTextInReferences:l}){const u=I.checkDefined(e.getScriptInfo(n)),d=gpe(r,i,u),_=l?void 0:son(u,d);return{file:n,...d,lineText:_,isWriteAccess:o,isDefinition:s}}function son(e,n){const r=e.lineToTextSpan(n.start.line-1);return e.getSnapshot().getText(r.start,$s(r)).replace(/\r|\n/g,"")}function lon(e){return e===void 0||e&&typeof e=="object"&&typeof e.exportName=="string"&&(e.fileName===void 0||typeof e.fileName=="string")&&(e.ambientModuleName===void 0||typeof e.ambientModuleName=="string"&&(e.isPackageJsonImport===void 0||typeof e.isPackageJsonImport=="boolean"))}var fx=4,vpe=(e=>(e[e.PreStart=0]="PreStart",e[e.Start=1]="Start",e[e.Entire=2]="Entire",e[e.Mid=3]="Mid",e[e.End=4]="End",e[e.PostEnd=5]="PostEnd",e))(vpe||{}),con=class{constructor(){this.goSubtree=!0,this.lineIndex=new qL,this.endBranch=[],this.state=2,this.initialText="",this.trailingText="",this.lineIndex.root=new mx,this.startPath=[this.lineIndex.root],this.stack=[this.lineIndex.root]}get done(){return!1}insertLines(e,n){n&&(this.trailingText=""),e?e=this.initialText+e+this.trailingText:e=this.initialText+this.trailingText;const i=qL.linesFromText(e).lines;i.length>1&&i[i.length-1]===""&&i.pop();let o,s;for(let u=this.endBranch.length-1;u>=0;u--)this.endBranch[u].updateCounts(),this.endBranch[u].charCount()===0&&(s=this.endBranch[u],u>0?o=this.endBranch[u-1]:o=this.branchNode);s&&o.remove(s);const l=this.startPath[this.startPath.length-1];if(i.length>0)if(l.text=i[0],i.length>1){let u=new Array(i.length-1),d=l;for(let g=1;g<i.length;g++)u[g-1]=new J3(i[g]);let _=this.startPath.length-2;for(;_>=0;){const g=this.startPath[_];u=g.insertAt(d,u),_--,d=g}let h=u.length;for(;h>0;){const g=new mx;g.add(this.lineIndex.root),u=g.insertAt(this.lineIndex.root,u),h=u.length,this.lineIndex.root=g}this.lineIndex.root.updateCounts()}else for(let u=this.startPath.length-2;u>=0;u--)this.startPath[u].updateCounts();else{this.startPath[this.startPath.length-2].remove(l);for(let d=this.startPath.length-2;d>=0;d--)this.startPath[d].updateCounts()}return this.lineIndex}post(e,n,r){r===this.lineCollectionAtBranch&&(this.state=4),this.stack.pop()}pre(e,n,r,i,o){const s=this.stack[this.stack.length-1];this.state===2&&o===1&&(this.state=1,this.branchNode=s,this.lineCollectionAtBranch=r);let l;function u(d){return d.isLeaf()?new J3(""):new mx}switch(o){case 0:this.goSubtree=!1,this.state!==4&&s.add(r);break;case 1:this.state===4?this.goSubtree=!1:(l=u(r),s.add(l),this.startPath.push(l));break;case 2:this.state!==4?(l=u(r),s.add(l),this.startPath.push(l)):r.isLeaf()||(l=u(r),s.add(l),this.endBranch.push(l));break;case 3:this.goSubtree=!1;break;case 4:this.state!==4?this.goSubtree=!1:r.isLeaf()||(l=u(r),s.add(l),this.endBranch.push(l));break;case 5:this.goSubtree=!1,this.state!==1&&s.add(r);break}this.goSubtree&&this.stack.push(l)}leaf(e,n,r){this.state===1?this.initialText=r.text.substring(0,e):this.state===2?(this.initialText=r.text.substring(0,e),this.trailingText=r.text.substring(e+n)):this.trailingText=r.text.substring(e+n)}},don=class{constructor(e,n,r){this.pos=e,this.deleteLen=n,this.insertedText=r}getTextChangeRange(){return ak(Yc(this.pos,this.deleteLen),this.insertedText?this.insertedText.length:0)}},VK=class q0{constructor(){this.changes=[],this.versions=new Array(q0.maxVersions),this.minVersion=0,this.currentVersion=0}versionToIndex(n){if(!(n<this.minVersion||n>this.currentVersion))return n%q0.maxVersions}currentVersionToIndex(){return this.currentVersion%q0.maxVersions}edit(n,r,i){this.changes.push(new don(n,r,i)),(this.changes.length>q0.changeNumberThreshold||r>q0.changeLengthThreshold||i&&i.length>q0.changeLengthThreshold)&&this.getSnapshot()}getSnapshot(){return this._getSnapshot()}_getSnapshot(){let n=this.versions[this.currentVersionToIndex()];if(this.changes.length>0){let r=n.index;for(const i of this.changes)r=r.edit(i.pos,i.deleteLen,i.insertedText);n=new OMe(this.currentVersion+1,this,r,this.changes),this.currentVersion=n.version,this.versions[this.currentVersionToIndex()]=n,this.changes=[],this.currentVersion-this.minVersion>=q0.maxVersions&&(this.minVersion=this.currentVersion-q0.maxVersions+1)}return n}getSnapshotVersion(){return this._getSnapshot().version}getAbsolutePositionAndLineText(n){return this._getSnapshot().index.lineNumberToInfo(n)}lineOffsetToPosition(n,r){return this._getSnapshot().index.absolutePositionOfStartOfLine(n)+(r-1)}positionToLineOffset(n){return this._getSnapshot().index.positionToLineOffset(n)}lineToTextSpan(n){const r=this._getSnapshot().index,{lineText:i,absolutePosition:o}=r.lineNumberToInfo(n+1),s=i!==void 0?i.length:r.absolutePositionOfStartOfLine(n+2)-o;return Yc(o,s)}getTextChangesBetweenVersions(n,r){if(n<r)if(n>=this.minVersion){const i=[];for(let o=n+1;o<=r;o++){const s=this.versions[this.versionToIndex(o)];for(const l of s.changesSincePreviousVersion)i.push(l.getTextChangeRange())}return tQ(i)}else return;else return bW}getLineCount(){return this._getSnapshot().index.getLineCount()}static fromString(n){const r=new q0,i=new OMe(0,r,new qL);r.versions[r.currentVersion]=i;const o=qL.linesFromText(n);return i.index.load(o.lines),r}};VK.changeNumberThreshold=8,VK.changeLengthThreshold=256,VK.maxVersions=8;var jK=VK,OMe=class OFe{constructor(n,r,i,o=yc){this.version=n,this.cache=r,this.index=i,this.changesSincePreviousVersion=o}getText(n,r){return this.index.getText(n,r-n)}getLength(){return this.index.getLength()}getChangeRange(n){if(n instanceof OFe&&this.cache===n.cache)return this.version<=n.version?bW:this.cache.getTextChangesBetweenVersions(n.version,this.version)}},qL=class d_e{constructor(){this.checkEdits=!1}absolutePositionOfStartOfLine(n){return this.lineNumberToInfo(n).absolutePosition}positionToLineOffset(n){const{oneBasedLine:r,zeroBasedColumn:i}=this.root.charOffsetToLineInfo(1,n);return{line:r,offset:i+1}}positionToColumnAndLineText(n){return this.root.charOffsetToLineInfo(1,n)}getLineCount(){return this.root.lineCount()}lineNumberToInfo(n){const r=this.getLineCount();if(n<=r){const{position:i,leaf:o}=this.root.lineNumberToInfo(n,0);return{absolutePosition:i,lineText:o&&o.text}}else return{absolutePosition:this.root.charCount(),lineText:void 0}}load(n){if(n.length>0){const r=[];for(let i=0;i<n.length;i++)r[i]=new J3(n[i]);this.root=d_e.buildTreeFromBottom(r)}else this.root=new mx}walk(n,r,i){this.root.walk(n,r,i)}getText(n,r){let i="";return r>0&&n<this.root.charCount()&&this.walk(n,r,{goSubtree:!0,done:!1,leaf:(o,s,l)=>{i=i.concat(l.text.substring(o,o+s))}}),i}getLength(){return this.root.charCount()}every(n,r,i){i||(i=this.root.charCount());const o={goSubtree:!0,done:!1,leaf(s,l,u){n(u,s,l)||(this.done=!0)}};return this.walk(r,i-r,o),!o.done}edit(n,r,i){if(this.root.charCount()===0)return I.assert(r===0),i!==void 0?(this.load(d_e.linesFromText(i).lines),this):void 0;{let o;if(this.checkEdits){const u=this.getText(0,this.root.charCount());o=u.slice(0,n)+i+u.slice(n+r)}const s=new con;let l=!1;if(n>=this.root.charCount()){n=this.root.charCount()-1;const u=this.getText(n,1);i?i=u+i:i=u,r=0,l=!0}else if(r>0){const u=n+r,{zeroBasedColumn:d,lineText:_}=this.positionToColumnAndLineText(u);d===0&&(r+=_.length,i=i?i+_:_)}if(this.root.walk(n,r,s),s.insertLines(i,l),this.checkEdits){const u=s.lineIndex.getText(0,s.lineIndex.getLength());I.assert(o===u,"buffer edit mismatch")}return s.lineIndex}}static buildTreeFromBottom(n){if(n.length<fx)return new mx(n);const r=new Array(Math.ceil(n.length/fx));let i=0;for(let o=0;o<r.length;o++){const s=Math.min(i+fx,n.length);r[o]=new mx(n.slice(i,s)),i=s}return this.buildTreeFromBottom(r)}static linesFromText(n){const r=iA(n);if(r.length===0)return{lines:[],lineMap:r};const i=new Array(r.length),o=r.length-1;for(let l=0;l<o;l++)i[l]=n.substring(r[l],r[l+1]);const s=n.substring(r[o]);return s.length>0?i[o]=s:i.pop(),{lines:i,lineMap:r}}},mx=class u_e{constructor(n=[]){this.children=n,this.totalChars=0,this.totalLines=0,n.length&&this.updateCounts()}isLeaf(){return!1}updateCounts(){this.totalChars=0,this.totalLines=0;for(const n of this.children)this.totalChars+=n.charCount(),this.totalLines+=n.lineCount()}execWalk(n,r,i,o,s){return i.pre&&i.pre(n,r,this.children[o],this,s),i.goSubtree?(this.children[o].walk(n,r,i),i.post&&i.post(n,r,this.children[o],this,s)):i.goSubtree=!0,i.done}skipChild(n,r,i,o,s){o.pre&&!o.done&&(o.pre(n,r,this.children[i],this,s),o.goSubtree=!0)}walk(n,r,i){if(this.children.length===0)return;let o=0,s=this.children[o].charCount(),l=n;for(;l>=s;)this.skipChild(l,r,o,i,0),l-=s,o++,s=this.children[o].charCount();if(l+r<=s){if(this.execWalk(l,r,i,o,2))return}else{if(this.execWalk(l,s-l,i,o,1))return;let u=r-(s-l);for(o++,s=this.children[o].charCount();u>s;){if(this.execWalk(0,s,i,o,3))return;u-=s,o++,s=this.children[o].charCount()}if(u>0&&this.execWalk(0,u,i,o,4))return}if(i.pre){const u=this.children.length;if(o<u-1)for(let d=o+1;d<u;d++)this.skipChild(0,0,d,i,5)}}charOffsetToLineInfo(n,r){if(this.children.length===0)return{oneBasedLine:n,zeroBasedColumn:r,lineText:void 0};for(const s of this.children){if(s.charCount()>r)return s.isLeaf()?{oneBasedLine:n,zeroBasedColumn:r,lineText:s.text}:s.charOffsetToLineInfo(n,r);r-=s.charCount(),n+=s.lineCount()}const i=this.lineCount();if(i===0)return{oneBasedLine:1,zeroBasedColumn:0,lineText:void 0};const o=I.checkDefined(this.lineNumberToInfo(i,0).leaf);return{oneBasedLine:i,zeroBasedColumn:o.charCount(),lineText:void 0}}lineNumberToInfo(n,r){for(const i of this.children){const o=i.lineCount();if(o>=n)return i.isLeaf()?{position:r,leaf:i}:i.lineNumberToInfo(n,r);n-=o,r+=i.charCount()}return{position:r,leaf:void 0}}splitAfter(n){let r;const i=this.children.length;n++;const o=n;if(n<i){for(r=new u_e;n<i;)r.add(this.children[n]),n++;r.updateCounts()}return this.children.length=o,r}remove(n){const r=this.findChildIndex(n),i=this.children.length;if(r<i-1)for(let o=r;o<i-1;o++)this.children[o]=this.children[o+1];this.children.pop()}findChildIndex(n){const r=this.children.indexOf(n);return I.assert(r!==-1),r}insertAt(n,r){let i=this.findChildIndex(n);const o=this.children.length,s=r.length;if(o<fx&&i===o-1&&s===1)return this.add(r[0]),this.updateCounts(),[];{const l=this.splitAfter(i);let u=0;for(i++;i<fx&&u<s;)this.children[i]=r[u],i++,u++;let d=[],_=0;if(u<s){_=Math.ceil((s-u)/fx),d=new Array(_);let h=0;for(let R=0;R<_;R++)d[R]=new u_e;let g=d[0];for(;u<s;)g.add(r[u]),u++,g.children.length===fx&&(h++,g=d[h]);for(let R=d.length-1;R>=0;R--)d[R].children.length===0&&d.pop()}l&&d.push(l),this.updateCounts();for(let h=0;h<_;h++)d[h].updateCounts();return d}}add(n){this.children.push(n),I.assert(this.children.length<=fx)}charCount(){return this.totalChars}lineCount(){return this.totalLines}},J3=class{constructor(e){this.text=e}isLeaf(){return!0}walk(e,n,r){r.leaf(e,n,this)}charCount(){return this.text.length}lineCount(){return 1}},WMe=class WFe{constructor(n,r,i,o,s,l){this.telemetryEnabled=n,this.logger=r,this.host=i,this.globalTypingsCacheLocation=o,this.event=s,this.maxActiveRequestCount=l,this.activeRequestCount=0,this.requestQueue=UM(),this.requestMap=new Map,this.requestedRegistry=!1,this.packageInstallId=0}isKnownTypesPackageName(n){var r;return tb.validatePackageName(n)!==tb.NameValidationResult.Ok?!1:(this.requestedRegistry||(this.requestedRegistry=!0,this.installer.send({kind:"typesRegistry"})),!!((r=this.typesRegistryCache)!=null&&r.has(n)))}installPackage(n){this.packageInstallId++;const r={kind:"installPackage",...n,id:this.packageInstallId},i=new Promise((o,s)=>{(this.packageInstalledPromise??(this.packageInstalledPromise=new Map)).set(this.packageInstallId,{resolve:o,reject:s})});return this.installer.send(r),i}attach(n){this.projectService=n,this.installer=this.createInstallerProcess()}onProjectClosed(n){this.installer.send({projectName:n.getProjectName(),kind:"closeProject"})}enqueueInstallTypingsRequest(n,r,i){const o=Iue(n,r,i);this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Scheduling throttled operation:${RR(o)}`),this.activeRequestCount<this.maxActiveRequestCount?this.scheduleRequest(o):(this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Deferring request for: ${o.projectName}`),this.requestQueue.enqueue(o),this.requestMap.set(o.projectName,o))}handleMessage(n){var r,i;switch(this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Received response:${RR(n)}`),n.kind){case fU:this.typesRegistryCache=new Map(Object.entries(n.typesRegistry));break;case f6:{const o=(r=this.packageInstalledPromise)==null?void 0:r.get(n.id);I.assertIsDefined(o,"Should find the promise for package install"),(i=this.packageInstalledPromise)==null||i.delete(n.id),n.success?o.resolve({successMessage:n.message}):o.reject(n.message),this.projectService.updateTypingsForProject(n),this.event(n,"setTypings");break}case Moe:{const o={message:n.message};this.event(o,"typesInstallerInitializationFailed");break}case mU:{const o={eventId:n.eventId,packages:n.packagesToInstall};this.event(o,"beginInstallTypes");break}case hU:{if(this.telemetryEnabled){const l={telemetryEventName:"typingsInstalled",payload:{installedPackages:n.packagesToInstall.join(","),installSuccess:n.installSuccess,typingsInstallerVersion:n.typingsInstallerVersion}};this.event(l,"telemetry")}const o={eventId:n.eventId,packages:n.packagesToInstall,success:n.installSuccess};this.event(o,"endInstallTypes");break}case p6:{this.projectService.updateTypingsForProject(n);break}case u6:{for(this.activeRequestCount>0?this.activeRequestCount--:I.fail("TIAdapter:: Received too many responses");!this.requestQueue.isEmpty();){const o=this.requestQueue.dequeue();if(this.requestMap.get(o.projectName)===o){this.requestMap.delete(o.projectName),this.scheduleRequest(o);break}this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Skipping defunct request for: ${o.projectName}`)}this.projectService.updateTypingsForProject(n),this.event(n,"setTypings");break}case G2:this.projectService.watchTypingLocations(n);break}}scheduleRequest(n){this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Scheduling request for: ${n.projectName}`),this.activeRequestCount++,this.host.setTimeout(()=>{this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Sending request:${RR(n)}`),this.installer.send(n)},WFe.requestDelayMillis,`${n.projectName}::${n.kind}`)}};WMe.requestDelayMillis=100;var FMe=WMe,zMe={};Kl(zMe,{ActionInvalidate:()=>p6,ActionPackageInstalled:()=>f6,ActionSet:()=>u6,ActionWatchTypingLocations:()=>G2,Arguments:()=>_U,AutoImportProviderProject:()=>Kue,AuxiliaryProject:()=>Hue,CharRangeSection:()=>vpe,CloseFileWatcherEvent:()=>PK,CommandNames:()=>EMe,ConfigFileDiagEvent:()=>IK,ConfiguredProject:()=>Jue,ConfiguredProjectLoadKind:()=>epe,CreateDirectoryWatcherEvent:()=>CK,CreateFileWatcherEvent:()=>NK,Errors:()=>Fg,EventBeginInstallTypes:()=>mU,EventEndInstallTypes:()=>hU,EventInitializationFailed:()=>Moe,EventTypesRegistry:()=>fU,ExternalProject:()=>bK,GcTimer:()=>kue,InferredProject:()=>Uue,LargeFileReferencedEvent:()=>AK,LineIndex:()=>qL,LineLeaf:()=>J3,LineNode:()=>mx,LogLevel:()=>Eue,Msg:()=>Aue,OpenFileInfoTelemetryEvent:()=>Xue,Project:()=>D1,ProjectInfoTelemetryEvent:()=>xK,ProjectKind:()=>HP,ProjectLanguageServiceStateEvent:()=>DK,ProjectLoadingFinishEvent:()=>EK,ProjectLoadingStartEvent:()=>SK,ProjectService:()=>cpe,ProjectsUpdatedInBackgroundEvent:()=>H3,ScriptInfo:()=>Wue,ScriptVersionCache:()=>jK,Session:()=>MMe,TextStorage:()=>Oue,ThrottledOperations:()=>Mue,TypingsInstallerAdapter:()=>FMe,allFilesAreJsOrDts:()=>Gue,allRootFilesAreJsOrDts:()=>Bue,asNormalizedPath:()=>YPe,convertCompilerOptions:()=>q3,convertFormatOptions:()=>ux,convertScriptKindName:()=>kK,convertTypeAcquisition:()=>$ue,convertUserPreferences:()=>Que,convertWatchOptions:()=>UL,countEachFileTypes:()=>BL,createInstallTypingsRequest:()=>Iue,createModuleSpecifierCache:()=>ppe,createNormalizedPathMap:()=>$Pe,createPackageJsonCache:()=>fpe,createSortedArray:()=>Pue,emptyArray:()=>yc,findArgument:()=>$Te,formatDiagnosticToProtocol:()=>HL,formatMessage:()=>mpe,getBaseConfigFileName:()=>vK,getDetailWatchInfo:()=>WK,getLocationInNewDocument:()=>ype,hasArgument:()=>YTe,hasNoTypeScriptSource:()=>Vue,indent:()=>_P,isBackgroundProject:()=>VL,isConfigFile:()=>dpe,isConfiguredProject:()=>Oy,isDynamicFileName:()=>UP,isExternalProject:()=>GL,isInferredProject:()=>dx,isInferredProjectName:()=>Due,isProjectDeferredClose:()=>jL,makeAutoImportProviderProjectName:()=>Nue,makeAuxiliaryProjectName:()=>Cue,makeInferredProjectName:()=>xue,maxFileSize:()=>TK,maxProgramSizeForNonTsFiles:()=>RK,normalizedPathToPath:()=>cx,nowString:()=>QTe,nullCancellationToken:()=>RMe,nullTypingsInstaller:()=>K3,protocol:()=>wue,scriptInfoIsContainedByBackgroundProject:()=>Fue,scriptInfoIsContainedByDeferredClosedProject:()=>zue,stringifyIndented:()=>RR,toEvent:()=>hpe,toNormalizedPath:()=>es,tryConvertScriptKindName:()=>MK,typingsInstaller:()=>Sue,updateProjectIfDirty:()=>Kf}),typeof console<"u"&&(I.loggingHost={log(e,n){switch(e){case 1:return console.error(n);case 2:return console.warn(n);case 3:return console.log(n);case 4:return console.log(n)}}})})({get exports(){return S_},set exports(th){S_=th,qu.exports&&(qu.exports=th)}})})(m_e);var Vze=m_e.exports,Fb=Fze(Vze);function jze(qu){const Dp="/playground.ts",S_=new Map(Object.entries(qu)),th=new Map,Zx=new Set(["/"]);for(const Qp of S_.keys()){const Cf=Qp.split("/");for(let Gl=1;Gl<Cf.length;Gl++)Zx.add(Cf.slice(0,Gl).join("/")||"/")}const Kl={strict:!0,exactOptionalPropertyTypes:!0,noEmit:!0,skipLibCheck:!0,target:Fb.ScriptTarget.ES2022,module:Fb.ModuleKind.ESNext,moduleResolution:Fb.ModuleResolutionKind.Bundler,lib:["lib.es2022.d.ts","lib.dom.d.ts","lib.dom.iterable.d.ts"],types:[]},E7={fileExists:Qp=>S_.has(Qp),readFile:Qp=>S_.get(Qp),directoryExists:Qp=>Zx.has(Qp),getDirectories:()=>[],getSourceFile(Qp,Cf){const Gl=S_.get(Qp);if(Gl===void 0)return;const K0=th.get(Qp);if(K0)return K0;const Ke=Fb.createSourceFile(Qp,Gl,Cf,!0);return th.set(Qp,Ke),Ke},getDefaultLibFileName:()=>"/lib/lib.es2022.d.ts",getDefaultLibLocation:()=>"/lib",getCurrentDirectory:()=>"/",getCanonicalFileName:Qp=>Qp,useCaseSensitiveFileNames:()=>!0,getNewLine:()=>`
 `,writeFile:()=>{},resolveModuleNames:(Qp,Cf)=>Qp.map(Gl=>Gl==="fp-pack"||Gl==="fp-pack/stream"?{resolvedFileName:Gl==="fp-pack"?"/fp-pack/index.ts":"/fp-pack/stream/index.ts",extension:Fb.Extension.Ts}:Fb.resolveModuleName(Gl,Cf,Kl,E7).resolvedModule)};return Qp=>{if(Qp.length>3e4)throw new Error("Please keep the example under 30,000 characters.");S_.set(Dp,Qp),th.delete(Dp);const Cf=Fb.createProgram([Dp],Kl,E7),Gl=Cf.getSourceFile(Dp);if(!Gl)throw new Error("The TypeScript source could not be opened.");const K0=Cf.getTypeChecker(),Ke=[...Cf.getOptionsDiagnostics(),...Cf.getGlobalDiagnostics(),...Cf.getSyntacticDiagnostics(Gl),...Cf.getSemanticDiagnostics(Gl)].map(Dt=>{var zM;const it=(zM=Dt.file)==null?void 0:zM.getLineAndCharacterOfPosition(Dt.start??0);return{line:it?it.line+1:0,column:it?it.character+1:0,code:Dt.code,message:Fb.flattenDiagnosticMessageText(Dt.messageText,`
 `)}}),eN=[];for(const Dt of Gl.statements)if(Fb.isVariableStatement(Dt))for(const it of Dt.declarationList.declarations)Fb.isIdentifier(it.name)&&eN.push({name:it.name.text,type:K0.typeToString(K0.getTypeAtLocation(it.name),it,Fb.TypeFormatFlags.NoTruncation).slice(0,1200)});return{version:Fb.version,types:eN,diagnostics:Ke}}}const Uze=Object.assign({"../../../src/implement/array/append.ts":FFe,"../../../src/implement/array/chunk.ts":zFe,"../../../src/implement/array/concat.ts":BFe,"../../../src/implement/array/drop.ts":GFe,"../../../src/implement/array/dropWhile.ts":VFe,"../../../src/implement/array/every.ts":jFe,"../../../src/implement/array/filter.ts":UFe,"../../../src/implement/array/find.ts":HFe,"../../../src/implement/array/flatMap.ts":qFe,"../../../src/implement/array/flatten.ts":KFe,"../../../src/implement/array/flattenDeep.ts":JFe,"../../../src/implement/array/groupBy.ts":XFe,"../../../src/implement/array/head.ts":YFe,"../../../src/implement/array/index.ts":$Fe,"../../../src/implement/array/init.ts":QFe,"../../../src/implement/array/last.ts":ZFe,"../../../src/implement/array/map.ts":e8e,"../../../src/implement/array/partition.ts":n8e,"../../../src/implement/array/prepend.ts":t8e,"../../../src/implement/array/range.ts":r8e,"../../../src/implement/array/reduce.ts":i8e,"../../../src/implement/array/scan.ts":o8e,"../../../src/implement/array/some.ts":a8e,"../../../src/implement/array/sort.ts":s8e,"../../../src/implement/array/sortBy.ts":l8e,"../../../src/implement/array/tail.ts":c8e,"../../../src/implement/array/take.ts":d8e,"../../../src/implement/array/takeWhile.ts":u8e,"../../../src/implement/array/uniq.ts":p8e,"../../../src/implement/array/uniqBy.ts":f8e,"../../../src/implement/array/unzip.ts":m8e,"../../../src/implement/array/zip.ts":h8e,"../../../src/implement/array/zipIndex.ts":_8e,"../../../src/implement/array/zipWith.ts":g8e,"../../../src/implement/async/debounce.ts":y8e,"../../../src/implement/async/debounceLeading.ts":v8e,"../../../src/implement/async/debounceLeadingTrailing.ts":b8e,"../../../src/implement/async/delay.ts":R8e,"../../../src/implement/async/index.ts":T8e,"../../../src/implement/async/pipeAsync.ts":S8e,"../../../src/implement/async/pipeAsyncSideEffect.ts":E8e,"../../../src/implement/async/pipeAsyncSideEffectStrict.ts":A8e,"../../../src/implement/async/pipeAsyncStrict.ts":I8e,"../../../src/implement/async/retry.ts":D8e,"../../../src/implement/async/throttle.ts":x8e,"../../../src/implement/async/timeout.ts":N8e,"../../../src/implement/composition/complement.ts":C8e,"../../../src/implement/composition/compose.ts":P8e,"../../../src/implement/composition/constant.ts":M8e,"../../../src/implement/composition/curry.ts":k8e,"../../../src/implement/composition/curryN.ts":w8e,"../../../src/implement/composition/flip.ts":L8e,"../../../src/implement/composition/from.ts":O8e,"../../../src/implement/composition/identity.ts":W8e,"../../../src/implement/composition/index.ts":F8e,"../../../src/implement/composition/memoize.ts":z8e,"../../../src/implement/composition/once.ts":B8e,"../../../src/implement/composition/partial.ts":G8e,"../../../src/implement/composition/pipe.ts":V8e,"../../../src/implement/composition/pipeCheck.ts":j8e,"../../../src/implement/composition/pipeHint.ts":U8e,"../../../src/implement/composition/pipeSideEffect.ts":H8e,"../../../src/implement/composition/pipeSideEffectStrict.ts":q8e,"../../../src/implement/composition/pipeStrict.ts":K8e,"../../../src/implement/composition/pipeWithDeps.ts":J8e,"../../../src/implement/composition/savedPipeline.ts":X8e,"../../../src/implement/composition/sideEffect.ts":Y8e,"../../../src/implement/composition/tap.ts":$8e,"../../../src/implement/composition/tap0.ts":Q8e,"../../../src/implement/control/cond.ts":Z8e,"../../../src/implement/control/guard.ts":e4e,"../../../src/implement/control/ifElse.ts":n4e,"../../../src/implement/control/index.ts":t4e,"../../../src/implement/control/tryCatch.ts":r4e,"../../../src/implement/control/unless.ts":i4e,"../../../src/implement/control/when.ts":o4e,"../../../src/implement/debug/assert.ts":a4e,"../../../src/implement/debug/index.ts":s4e,"../../../src/implement/debug/invariant.ts":l4e,"../../../src/implement/debug/log.ts":c4e,"../../../src/implement/equality/clamp.ts":d4e,"../../../src/implement/equality/equals.ts":u4e,"../../../src/implement/equality/gt.ts":p4e,"../../../src/implement/equality/gte.ts":f4e,"../../../src/implement/equality/includes.ts":m4e,"../../../src/implement/equality/index.ts":h4e,"../../../src/implement/equality/isEmpty.ts":_4e,"../../../src/implement/equality/isNil.ts":g4e,"../../../src/implement/equality/isType.ts":y4e,"../../../src/implement/equality/lt.ts":v4e,"../../../src/implement/equality/lte.ts":b4e,"../../../src/implement/math/add.ts":R4e,"../../../src/implement/math/ceil.ts":T4e,"../../../src/implement/math/div.ts":S4e,"../../../src/implement/math/floor.ts":E4e,"../../../src/implement/math/index.ts":A4e,"../../../src/implement/math/max.ts":I4e,"../../../src/implement/math/mean.ts":D4e,"../../../src/implement/math/min.ts":x4e,"../../../src/implement/math/mul.ts":N4e,"../../../src/implement/math/randomInt.ts":C4e,"../../../src/implement/math/round.ts":P4e,"../../../src/implement/math/sub.ts":M4e,"../../../src/implement/math/sum.ts":k4e,"../../../src/implement/nullable/fold.ts":w4e,"../../../src/implement/nullable/getOrElse.ts":L4e,"../../../src/implement/nullable/index.ts":O4e,"../../../src/implement/nullable/mapMaybe.ts":W4e,"../../../src/implement/nullable/maybe.ts":F4e,"../../../src/implement/nullable/result.ts":z4e,"../../../src/implement/object/assoc.ts":B4e,"../../../src/implement/object/assocPath.ts":G4e,"../../../src/implement/object/dissoc.ts":V4e,"../../../src/implement/object/dissocPath.ts":j4e,"../../../src/implement/object/entries.ts":U4e,"../../../src/implement/object/evolve.ts":H4e,"../../../src/implement/object/has.ts":q4e,"../../../src/implement/object/hasPath.ts":K4e,"../../../src/implement/object/index.ts":J4e,"../../../src/implement/object/keys.ts":X4e,"../../../src/implement/object/mapValues.ts":Y4e,"../../../src/implement/object/merge.ts":$4e,"../../../src/implement/object/merge.types.ts":Q4e,"../../../src/implement/object/mergeAll.ts":Z4e,"../../../src/implement/object/mergeDeep.ts":e6e,"../../../src/implement/object/omit.ts":n6e,"../../../src/implement/object/path.ts":t6e,"../../../src/implement/object/path.types.ts":r6e,"../../../src/implement/object/pathKey.ts":i6e,"../../../src/implement/object/pathOr.ts":o6e,"../../../src/implement/object/pick.ts":a6e,"../../../src/implement/object/prop.ts":s6e,"../../../src/implement/object/propOr.ts":l6e,"../../../src/implement/object/propStrict.ts":c6e,"../../../src/implement/object/values.ts":d6e,"../../../src/implement/string/endsWith.ts":u6e,"../../../src/implement/string/index.ts":p6e,"../../../src/implement/string/join.ts":f6e,"../../../src/implement/string/match.ts":m6e,"../../../src/implement/string/replace.ts":h6e,"../../../src/implement/string/split.ts":_6e,"../../../src/implement/string/startsWith.ts":g6e,"../../../src/implement/string/toLower.ts":y6e,"../../../src/implement/string/toUpper.ts":v6e,"../../../src/implement/string/trim.ts":b6e,"../../../src/index.ts":R6e,"../../../src/stream/append.ts":T6e,"../../../src/stream/chunk.ts":S6e,"../../../src/stream/concat.ts":E6e,"../../../src/stream/drop.ts":A6e,"../../../src/stream/dropWhile.ts":I6e,"../../../src/stream/every.ts":D6e,"../../../src/stream/filter.ts":x6e,"../../../src/stream/find.ts":N6e,"../../../src/stream/flatMap.ts":C6e,"../../../src/stream/flatten.ts":P6e,"../../../src/stream/flattenDeep.ts":M6e,"../../../src/stream/index.ts":k6e,"../../../src/stream/map.ts":w6e,"../../../src/stream/prepend.ts":L6e,"../../../src/stream/range.ts":O6e,"../../../src/stream/reduce.ts":W6e,"../../../src/stream/scan.ts":F6e,"../../../src/stream/some.ts":z6e,"../../../src/stream/take.ts":B6e,"../../../src/stream/takeWhile.ts":G6e,"../../../src/stream/toArray.ts":V6e,"../../../src/stream/toAsync.ts":j6e,"../../../src/stream/utils.ts":U6e,"../../../src/stream/zip.ts":H6e,"../../../src/stream/zipWith.ts":q6e}),Hze=Object.assign({"../../../node_modules/typescript/lib/lib.decorators.d.ts":K6e,"../../../node_modules/typescript/lib/lib.decorators.legacy.d.ts":J6e,"../../../node_modules/typescript/lib/lib.dom.asynciterable.d.ts":X6e,"../../../node_modules/typescript/lib/lib.dom.d.ts":Y6e,"../../../node_modules/typescript/lib/lib.dom.iterable.d.ts":$6e,"../../../node_modules/typescript/lib/lib.es2015.collection.d.ts":Q6e,"../../../node_modules/typescript/lib/lib.es2015.core.d.ts":Z6e,"../../../node_modules/typescript/lib/lib.es2015.d.ts":e3e,"../../../node_modules/typescript/lib/lib.es2015.generator.d.ts":n3e,"../../../node_modules/typescript/lib/lib.es2015.iterable.d.ts":t3e,"../../../node_modules/typescript/lib/lib.es2015.promise.d.ts":r3e,"../../../node_modules/typescript/lib/lib.es2015.proxy.d.ts":i3e,"../../../node_modules/typescript/lib/lib.es2015.reflect.d.ts":o3e,"../../../node_modules/typescript/lib/lib.es2015.symbol.d.ts":a3e,"../../../node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts":s3e,"../../../node_modules/typescript/lib/lib.es2016.array.include.d.ts":l3e,"../../../node_modules/typescript/lib/lib.es2016.d.ts":c3e,"../../../node_modules/typescript/lib/lib.es2016.full.d.ts":d3e,"../../../node_modules/typescript/lib/lib.es2016.intl.d.ts":u3e,"../../../node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts":p3e,"../../../node_modules/typescript/lib/lib.es2017.d.ts":f3e,"../../../node_modules/typescript/lib/lib.es2017.date.d.ts":m3e,"../../../node_modules/typescript/lib/lib.es2017.full.d.ts":h3e,"../../../node_modules/typescript/lib/lib.es2017.intl.d.ts":_3e,"../../../node_modules/typescript/lib/lib.es2017.object.d.ts":g3e,"../../../node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts":y3e,"../../../node_modules/typescript/lib/lib.es2017.string.d.ts":v3e,"../../../node_modules/typescript/lib/lib.es2017.typedarrays.d.ts":b3e,"../../../node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts":R3e,"../../../node_modules/typescript/lib/lib.es2018.asynciterable.d.ts":T3e,"../../../node_modules/typescript/lib/lib.es2018.d.ts":S3e,"../../../node_modules/typescript/lib/lib.es2018.full.d.ts":E3e,"../../../node_modules/typescript/lib/lib.es2018.intl.d.ts":A3e,"../../../node_modules/typescript/lib/lib.es2018.promise.d.ts":I3e,"../../../node_modules/typescript/lib/lib.es2018.regexp.d.ts":D3e,"../../../node_modules/typescript/lib/lib.es2019.array.d.ts":x3e,"../../../node_modules/typescript/lib/lib.es2019.d.ts":N3e,"../../../node_modules/typescript/lib/lib.es2019.full.d.ts":C3e,"../../../node_modules/typescript/lib/lib.es2019.intl.d.ts":P3e,"../../../node_modules/typescript/lib/lib.es2019.object.d.ts":M3e,"../../../node_modules/typescript/lib/lib.es2019.string.d.ts":k3e,"../../../node_modules/typescript/lib/lib.es2019.symbol.d.ts":w3e,"../../../node_modules/typescript/lib/lib.es2020.bigint.d.ts":L3e,"../../../node_modules/typescript/lib/lib.es2020.d.ts":O3e,"../../../node_modules/typescript/lib/lib.es2020.date.d.ts":W3e,"../../../node_modules/typescript/lib/lib.es2020.full.d.ts":F3e,"../../../node_modules/typescript/lib/lib.es2020.intl.d.ts":z3e,"../../../node_modules/typescript/lib/lib.es2020.number.d.ts":B3e,"../../../node_modules/typescript/lib/lib.es2020.promise.d.ts":G3e,"../../../node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts":V3e,"../../../node_modules/typescript/lib/lib.es2020.string.d.ts":j3e,"../../../node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts":U3e,"../../../node_modules/typescript/lib/lib.es2021.d.ts":H3e,"../../../node_modules/typescript/lib/lib.es2021.full.d.ts":q3e,"../../../node_modules/typescript/lib/lib.es2021.intl.d.ts":K3e,"../../../node_modules/typescript/lib/lib.es2021.promise.d.ts":J3e,"../../../node_modules/typescript/lib/lib.es2021.string.d.ts":X3e,"../../../node_modules/typescript/lib/lib.es2021.weakref.d.ts":Y3e,"../../../node_modules/typescript/lib/lib.es2022.array.d.ts":$3e,"../../../node_modules/typescript/lib/lib.es2022.d.ts":Q3e,"../../../node_modules/typescript/lib/lib.es2022.error.d.ts":Z3e,"../../../node_modules/typescript/lib/lib.es2022.full.d.ts":eze,"../../../node_modules/typescript/lib/lib.es2022.intl.d.ts":nze,"../../../node_modules/typescript/lib/lib.es2022.object.d.ts":tze,"../../../node_modules/typescript/lib/lib.es2022.regexp.d.ts":rze,"../../../node_modules/typescript/lib/lib.es2022.string.d.ts":ize,"../../../node_modules/typescript/lib/lib.es2023.array.d.ts":oze,"../../../node_modules/typescript/lib/lib.es2023.collection.d.ts":aze,"../../../node_modules/typescript/lib/lib.es2023.d.ts":sze,"../../../node_modules/typescript/lib/lib.es2023.full.d.ts":lze,"../../../node_modules/typescript/lib/lib.es2023.intl.d.ts":cze,"../../../node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts":dze,"../../../node_modules/typescript/lib/lib.es2024.collection.d.ts":uze,"../../../node_modules/typescript/lib/lib.es2024.d.ts":pze,"../../../node_modules/typescript/lib/lib.es2024.full.d.ts":fze,"../../../node_modules/typescript/lib/lib.es2024.object.d.ts":mze,"../../../node_modules/typescript/lib/lib.es2024.promise.d.ts":hze,"../../../node_modules/typescript/lib/lib.es2024.regexp.d.ts":_ze,"../../../node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts":gze,"../../../node_modules/typescript/lib/lib.es2024.string.d.ts":yze,"../../../node_modules/typescript/lib/lib.es5.d.ts":vze,"../../../node_modules/typescript/lib/lib.es6.d.ts":bze,"../../../node_modules/typescript/lib/lib.esnext.array.d.ts":Rze,"../../../node_modules/typescript/lib/lib.esnext.collection.d.ts":Tze,"../../../node_modules/typescript/lib/lib.esnext.d.ts":Sze,"../../../node_modules/typescript/lib/lib.esnext.decorators.d.ts":Eze,"../../../node_modules/typescript/lib/lib.esnext.disposable.d.ts":Aze,"../../../node_modules/typescript/lib/lib.esnext.error.d.ts":Ize,"../../../node_modules/typescript/lib/lib.esnext.float16.d.ts":Dze,"../../../node_modules/typescript/lib/lib.esnext.full.d.ts":xze,"../../../node_modules/typescript/lib/lib.esnext.intl.d.ts":Nze,"../../../node_modules/typescript/lib/lib.esnext.iterator.d.ts":Cze,"../../../node_modules/typescript/lib/lib.esnext.promise.d.ts":Pze,"../../../node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts":Mze,"../../../node_modules/typescript/lib/lib.scripthost.d.ts":kze,"../../../node_modules/typescript/lib/lib.webworker.asynciterable.d.ts":wze,"../../../node_modules/typescript/lib/lib.webworker.d.ts":Lze,"../../../node_modules/typescript/lib/lib.webworker.importscripts.d.ts":Oze,"../../../node_modules/typescript/lib/lib.webworker.iterable.d.ts":Wze}),QX={};for(const[qu,Dp]of Object.entries(Uze))QX[qu.replace("../../../src/","/fp-pack/")]=String(Dp);for(const[qu,Dp]of Object.entries(Hze))QX[`/lib/${qu.split("/").pop()}`]=String(Dp);const qze=jze(QX);self.onmessage=qu=>{const{id:Dp,code:S_}=qu.data;try{self.postMessage({id:Dp,report:qze(S_)})}catch(th){self.postMessage({id:Dp,error:th instanceof Error?th.message:String(th)})}}})();
-//# sourceMappingURL=typecheck.worker-B61Rubmv.js.map
+//# sourceMappingURL=typecheck.worker-DuIEl-ID.js.map
