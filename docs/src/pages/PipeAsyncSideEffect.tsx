@@ -102,10 +102,8 @@ function pipeAsyncSideEffect<A, B, R>(
 function pipeAsyncSideEffect<A, B, R>(
   ab: (a: A) => B | SideEffect<E1> | Promise<B | SideEffect<E1>>,
   bc: (b: B) => R | SideEffect<E2> | Promise<R | SideEffect<E2>>
-): {
-  (a: A): Promise<R | SideEffect<E1 | E2>>;
-  <EIn>(a: A | SideEffect<EIn>): Promise<R | SideEffect<E1 | E2 | EIn>>;
-};`}
+): <E = never>(a: A | SideEffect<E>) => Promise<R | SideEffect<E1 | E2 | E>>;
+// A SideEffect given as the input is returned as it is, and its effect E joins the result type.`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -133,6 +131,34 @@ const result = await pipeAsyncSideEffect(
   async (n: number) => (n > 0 ? n : SideEffect.of(() => 'NEGATIVE' as const)),
   (n) => (n > 10 ? n : SideEffect.of(() => 0 as const))
 );`}
+    />
+
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mt-8 mb-4">
+      Saved Pipelines as Steps
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      A pipeline saved as a function can be a step of another pipeline. The result type lists its failures too.
+    </p>
+
+    {/* inference-usability: saved pipelines as steps */}
+    <CodeBlock
+      language="typescript"
+      code={`import { pipeAsyncSideEffect, SideEffect } from 'fp-pack';
+
+const parse = pipeAsyncSideEffect(
+  async (n: number) => (n > 0 ? n : SideEffect.of(() => 'LOW' as const)),
+  (n) => n.toFixed()
+);
+const measure = pipeAsyncSideEffect(
+  (s: string) => (s.length < 9 ? s : SideEffect.of(() => 'LONG' as const)),
+  (s) => s.length
+);
+
+// Result type: Promise<number | SideEffect<'LOW' | 'LONG'>>
+const result = pipeAsyncSideEffect(1, parse, measure);
+
+type Parsed = ReturnType<typeof parse>; // Promise<string | SideEffect<'LOW'>>`}
     />
 
     <div class="border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 mb-6 rounded-r mt-6">

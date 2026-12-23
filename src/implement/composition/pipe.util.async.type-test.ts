@@ -10,6 +10,7 @@ import retry from '../async/retry';
 import timeout from '../async/timeout';
 import debounce from '../async/debounce';
 import throttle from '../async/throttle';
+import type { AnySideEffect, EffectOf, PassedOn } from './savedPipeline';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
   ? true
@@ -97,7 +98,7 @@ export const pipeSideEffectDebounce = pipeSideEffect(
 );
 
 type PipeSideEffectDebounceExpectedLegacy = (input: number | SideEffect<any>) => ((value: string) => string) | SideEffect<any>;
-type PipeSideEffectDebounceExpected = { (input: number): ((value: string) => string) | SideEffect<"NO_FN">; <EIn>(input: number | SideEffect<EIn>): ((value: string) => string) | SideEffect<"NO_FN" | EIn>; };
+type PipeSideEffectDebounceExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => ((value: string) => string) | SideEffect<"NO_FN" | EffectOf<S>>;
 export type PipeSideEffectDebounceIsStrict = Expect<
   Equal<typeof pipeSideEffectDebounce, PipeSideEffectDebounceExpected>
 >;
@@ -148,7 +149,7 @@ export const pipeAsyncSideEffectTimeout = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectTimeoutExpectedLegacy = (input: Promise<number> | SideEffect<any>) => Promise<number | SideEffect<any>>;
-type PipeAsyncSideEffectTimeoutExpected = { (input: Promise<number>): Promise<number | SideEffect<"NON_POSITIVE">>; <EIn>(input: Promise<number> | SideEffect<EIn>): Promise<number | SideEffect<"NON_POSITIVE" | EIn>>; };
+type PipeAsyncSideEffectTimeoutExpected = <S extends AnySideEffect = never>(input: Promise<number> | PassedOn<S>) => Promise<number | SideEffect<"NON_POSITIVE" | EffectOf<S>>>;
 export type PipeAsyncSideEffectTimeoutIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectTimeout, PipeAsyncSideEffectTimeoutExpected>
 >;

@@ -16,6 +16,7 @@ import omit from "../object/omit";
 import path from "../object/path";
 import pick from "../object/pick";
 import prop from "../object/prop";
+import type { AnySideEffect, EffectOf, PassedOn } from './savedPipeline';
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -149,7 +150,7 @@ export const pipeSideEffectObject = pipeSideEffect(
 type PipeSideEffectObjectExpectedLegacy = (
   input: MaybeUser | SideEffect<any>
 ) => string | undefined | SideEffect<any>;
-type PipeSideEffectObjectExpected = { (input: MaybeUser): string | SideEffect<"NO_NAME"> | undefined; <EIn>(input: MaybeUser | SideEffect<EIn>): string | SideEffect<"NO_NAME" | EIn> | undefined; };
+type PipeSideEffectObjectExpected = <S extends AnySideEffect = never>(input: MaybeUser | PassedOn<S>) => string | SideEffect<"NO_NAME" | EffectOf<S>> | undefined;
 export type PipeSideEffectObjectIsStrict = Expect<
   Equal<typeof pipeSideEffectObject, PipeSideEffectObjectExpected>
 >;
@@ -261,7 +262,7 @@ export const pipeAsyncSideEffectObject = pipeAsyncSideEffect(
 type PipeAsyncSideEffectObjectExpectedLegacy = (
   input: Payment | SideEffect<any>
 ) => Promise<number | SideEffect<any>>;
-type PipeAsyncSideEffectObjectExpected = { (input: Payment): Promise<number | SideEffect<"INVALID_AMOUNT">>; <EIn>(input: Payment | SideEffect<EIn>): Promise<number | SideEffect<"INVALID_AMOUNT" | EIn>>; };
+type PipeAsyncSideEffectObjectExpected = <S extends AnySideEffect = never>(input: Payment | PassedOn<S>) => Promise<number | SideEffect<"INVALID_AMOUNT" | EffectOf<S>>>;
 export type PipeAsyncSideEffectObjectIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectObject, PipeAsyncSideEffectObjectExpected>
 >;

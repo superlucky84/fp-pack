@@ -3,6 +3,7 @@ export { default as pipeStrict } from './pipeStrict';
 export { default as pipeHint } from './pipeHint';
 export { default as pipeWithDeps } from './pipeWithDeps';
 export type { PipeWithDeps } from './pipeWithDeps';
+export type { AnySideEffect, EffectOf, EffectOfInput, MaybeSideEffect, PassedOn } from './savedPipeline';
 export { default as pipeSideEffect } from './pipeSideEffect';
 export { default as pipeSideEffectStrict } from './pipeSideEffectStrict';
 export { default as compose } from './compose';

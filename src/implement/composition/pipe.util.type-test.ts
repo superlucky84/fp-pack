@@ -30,6 +30,7 @@ import streamMap from '../../stream/map';
 import streamRange from '../../stream/range';
 import streamReduce from '../../stream/reduce';
 import streamToArray from '../../stream/toArray';
+import type { AnySideEffect, EffectOf, PassedOn } from './savedPipeline';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
   ? true
@@ -234,7 +235,7 @@ export const pipeSideEffectTags = pipeSideEffect(
 );
 
 type PipeSideEffectTagsExpectedLegacy = (input: TagOwner | SideEffect<any>) => string | SideEffect<any>;
-type PipeSideEffectTagsExpected = { (input: TagOwner): string | SideEffect<"EMPTY">; <EIn>(input: TagOwner | SideEffect<EIn>): string | SideEffect<"EMPTY" | EIn>; };
+type PipeSideEffectTagsExpected = <S extends AnySideEffect = never>(input: TagOwner | PassedOn<S>) => string | SideEffect<"EMPTY" | EffectOf<S>>;
 export type PipeSideEffectTagsIsStrict = Expect<Equal<typeof pipeSideEffectTags, PipeSideEffectTagsExpected>>;
 export type PipeSideEffectTagsExpectedLegacyCompatible = Expect<Extends<typeof pipeSideEffectTags, PipeSideEffectTagsExpectedLegacy>>;
 
@@ -403,7 +404,7 @@ export const pipeAsyncSideEffectTags = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectTagsExpectedLegacy = (input: TagOwner | SideEffect<any>) => Promise<string | SideEffect<any>>;
-type PipeAsyncSideEffectTagsExpected = { (input: TagOwner): Promise<string | SideEffect<"EMPTY">>; <EIn>(input: TagOwner | SideEffect<EIn>): Promise<string | SideEffect<"EMPTY" | EIn>>; };
+type PipeAsyncSideEffectTagsExpected = <S extends AnySideEffect = never>(input: TagOwner | PassedOn<S>) => Promise<string | SideEffect<"EMPTY" | EffectOf<S>>>;
 export type PipeAsyncSideEffectTagsIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectTags, PipeAsyncSideEffectTagsExpected>
 >;
@@ -466,7 +467,7 @@ export const pipeSideEffectStream = pipeSideEffect(
 );
 
 type PipeSideEffectStreamExpectedLegacy = (input: number | SideEffect<any>) => number | SideEffect<any>;
-type PipeSideEffectStreamExpected = { (input: number): number | SideEffect<"EMPTY">; <EIn>(input: number | SideEffect<EIn>): number | SideEffect<"EMPTY" | EIn>; };
+type PipeSideEffectStreamExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => number | SideEffect<"EMPTY" | EffectOf<S>>;
 export type PipeSideEffectStreamIsStrict = Expect<Equal<typeof pipeSideEffectStream, PipeSideEffectStreamExpected>>;
 export type PipeSideEffectStreamExpectedLegacyCompatible = Expect<Extends<typeof pipeSideEffectStream, PipeSideEffectStreamExpectedLegacy>>;
 
@@ -502,7 +503,7 @@ export const pipeAsyncSideEffectStream = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectStreamExpectedLegacy = (input: number | SideEffect<any>) => Promise<number[] | SideEffect<any>>;
-type PipeAsyncSideEffectStreamExpected = { (input: number): Promise<SideEffect<"EMPTY"> | number[]>; <EIn>(input: number | SideEffect<EIn>): Promise<number[] | SideEffect<"EMPTY" | EIn>>; };
+type PipeAsyncSideEffectStreamExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => Promise<SideEffect<"EMPTY" | EffectOf<S>> | number[]>;
 export type PipeAsyncSideEffectStreamIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectStream, PipeAsyncSideEffectStreamExpected>
 >;

@@ -1,5 +1,24 @@
 # fp-pack Design Document
 
+## Saved pipeline types design — 2026-12-22
+
+- [x] **NEST-DC-1 — One generic signature instead of two overloads.** When TypeScript infers
+  from an overloaded function, it reads the last overload and puts `unknown` in place of
+  its type parameter. That overload was the one for a `SideEffect` input, so every nested
+  result had `SideEffect<unknown>`. Repeating the plain overload last was rejected: it
+  drops the failures of the step before without an error. Validate NEST-01/NEST-02.
+- [x] **NEST-DC-2 — A mark in the constraint.** `ReturnType` and `Parameters` put the
+  constraint in place of the type parameter. The mark `NoInput` in `AnySideEffect` tells
+  this case from a real `SideEffect<unknown>`, so `Parameters` shows the plain input.
+  Validate NEST-01.
+- [x] **NEST-DC-3 — Checks that resolve for a type parameter.** `unknown extends A` and
+  `Exclude` stay unresolved inside a generic function, and a pipeline saved there could not
+  be called. `savedPipeline.ts` compares with a mapped type and with a method instead, and
+  explains why. Validate NEST-02.
+- [x] **NEST-DC-4 — The helper types are public.** An application that emits declarations
+  for its own pipelines must be able to name them. Validate NEST-01 (the packed check
+  emits declarations).
+
 ## Node declarations design — 2026-12-22
 
 - [x] **NODE-DC-1 — Rewrite the emitted declarations.** `scripts/node-types.mjs` runs after

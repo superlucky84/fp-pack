@@ -3,22 +3,23 @@ import type pipeAsync from '../async/pipeAsync';
 import type pipeSideEffect from './pipeSideEffect';
 import type pipeAsyncSideEffect from '../async/pipeAsyncSideEffect';
 import type SideEffect from './sideEffect';
+import type { AnySideEffect, EffectOf, EffectOfInput, FirstInput, FromStep, MaybeSideEffect, PassedOn, SavedInput, TakesUnknown } from './savedPipeline';
 import type { CheckedArgs, First, FirstReturn, IsFn, NextValue, NotInferred, Received, Step } from './pipeCheck';
 
 type AnyFn = (...args: any[]) => any;
 type DepsStep = (value: never, deps: never) => unknown;
 type PipeMode = 'sync' | 'async' | 'sideEffect' | 'asyncSideEffect';
 type PipeOf<M extends PipeMode> = { sync: 'pipe'; async: 'pipeAsync'; sideEffect: 'pipeSideEffect'; asyncSideEffect: 'pipeAsyncSideEffect' }[M];
-type StepInput<F> = F extends (value: infer A, ...args: any[]) => any ? A : never;
 type StepOutput<F> = F extends (...args: any[]) => infer R ? R : never;
 type Initial<I> = IsFn<I> extends true ? FirstReturn<I> : I;
 type NonSideEffect<T> = Exclude<T, SideEffect<any>>;
-type EffectOf<R> = R extends SideEffect<infer E> ? E : never;
-type Effects<M extends PipeMode, R> = M extends 'asyncSideEffect' ? EffectOf<Awaited<R>>
-  : M extends 'sideEffect' ? EffectOf<R> : never;
-type MaybeEffect<R, E> = [E] extends [never] ? R : R | SideEffect<E>;
-type Output<M extends PipeMode, R, E> = M extends 'asyncSideEffect' ? Promise<MaybeEffect<NonSideEffect<Awaited<R>>, E>>
-  : M extends 'sideEffect' ? MaybeEffect<NonSideEffect<R>, E>
+type EffectOfValue<R> = R extends SideEffect<infer E> ? E : never;
+type Effects<M extends PipeMode, R> = M extends 'asyncSideEffect' ? EffectOfValue<Awaited<R>>
+  : M extends 'sideEffect' ? EffectOfValue<R> : never;
+// Passed is the effect of a SideEffect given as the input. It only decides the type of a pipeline without effects of its own.
+type WithEffects<R, E, Passed> = [E] extends [never] ? MaybeSideEffect<R, Passed> : R | SideEffect<E | Passed>;
+type Output<M extends PipeMode, R, E, Passed> = M extends 'asyncSideEffect' ? Promise<WithEffects<NonSideEffect<Awaited<R>>, E, Passed>>
+  : M extends 'sideEffect' ? WithEffects<NonSideEffect<R>, E, Passed>
   : M extends 'async' ? Promise<Awaited<R>> : R;
 type Last<Rs extends unknown[], Fallback> = Rs extends [...unknown[], infer R] ? R : Fallback;
 // An unused deps parameter contributes unknown to the intersection, not any.
@@ -28,20 +29,24 @@ type Dependency<F> = F extends (...args: any[]) => any
 type Intersect<Ds extends unknown[]> = Ds extends [infer D, ...infer Rest] ? D & Intersect<Rest> : unknown;
 type Dependencies<Args extends unknown[]> = Args extends [unknown, ...infer Steps] ? { [K in keyof Steps]: Dependency<Steps[K]> } : [];
 type Returns<Args extends unknown[]> = Args extends [unknown, ...infer Steps] ? { [K in keyof Steps]: StepOutput<Steps[K]> } : [];
-type DepsCall<M extends PipeMode, D, R, E> = (deps: D) => Output<M, R, E>;
-type RequiredEntry<M extends PipeMode, A, D, R, E> = M extends 'sideEffect' | 'asyncSideEffect'
-  ? <EIn = never>(input: A | SideEffect<EIn>) => DepsCall<M, D, R, E | EIn>
-  : (input: A) => DepsCall<M, D, R, E>;
-type OptionalEntry<M extends PipeMode, A, D, R, E> = M extends 'sideEffect' | 'asyncSideEffect'
-  ? <EIn = never>(input?: A | SideEffect<EIn>) => DepsCall<M, D, R, E | EIn>
-  : (input?: A) => DepsCall<M, D, R, E>;
+type DepsCall<M extends PipeMode, D, R, E, Passed = never> = (deps: D) => Output<M, R, E, Passed>;
+type RequiredEntry<M extends PipeMode, F, D, R, E> = M extends 'sideEffect' | 'asyncSideEffect'
+  ? TakesUnknown<F> extends true
+    ? <In, Called = true>(input: In) => DepsCall<M, D, R, E, EffectOfInput<In, Called>>
+    : <S extends AnySideEffect = never>(input: SavedInput<F> | PassedOn<S>) => DepsCall<M, D, R, E, EffectOf<S>>
+  : (input: FirstInput<F>) => DepsCall<M, D, R, E>;
+type OptionalEntry<M extends PipeMode, F, D, R, E> = M extends 'sideEffect' | 'asyncSideEffect'
+  ? TakesUnknown<F> extends true
+    ? <In, Called = true>(input?: In) => DepsCall<M, D, R, E, EffectOfInput<In, Called>>
+    : <S extends AnySideEffect = never>(input?: SavedInput<F> | PassedOn<S>) => DepsCall<M, D, R, E, EffectOf<S>>
+  : (input?: FirstInput<F>) => DepsCall<M, D, R, E>;
 type Entry<M extends PipeMode, I, D, R, E> = I extends { readonly __from: true }
-  ? (input?: unknown) => DepsCall<M, D, R, E>
+  ? OptionalEntry<M, FromStep, D, R, E>
   : I extends (...args: infer P) => any
     ? P extends [] ? () => DepsCall<M, D, R, E>
-      : number extends P['length'] ? RequiredEntry<M, StepInput<I>, D, R, E>
-      : undefined extends StepInput<I> ? OptionalEntry<M, StepInput<I>, D, R, E>
-      : RequiredEntry<M, StepInput<I>, D, R, E>
+      : number extends P['length'] ? RequiredEntry<M, I, D, R, E>
+      : undefined extends FirstInput<I> ? OptionalEntry<M, I, D, R, E>
+      : RequiredEntry<M, I, D, R, E>
     : never;
 type Result<M extends PipeMode, I, Rs extends unknown[], Ds extends unknown[]> = IsFn<I> extends true
   ? Entry<M, I, Dependency<I> & Intersect<Ds>, Last<Rs, Initial<I>>, Effects<M, Initial<I> | Rs[number]>>

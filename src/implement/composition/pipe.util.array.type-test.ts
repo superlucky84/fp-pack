@@ -17,6 +17,7 @@ import map from '../array/map';
 import filter from '../array/filter';
 import some from '../array/some';
 import every from '../array/every';
+import type { AnySideEffect, EffectOf, PassedOn } from './savedPipeline';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
   ? true
@@ -136,7 +137,7 @@ export const pipeSideEffectArray = pipeSideEffect(
 );
 
 type PipeSideEffectArrayExpectedLegacy = (input: User[] | SideEffect<any>) => User | SideEffect<any>;
-type PipeSideEffectArrayExpected = { (input: readonly User[]): User | SideEffect<"NOT_FOUND">; <EIn>(input: readonly User[] | SideEffect<EIn>): User | SideEffect<"NOT_FOUND" | EIn>; };
+type PipeSideEffectArrayExpected = <S extends AnySideEffect = never>(input: readonly User[] | PassedOn<S>) => User | SideEffect<"NOT_FOUND" | EffectOf<S>>;
 export type PipeSideEffectArrayIsStrict = Expect<Equal<typeof pipeSideEffectArray, PipeSideEffectArrayExpected>>;
 export type PipeSideEffectArrayExpectedLegacyCompatible = Expect<Extends<typeof pipeSideEffectArray, PipeSideEffectArrayExpectedLegacy>>;
 
@@ -177,7 +178,7 @@ export const pipeAsyncSideEffectArray = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectArrayExpectedLegacy = (input: number[] | SideEffect<any>) => Promise<boolean | SideEffect<any>>;
-type PipeAsyncSideEffectArrayExpected = { (input: number[]): Promise<boolean | SideEffect<"NO_LARGE">>; <EIn>(input: number[] | SideEffect<EIn>): Promise<boolean | SideEffect<"NO_LARGE" | EIn>>; };
+type PipeAsyncSideEffectArrayExpected = <S extends AnySideEffect = never>(input: number[] | PassedOn<S>) => Promise<boolean | SideEffect<"NO_LARGE" | EffectOf<S>>>;
 export type PipeAsyncSideEffectArrayIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectArray, PipeAsyncSideEffectArrayExpected>
 >;

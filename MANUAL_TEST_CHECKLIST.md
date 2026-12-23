@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Release 0.17.2 checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| NEST-MT-1 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.17.2 with provenance; tag `fp-pack@0.17.2` exists |
+| NEST-MT-2 | In an editor, save a `pipeSideEffect` that can fail, use it as a step of another one and hover the result | The result lists the failures of both |
+
 ## Release 0.17.1 checks — 2026-12-22
 
 | ID | Check | Pass criterion |

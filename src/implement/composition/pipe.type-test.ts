@@ -11,6 +11,7 @@ import pipeAsyncSideEffectStrict from '../async/pipeAsyncSideEffectStrict';
 import tap from './tap';
 import assoc from '../object/assoc';
 import map from '../array/map';
+import type { AnySideEffect, EffectOf, EffectOfInput, MaybeSideEffect, PassedOn } from './savedPipeline';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
   ? true
@@ -309,7 +310,7 @@ export const pipeWithSideEffectInput = pipeSideEffect(
 export const pipeWithSideEffectValue = pipeWithSideEffectInput(sideEffectInput);
 
 type PipeExpectedLegacy = (input: number | SideEffect<any>) => string | SideEffect<any>;
-type PipeExpected = { (input: number): string; <EIn>(input: number | SideEffect<EIn>): string | SideEffect<EIn>; };
+type PipeExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => MaybeSideEffect<string, EffectOf<S>>;
 export type PipeAcceptsSideEffectInput = Expect<Equal<typeof pipeWithSideEffectInput, PipeExpected>>;
 export type PipeExpectedLegacyCompatible = Expect<Extends<typeof pipeWithSideEffectInput, PipeExpectedLegacy>>;
 
@@ -348,7 +349,7 @@ export const pipeSideEffectSix = pipeSideEffect(
 );
 
 type PipeSideEffectSixExpectedLegacy = (input: number | SideEffect<any>) => string | SideEffect<any>;
-type PipeSideEffectSixExpected = { (input: number): string; <EIn>(input: number | SideEffect<EIn>): string | SideEffect<EIn>; };
+type PipeSideEffectSixExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => MaybeSideEffect<string, EffectOf<S>>;
 export type PipeSideEffectSixIsStrict = Expect<Equal<typeof pipeSideEffectSix, PipeSideEffectSixExpected>>;
 export type PipeSideEffectSixExpectedLegacyCompatible = Expect<Extends<typeof pipeSideEffectSix, PipeSideEffectSixExpectedLegacy>>;
 
@@ -366,7 +367,7 @@ export const pipeSideEffectTen = pipeSideEffect(
 );
 
 type PipeSideEffectTenExpectedLegacy = (input: number | SideEffect<any>) => string | SideEffect<any>;
-type PipeSideEffectTenExpected = { (input: number): string; <EIn>(input: number | SideEffect<EIn>): string | SideEffect<EIn>; };
+type PipeSideEffectTenExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => MaybeSideEffect<string, EffectOf<S>>;
 export type PipeSideEffectTenIsStrict = Expect<Equal<typeof pipeSideEffectTen, PipeSideEffectTenExpected>>;
 export type PipeSideEffectTenExpectedLegacyCompatible = Expect<Extends<typeof pipeSideEffectTen, PipeSideEffectTenExpectedLegacy>>;
 
@@ -385,7 +386,7 @@ export const pipeSideEffectEleven = pipeSideEffect(
 );
 
 type PipeSideEffectElevenExpectedLegacy = (input: number | SideEffect<any>) => string | SideEffect<any>;
-type PipeSideEffectElevenExpected = { (input: number): string; <EIn>(input: number | SideEffect<EIn>): string | SideEffect<EIn>; };
+type PipeSideEffectElevenExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => MaybeSideEffect<string, EffectOf<S>>;
 export type PipeSideEffectElevenIsStrict = Expect<
   Equal<typeof pipeSideEffectEleven, PipeSideEffectElevenExpected>
 >;
@@ -437,7 +438,7 @@ export type PipeSideEffectFromTenValueNoInputExpectedLegacyCompatible = Expect<E
 export const pipeSideEffectFromNoInput = pipeSideEffect(from(1));
 
 type PipeSideEffectFromNoInputExpectedLegacy = (input?: unknown) => number | SideEffect<any>;
-type PipeSideEffectFromNoInputExpected = { (input?: unknown): number; <EIn>(input?: unknown): number | SideEffect<EIn>; };
+type PipeSideEffectFromNoInputExpected = <In, Called = true>(input?: In) => MaybeSideEffect<number, EffectOfInput<In, Called>>;
 export type PipeSideEffectFromNoInputIsStrict = Expect<
   Equal<typeof pipeSideEffectFromNoInput, PipeSideEffectFromNoInputExpected>
 >;
@@ -748,7 +749,7 @@ export const pipeAsyncWithSideEffectInput = pipeAsyncSideEffect(
 export const pipeAsyncWithSideEffectValue = pipeAsyncWithSideEffectInput(sideEffectInput);
 
 type PipeAsyncExpectedLegacy = (input: number | SideEffect<any>) => Promise<string | SideEffect<any>>;
-type PipeAsyncExpected = { (input: number): Promise<string>; <EIn>(input: number | SideEffect<EIn>): Promise<string | SideEffect<EIn>>; };
+type PipeAsyncExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => Promise<MaybeSideEffect<string, EffectOf<S>>>;
 export type PipeAsyncAcceptsSideEffectInput = Expect<
   Equal<typeof pipeAsyncWithSideEffectInput, PipeAsyncExpected>
 >;
@@ -791,7 +792,7 @@ export const pipeAsyncSideEffectSix = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectSixExpectedLegacy = (input: number | SideEffect<any>) => Promise<string | SideEffect<any>>;
-type PipeAsyncSideEffectSixExpected = { (input: number): Promise<string>; <EIn>(input: number | SideEffect<EIn>): Promise<string | SideEffect<EIn>>; };
+type PipeAsyncSideEffectSixExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => Promise<MaybeSideEffect<string, EffectOf<S>>>;
 export type PipeAsyncSideEffectSixIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectSix, PipeAsyncSideEffectSixExpected>
 >;
@@ -811,7 +812,7 @@ export const pipeAsyncSideEffectTen = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectTenExpectedLegacy = (input: number | SideEffect<any>) => Promise<string | SideEffect<any>>;
-type PipeAsyncSideEffectTenExpected = { (input: number): Promise<string>; <EIn>(input: number | SideEffect<EIn>): Promise<string | SideEffect<EIn>>; };
+type PipeAsyncSideEffectTenExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => Promise<MaybeSideEffect<string, EffectOf<S>>>;
 export type PipeAsyncSideEffectTenIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectTen, PipeAsyncSideEffectTenExpected>
 >;
@@ -832,7 +833,7 @@ export const pipeAsyncSideEffectEleven = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectElevenExpectedLegacy = (input: number | SideEffect<any>) => Promise<string | SideEffect<any>>;
-type PipeAsyncSideEffectElevenExpected = { (input: number): Promise<string>; <EIn>(input: number | SideEffect<EIn>): Promise<string | SideEffect<EIn>>; };
+type PipeAsyncSideEffectElevenExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => Promise<MaybeSideEffect<string, EffectOf<S>>>;
 export type PipeAsyncSideEffectElevenIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectEleven, PipeAsyncSideEffectElevenExpected>
 >;
@@ -884,7 +885,7 @@ export type PipeAsyncSideEffectFromTenValueNoInputExpectedLegacyCompatible = Exp
 export const pipeAsyncSideEffectFromNoInput = pipeAsyncSideEffect(from(1));
 
 type PipeAsyncSideEffectFromNoInputExpectedLegacy = (input?: unknown) => Promise<number | SideEffect<any>>;
-type PipeAsyncSideEffectFromNoInputExpected = { (input?: unknown): Promise<number>; <EIn>(input?: unknown): Promise<number | SideEffect<EIn>>; };
+type PipeAsyncSideEffectFromNoInputExpected = <In, Called = true>(input?: In) => Promise<MaybeSideEffect<number, EffectOfInput<In, Called>>>;
 export type PipeAsyncSideEffectFromNoInputIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectFromNoInput, PipeAsyncSideEffectFromNoInputExpected>
 >;
@@ -1094,7 +1095,7 @@ type StrictPipeSideEffectFromNoInputExpectedLegacy = {
   (input?: unknown): number | SideEffect<never>;
   <EIn>(input?: unknown | SideEffect<EIn>): number | SideEffect<EIn>;
 };
-type StrictPipeSideEffectFromNoInputExpected = { (input?: unknown): number; <EIn>(input?: unknown): number | SideEffect<EIn>; };
+type StrictPipeSideEffectFromNoInputExpected = <In, Called = true>(input?: In) => MaybeSideEffect<number, EffectOfInput<In, Called>>;
 export type PipeSideEffectStrictFromNoInputIsStrict = Expect<
   Equal<typeof strictPipeSideEffectFromNoInput, StrictPipeSideEffectFromNoInputExpected>
 >;
@@ -1214,7 +1215,7 @@ export const pipeAsyncSideEffectMixed = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectMixedExpectedLegacy = (input: number | SideEffect<any>) => Promise<string | SideEffect<any>>;
-type PipeAsyncSideEffectMixedExpected = { (input: number): Promise<string | SideEffect<"LOW" | "MID">>; <EIn>(input: number | SideEffect<EIn>): Promise<string | SideEffect<"LOW" | "MID" | EIn>>; };
+type PipeAsyncSideEffectMixedExpected = <S extends AnySideEffect = never>(input: number | PassedOn<S>) => Promise<string | SideEffect<"LOW" | "MID" | EffectOf<S>>>;
 export type PipeAsyncSideEffectMixedIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectMixed, PipeAsyncSideEffectMixedExpected>
 >;
@@ -1347,7 +1348,7 @@ type StrictAsyncSideEffectFromNoInputExpectedLegacy = {
   (input?: unknown): Promise<number | SideEffect<never>>;
   <EIn>(input?: unknown | SideEffect<EIn>): Promise<number | SideEffect<EIn>>;
 };
-type StrictAsyncSideEffectFromNoInputExpected = { (input?: unknown): Promise<number>; <EIn>(input?: unknown): Promise<number | SideEffect<EIn>>; };
+type StrictAsyncSideEffectFromNoInputExpected = <In, Called = true>(input?: In) => Promise<MaybeSideEffect<number, EffectOfInput<In, Called>>>;
 export type PipeAsyncSideEffectStrictFromNoInputIsStrict = Expect<
   Equal<typeof strictPipeAsyncSideEffectFromNoInput, StrictAsyncSideEffectFromNoInputExpected>
 >;
