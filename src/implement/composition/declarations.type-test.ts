@@ -1,0 +1,101 @@
+import {
+  SideEffect, assoc, curry, curryN, flattenDeep, from, ifElse, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
+  pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
+  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, when,
+} from '../../index';
+import { filter as streamFilter, flattenDeep as streamFlattenDeep, map as streamMap, toArray, zip } from '../../stream/index';
+
+// A library that exports these must build with `declaration: true`. TypeScript then writes the
+// inferred types into a file, and every type in them needs a name that `fp-pack` exports
+// (DECL-01). Only an installed package shows this error, so scripts/check-packed-pipe.mjs
+// compiles this file against one and compares the written types with these.
+type HasId = { id: number };
+type No = SideEffect<'NO'>;
+
+export const value = <T extends HasId>(x: T) => pipe(x, (v) => v);
+export const property = <T extends HasId>(x: T) => pipe(x, (v) => v.id);
+export const twoSteps = <T extends HasId>(x: T) => pipe(x, (v) => v, (v) => [v]);
+export const givenStep = <T extends HasId>(x: T, step: (t: T) => T) => pipe(x, step);
+export const functionFirst = <T extends HasId>(step: (t: T) => T) => pipe(step, (v) => v);
+export const noStep = <T,>(x: T) => pipe(x);
+export const fromValue = <T,>(x: T) => pipe(from(x), (v) => v);
+export const handled = <T,>(x: T, step: (t: T) => T | No) => pipe(x, step, (v) => (isSideEffect(v) ? null : v));
+
+export const asyncValue = <T extends HasId>(x: T) => pipeAsync(x, (v) => v);
+export const asyncStep = <T extends HasId>(x: T, load: (t: T) => Promise<T>) => pipeAsync(x, load, (v) => v);
+export const asyncFunctionFirst = <T extends HasId>(load: (t: T) => Promise<T>) => pipeAsync(load, (v) => [v]);
+
+export const effectValue = <T extends HasId>(x: T) => pipeSideEffect(x, (v) => v);
+export const effectStep = <T extends HasId>(x: T, step: (t: T) => T | No) => pipeSideEffect(x, step, (v) => v.id);
+export const effectSaved = <T extends HasId, E>(step: (t: T) => T | SideEffect<E>) => pipeSideEffect(step, (v) => v);
+export const effectAnyStep = <F extends (x: string) => unknown>(step: F) => pipeSideEffect(step, (v) => [v]);
+export const effectFrom = <T,>(x: T) => pipeSideEffect(from(x), (v) => [v]);
+
+export const asyncEffectValue = <T extends HasId>(x: T) => pipeAsyncSideEffect(x, (v) => v);
+export const asyncEffectStep = <T extends HasId>(x: T, load: (t: T) => Promise<T | No>) =>
+  pipeAsyncSideEffect(x, load, (v) => v);
+export const asyncEffectSaved = <T extends HasId>(load: (t: T) => Promise<T | No>) => pipeAsyncSideEffect(load, (v) => v);
+export const asyncEffectAnyStep = <F extends (x: string) => unknown>(step: F) => pipeAsyncSideEffect(step, (v) => [v]);
+
+export const strict = <T extends HasId>(x: T) => pipeStrict(x, (v) => v);
+export const asyncStrict = <T extends HasId>(x: T) => pipeAsyncStrict(x, (v) => v);
+export const effectStrict = <T extends HasId>(x: T) => pipeSideEffectStrict(x, (v) => v);
+export const asyncEffectStrict = <T extends HasId>(x: T) => pipeAsyncSideEffectStrict(x, (v) => v);
+
+export const deps = <T extends HasId>(x: T) => pipeWithDeps(pipe)(x, (v) => v, (v, d: { by: number }) => v.id * d.by);
+export const depsAsync = <T extends HasId>(x: T) => pipeWithDeps(pipeAsync)(x, (v) => v);
+export const depsEffect = <T extends HasId>(x: T, step: (t: T) => T | No) => pipeWithDeps(pipeSideEffect)(x, step, (v) => v);
+export const depsEffectSaved = <T extends HasId>(step: (t: T) => T | No) => pipeWithDeps(pipeSideEffect)(step, (v) => v);
+export const depsAsyncEffectSaved = <T extends HasId>(load: (t: T) => Promise<T | No>) =>
+  pipeWithDeps(pipeAsyncSideEffect)(load, (v) => v);
+
+export const result = <T extends HasId>(x: T) => runPipeResult(pipeSideEffect(x, (v) => v));
+export const resultOf = <T,>(x: T) => runPipeResult(x);
+export const resultOfEffect = <T, E>(x: T | SideEffect<E>) => runPipeResult(x);
+export const resultOfPromise = <T extends HasId>(x: T, load: (t: T) => Promise<T | No>) => runPipeResult(load(x));
+export const matched = <T, E>(x: T | SideEffect<E>) => matchSideEffect(x, { value: (v) => [v], effect: (e) => e });
+
+export const merged = <T extends HasId>(x: T) => merge(x, { a: 1 });
+export const mergedBoth = <A extends object, B extends object>(a: A, b: B) => merge(a, b);
+export const mergedDeep = <T extends HasId>(x: T) => mergeDeep(x, { a: { b: 1 } });
+export const mergedDeepBoth = <A extends object, B extends object>(a: A, b: B) => mergeDeep(a, b);
+export const mergedInPipe = <T extends HasId>(x: T) => pipe(x, merge({ a: 1 }));
+export const mergedDeepInPipe = <T extends HasId>(x: T) => pipe(x, mergeDeep({ a: { b: 1 } }));
+export const mergedTwice = <T extends HasId>(x: T) => mergeDeep(mergeDeep(x, { a: { b: 1 } }), { c: 1 });
+export const pathOf = <T extends { a: { b: number } }>(x: T) => path(['a', 'b'], x);
+export const pathOrOf = <T extends { a: { b: number } }>(x: T) => pathOr(0, ['a', 'b'], x);
+export const assocPathOf = <T extends { a: { b: number } }>(x: T) => assocPath(['a', 'b'], 1, x);
+export const pathBy = <P extends readonly string[]>(keys: P) => path(keys);
+export const assocPathBy = <P extends readonly string[], T>(keys: P, x: T) => assocPath(keys, 1, x);
+export const assocOf = <T extends HasId>(x: T) => assoc('a', 1, x);
+export const picked = <T extends HasId>(x: T) => pick(['id'], x);
+export const omitted = <T extends HasId>(x: T) => omit(['id'], x);
+
+export const mapped = <T extends HasId>(f: (t: T) => T) => map(f);
+export const curried = <T extends HasId>(f: (a: T, b: number) => T) => curry(f);
+export const curriedAny = <F extends (a: number, b: string) => unknown>(f: F) => curry(f);
+export const curriedSix = <T,>(f: (a: T, b: 1, c: 2, d: 3, e: 4, g: 5) => T) => curry(f);
+export const curriedN = <T extends HasId>(f: (a: T, b: number) => T) => curryN(2, f);
+export const conditional = <T extends HasId>(test: (a: T) => boolean) => ifElse(test, (v: T) => v.id, () => null);
+export const whenOf = <T extends HasId>(test: (a: T) => boolean) => when(test, (v: T) => v);
+export const tapped = <T extends HasId>(f: (a: T) => void) => tap(f);
+export const streamed = <T extends HasId>(xs: Iterable<T>) => pipe(xs, streamMap((v: T) => v.id), toArray);
+export const streamFiltered = <T extends HasId>(xs: AsyncIterable<T>) => streamFilter((v: T) => v.id > 1, xs);
+export const flat = <T,>(xs: T[]) => flattenDeep(xs);
+export const streamFlat = <T,>(xs: Iterable<T>) => streamFlattenDeep(xs);
+export const zipped = <T, A extends Iterable<T>, B extends Iterable<T>>(a: A, b: B) => zip(a, b);
+
+// Without a type parameter of its own: helpers saved with their first argument, and the pipes themselves.
+export const withDefaults = mergeDeep({ retry: { times: 3 } });
+export const withName = merge({ name: 'fp-pack' });
+export const readName = path(['user', 'profile', 'names', 0, 'first']);
+export const setName = assocPath(['user', 'profile', 'names', 0, 'first'], 'fp-pack');
+export const sixNumbers = curry((a: number, b: number, c: number, d: number, e: number, f: number) => a + b + c + d + e + f);
+export const tools = { pipe, pipeAsync, pipeWithDeps, merge, mergeDeep, path };
+
+export class Repository<T extends HasId> {
+  read = (x: T) => pipe(x, (v) => v);
+  write(x: T) {
+    return pipeAsyncSideEffect(x, (v) => v);
+  }
+}

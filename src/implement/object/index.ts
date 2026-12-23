@@ -20,3 +20,6 @@ export { default as evolve } from './evolve';
 export { default as has } from './has';
 export { default as hasPath } from './hasPath';
 export type { PathKey } from './pathKey';
+// Also needed in the declaration files of libraries; see composition/index.ts.
+export type { At as PathStepValue, PathValue, SetKey as SetPathStep, SetPath } from './path.types';
+export type { DeepMergeResult, DeepMergeRight, MergeResult, MergeRight } from './merge.types';

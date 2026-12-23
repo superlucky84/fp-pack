@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Declaration file checks — 2026-12-23
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| DECL-MT-1 | In an editor, type `First`, `Step` and `Head` in a project that uses fp-pack | Completion offers nothing from fp-pack with exactly that name |
+| DECL-MT-2 | Hover a call of `curry` with six arguments and a call of `mergeDeep` | The type is as readable as in 0.17.3 |
+
 ## Agent benchmark checks — 2026-12-23 (on hold)
 
 | ID | Check | Pass criterion |

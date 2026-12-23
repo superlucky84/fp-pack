@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- Libraries that use fp-pack build with `declaration: true` again. Exporting a generic
+  function that uses a pipe, for example `<T extends { id: number }>(x: T) => pipe(x, fn)`,
+  failed since 0.17.0 with "The inferred type of ... cannot be named" (TS2742, TS2883).
+  The same happened since 0.16.0 with `merge` and `mergeDeep`, also for
+  `export const withDefaults = mergeDeep({ retry: 3 })`, and an `assocPath` with five
+  keys failed with TS7056.
+- Declaration files now contain the right type where they silently had `any`
+  (`flattenDeep`, `curry` with six or more arguments), a wrong type (`path` with a generic
+  path), or a type that stopped the compiler (`runPipeResult` in a generic function).
+- The types in such declaration files are exported from `fp-pack`, most of them with the
+  prefix `Pipe`. They are for the compiler; you do not need to use them.
+- A `path` or `assocPath` with exactly eight keys, and `flattenDeep` with exactly sixteen
+  levels, have their type instead of `unknown`, as documented.
+- One limit of TypeScript 5 and 6 stays: an exported object that holds both SideEffect
+  pipes needs a type, `{ pipeSideEffect: typeof pipeSideEffect; ... }`, as before.
+- The runtime code is unchanged.
+
 ## 0.17.3
 
 Documentation only. The code and the types are the same as in 0.17.2.

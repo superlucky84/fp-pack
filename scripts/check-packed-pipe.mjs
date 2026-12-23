@@ -37,7 +37,10 @@ try {
   const regressions = readFileSync(join(root, 'src/implement/composition/pipe.inference.type-test.ts'), 'utf8')
     .replace(/import (\w+) from '[^']+';/g, "import { $1 } from 'fp-pack';");
   writeFileSync(join(consumer, 'regressions.ts'), regressions);
+  // The first two belong together: see calls-written.ts below.
   const usabilityFiles = [
+    'src/implement/composition/declarations.type-test.ts',
+    'src/implement/composition/declarations.use.type-test.ts',
     'src/implement/composition/curryN.type-test.ts',
     'src/implement/composition/data-inference.type-test.ts',
     'src/implement/composition/boundary-inference.type-test.ts',
@@ -52,7 +55,8 @@ try {
     const content = readFileSync(join(root, path), 'utf8')
       .replace(/from '(?:\.\.\/)+stream\/index'/g, "from 'fp-pack/stream'")
       .replace(/from '(?:\.\.\/)+index'/g, "from 'fp-pack'")
-      .replace(/from '\.\/index'/g, "from 'fp-pack/stream'");
+      .replace(/from '\.\/index'/g, "from 'fp-pack/stream'")
+      .replace("from './declarations.type-test'", "from './usability-0'");
     writeFileSync(join(consumer, filename), content);
     return filename;
   });
@@ -106,10 +110,31 @@ try {
       allowImportingTsExtensions: true, declaration: true, emitDeclarationOnly: true, exactOptionalPropertyTypes: true, types: [], outDir: './declarations',
     }, include: ['consumer.ts', 'regressions.ts', ...additionalFiles],
   }));
+  // A call through a written declaration file must have the type that a call to its source has.
+  const [inferred, calls] = additionalFiles.map(name => name.replace(/\.ts$/, ''));
+  writeFileSync(join(consumer, 'calls-written.ts'), readFileSync(join(consumer, `${calls}.ts`), 'utf8')
+    .replace(`'./${inferred}'`, `'./declarations/${inferred}'`));
+  writeFileSync(join(consumer, 'compare-calls.ts'), `
+    import type * as inferred from './${calls}';
+    import type * as written from './calls-written';
+    type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+    type A = typeof inferred.results;
+    type B = typeof written.results;
+    type Different = { [K in keyof A]: Equal<A[K], B[K]> extends true ? never : K }[keyof A];
+    export const different: [Different] extends [never] ? 'none' : Different = 'none';
+  `);
+  writeFileSync(join(consumer, 'tsconfig.compare.json'), JSON.stringify({
+    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, exactOptionalPropertyTypes: true, types: [], noEmit: true },
+    files: ['compare-calls.ts'],
+  }));
   // Node's module rules read other files than bundlers do: extensions are required, and Node16
   // lets a file that uses `require` load only CommonJS declarations.
-  const nodeFiles = ['node-esm.mts', 'node-commonjs.cts'];
-  for (const name of nodeFiles) copyFileSync(join(consumer, 'consumer.ts'), join(consumer, name));
+  const nodeFiles = Object.entries({ node: 'consumer', declarations: inferred }).flatMap(([name, source]) =>
+    ['esm.mts', 'commonjs.cts'].map(kind => {
+      copyFileSync(join(consumer, `${source}.ts`), join(consumer, `${name}-${kind}`));
+      return `${name}-${kind}`;
+    })
+  );
   const nodeModules = ['Node16', 'NodeNext'];
   for (const module of nodeModules) {
     writeFileSync(join(consumer, `tsconfig.${module}.json`), JSON.stringify({
@@ -122,6 +147,9 @@ try {
   const compilers = [join(root, 'node_modules/typescript/bin/tsc'), ...process.argv.slice(2).map(p => resolve(p))];
   for (const compiler of compilers) {
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.json')]);
+    const written = readFileSync(join(consumer, `declarations/${inferred}.d.ts`), 'utf8');
+    assert.ok(!written.includes('/*elided*/'), 'TypeScript cut a recursive type and wrote `any`; export the type');
+    run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.compare.json')]);
     for (const module of nodeModules) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.${module}.json`)]);
     console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer (Bundler, Node16, NodeNext) + declaration emit passed (${exampleCount} documentation examples)`);
   }

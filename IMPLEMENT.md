@@ -1,5 +1,50 @@
 # IMPLEMENT — Inference Usability
 
+## Active fix — declaration files of libraries (2026-12-23)
+
+Branch `fix/generic-declarations`.
+
+### DECL Phase 1 — Export the types and keep their names: done
+
+Refs: DECL-01, DECL-02, DECL-03, DECL-04, DECL-DC-1, DECL-DC-2, DECL-DC-3, DECL-DC-4, DECL-DC-5
+
+- [x] Failing first: 69 exports that use fp-pack, and the guard for types that are not public.
+- [x] Public names for the types of the pipes, `merge`, `path`, `flattenDeep`, `curry` and
+  `runPipeResult`.
+- [x] New order of conditions in the recursive types; one alias for each side of `merge`.
+- [x] CHANGELOG.
+
+Files:
+- `src/implement/composition/index.ts`
+- `src/implement/composition/curry.ts`
+- `src/implement/composition/sideEffect.ts`
+- `src/implement/composition/declarations.type-test.ts`
+- `src/implement/composition/declarations.use.type-test.ts`
+- `src/implement/object/index.ts`
+- `src/implement/object/merge.types.ts`
+- `src/implement/object/path.types.ts`
+- `src/implement/array/flattenDeep.ts`
+- `src/implement/array/index.ts`
+- `src/stream/flattenDeep.ts`
+- `src/stream/index.ts`
+- `src/index.ts`
+- `src/publicTypes.test.ts`
+- `scripts/check-packed-pipe.mjs`
+
+Evidence: on 0.17.3 the new file does not build (TS2742 and TS7056) and the guard lists 21 types.
+Now 575 tests, the packed consumer on TS 5.9.3, 6.0.3 and 7.0.2, and docs lint and build pass. On TS
+5.4 the new files pass; the packed check as a whole stops there at eight older type tests, on main
+too. 5,370 generated calls of `path`, `assocPath`, `merge`, `mergeDeep`, `flattenDeep` and `curry`
+compared with 0.17.3: the results differ only for eight keys and sixteen levels (CHANGELOG), and a
+`curry` call that still waits for arguments is written as `CurryVariadic`. All 156 JavaScript files in
+`dist` are identical. Type instantiations without the new tests: 433,049 to 436,399 (+0.8%).
+
+Handoff:
+
+- done: code, tests, documents.
+- next: review, then the owner decides about the pull request and the release.
+- blocked: nothing.
+
 ## Active feature — agent check with Claude (2026-12-23)
 
 Branch `feat/agent-benchmark`, in place of part 4 of issue #9. Code: `research/agent-benchmark/`.

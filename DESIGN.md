@@ -1,5 +1,25 @@
 # fp-pack Design Document
 
+## Declaration files design — 2026-12-23
+
+- [x] **DECL-DC-1 — Export every type that a declaration file can name.** TypeScript writes an
+  exported alias by its name, so its name must be reachable from `fp-pack`. An alias that no module
+  exports is written out in full instead. Validate DECL-01/DECL-03.
+- [x] **DECL-DC-2 — Flat names with a prefix.** `export type * as Internal from ...` would hide them
+  from completion, but TypeScript finds no name through a namespace: every tested version still
+  reports TS2742. The names are `PipeFirst`, `PipeReceived` and so on, because words like `First` or `Step` would show
+  up in the completion of every project. TypeScript writes the public name. Validate DECL-01.
+- [x] **DECL-DC-3 — A public name is permanent.** Published declaration files of other packages
+  contain it. Renaming or removing one, or changing the order of its parameters, breaks them.
+- [x] **DECL-DC-4 — A recursive type has a name and stays open.** TypeScript writes a recursive type
+  without a name about ten levels deep and then puts `any`, or fails to read its own output. A name is
+  lost too when the first condition of the type can be decided early, such as a depth counter. So
+  the condition on the open part comes first (`PathValue`, `SetPath`, `DeepElement`, `DeepLeaf`),
+  and `merge` has one alias for each side. Validate DECL-02.
+- [x] **DECL-DC-5 — Compare results, not generic types.** TypeScript calls two equal open conditional
+  types different. The check therefore calls every export with real values, once through the source
+  and once through the written file. Validate DECL-02.
+
 ## Agent check with Claude design — 2026-12-23
 
 - [x] **CHECK-DC-1 — Subagents of a Claude Code session answer.** They need no API key. Each one

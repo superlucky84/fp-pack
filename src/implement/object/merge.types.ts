@@ -8,7 +8,10 @@ type MergeObjects<L, R> = Simplify<
     } & { [K in Extract<OptionalKeys<R>, OptionalKeys<L>>]?: L[K] | R[K] } & Pick<R, Exclude<OptionalKeys<R>, keyof L>>
 >;
 
-export type MergeResult<L, R> = L extends unknown ? (R extends unknown ? MergeObjects<L, R> : never) : never;
+// One name for each side: when only one of them is known, the rest keeps a name in declaration
+// files (declarations.type-test.ts).
+export type MergeResult<L, R> = L extends unknown ? MergeRight<L, R> : never;
+export type MergeRight<L, R> = R extends unknown ? MergeObjects<L, R> : never;
 
 type DeepValue<L, R, D extends unknown[]> = D['length'] extends 8
   ? unknown
@@ -26,8 +29,7 @@ type DeepValues<L, R, D extends unknown[]> = {
   [K in keyof R]: K extends keyof L ? DeepValue<L[K], R[K], D> : R[K];
 };
 
-export type DeepMergeResult<L, R, D extends unknown[] = []> = L extends unknown
-  ? R extends unknown
-    ? MergeObjects<L, DeepValues<L, R, D>>
-    : never
+export type DeepMergeResult<L, R, D extends unknown[] = []> = L extends unknown ? DeepMergeRight<L, R, D> : never;
+export type DeepMergeRight<L, R, D extends unknown[] = []> = R extends unknown
+  ? MergeObjects<L, DeepValues<L, R, D>>
   : never;
