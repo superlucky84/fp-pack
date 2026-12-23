@@ -34,7 +34,7 @@ export const PipeChoiceGuide = () => (
         <li>A step fails by returning <code class="text-sm">SideEffect.of(() =&gt; failure)</code>. The pipe stops at that step.</li>
         <li>Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="text-sm">SideEffect</code>.</li>
         <li>Handle the result once, outside the pipeline: <code class="text-sm">matchSideEffect</code> handles success and failure separately, <code class="text-sm">runPipeResult</code> returns the value or the failure.</li>
-        <li>Choose the pipe of a nested pipeline by the same table. A plain <code class="text-sm">pipe</code> is fine as a step of the other two.</li>
+        <li>Choose the pipe of a nested pipeline by the same table. A plain <code class="text-sm">pipe</code> is fine as a step of the other two. The failures of a nested pipeline stop the outer one too, and its result type lists them.</li>
       </ul>
       {/* inference-usability: golden-path */}
       <CodeBlock

@@ -14,7 +14,7 @@ Look at all the steps and take the first row that matches:
 2. No pipe catches exceptions. Catch the ones you expect inside the step and return a `SideEffect`.
 3. Handle the result once, outside the pipeline. `matchSideEffect` handles success and failure separately; `runPipeResult` returns the value or the failure.
 4. Give untyped data a type where it enters: `async (res): Promise<User> => res.json()`. An `any` step turns the checks off, and the two SideEffect pipes then add `SideEffect<unknown>` to the result.
-5. Choose the pipe of a nested pipeline by the same table. A plain `pipe` is fine as a step of the other two.
+5. Choose the pipe of a nested pipeline by the same table. A plain `pipe` is fine as a step of the other two. The failures of a nested pipeline stop the outer one too, and its result type lists them.
 
 <!-- inference-usability: golden-path -->
 ```ts
@@ -52,6 +52,31 @@ const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
 When no step returns a `SideEffect`, the result is the plain value (`Promise<T>` for the async pipe), so there is no failure to handle.
 
 `pipeAsync` does not stop at a `SideEffect`: the next step receives it as a value. Choose it only when you want that. Leave existing uses alone unless asked.
+
+### Saved pipelines as steps
+
+Split a long workflow into saved pipelines and use them as steps. Do not annotate the result or unwrap a failure in between: the types are inferred.
+
+<!-- inference-usability: saved pipelines as steps -->
+```ts
+import { pipeSideEffect, pipeAsyncSideEffect, SideEffect } from 'fp-pack';
+
+type Order = { item: string; qty: number };
+
+const checkOrder = pipeSideEffect(
+  (order: Order) => (order.item ? order : SideEffect.of(() => 'NO_ITEM' as const)),
+  (order) => (order.qty > 0 ? order : SideEffect.of(() => 'INVALID_QTY' as const))
+);
+
+const placeOrder = pipeAsyncSideEffect(
+  checkOrder,
+  async (order) => (order.qty < 100 ? order : SideEffect.of(() => 'OUT_OF_STOCK' as const)),
+  (order) => `${order.qty} x ${order.item}`
+);
+
+type Placed = Awaited<ReturnType<typeof placeOrder>>;
+// string | SideEffect<'NO_ITEM' | 'INVALID_QTY' | 'OUT_OF_STOCK'>
+```
 
 ## `pipe` (all sync, none can fail)
 

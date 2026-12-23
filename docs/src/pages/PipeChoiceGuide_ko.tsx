@@ -34,7 +34,7 @@ export const PipeChoiceGuide_ko = () => (
         <li>단계는 <code class="text-sm">SideEffect.of(() =&gt; 실패값)</code>을 반환해서 실패를 알립니다. 파이프는 그 단계에서 멈춥니다.</li>
         <li>파이프는 예외를 잡지 않습니다. 예상되는 예외는 단계 안에서 잡아 <code class="text-sm">SideEffect</code>로 반환하세요.</li>
         <li>결과는 파이프라인 밖에서 한 번만 처리합니다. <code class="text-sm">matchSideEffect</code>는 성공과 실패를 따로 처리하고, <code class="text-sm">runPipeResult</code>는 값이나 실패를 꺼내 줍니다.</li>
-        <li>파이프 안에 넣는 파이프도 같은 표로 고릅니다. 일반 <code class="text-sm">pipe</code>는 다른 두 파이프의 단계로 써도 됩니다.</li>
+        <li>파이프 안에 넣는 파이프도 같은 표로 고릅니다. 일반 <code class="text-sm">pipe</code>는 다른 두 파이프의 단계로 써도 됩니다. 안에 넣은 파이프가 실패하면 바깥 파이프도 멈추고, 결과 타입에 그 실패가 들어갑니다.</li>
       </ul>
       {/* inference-usability: golden-path */}
       <CodeBlock
