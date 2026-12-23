@@ -49,6 +49,7 @@ try {
     'src/implement/composition/pipeResult.type-test.ts',
     'src/implement/composition/savedPipeline.type-test.ts',
     'src/stream/inference.type-test.ts',
+    'src/implement/control/predicates.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
     const filename = `usability-${index}.ts`;

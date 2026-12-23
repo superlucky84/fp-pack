@@ -1,5 +1,5 @@
 /** isEmpty - 비어있는지 검사 */
-function isEmpty(value: any): boolean {
+function isEmpty<T>(value: T): boolean {
   if (value == null) return true;
 
   if (typeof value === 'string' || Array.isArray(value)) {

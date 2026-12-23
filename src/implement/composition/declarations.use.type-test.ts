@@ -9,6 +9,8 @@ type Item = { id: number; name?: string };
 type Nested = { a: { b: number; c: 'keep' }; id: number };
 type No = SideEffect<'NO'>;
 declare const item: Item;
+declare const maybeItem: Item | null;
+declare const maybeName: string | null;
 declare const nested: Nested;
 declare const step: (x: Item) => Item | No;
 declare const same: (x: Item) => Item;
@@ -76,6 +78,8 @@ export const results = {
   curriedN: api.curriedN((a: Item, b) => (b > 1 ? a : item))(item)(1),
   conditional: api.conditional((a: Item) => a.id > 1)(item),
   whenOf: api.whenOf((a: Item) => a.id > 1)(item),
+  present: [api.present(item), api.present(maybeItem)],
+  idOrNull: [api.idOrNull(item), api.idOrNull(maybeItem)],
   tapped: api.tapped((a: Item) => void a)(item),
   streamed: api.streamed(items),
   streamFiltered: (xs: AsyncIterable<Item>) => api.streamFiltered(xs),
@@ -84,6 +88,9 @@ export const results = {
   zipped: api.zipped([1], new Set([2])),
   withDefaults: api.withDefaults({ retry: { wait: 1 }, name: 'a' }),
   withName: api.withName(item),
+  orAnonymous: [api.orAnonymous(maybeName), api.orAnonymous(1)],
+  orNo: api.orNo(items),
+  isOne: api.isOne(1),
   readName: api.readName(user),
   setName: api.setName({ user: { profile: { names: [{ first: 'a', last: 'b' }] } } }),
   sixNumbers: [api.sixNumbers(1)(2, 3)(4, 5, 6), api.sixNumbers(1, 2)(3)(4)(5)],

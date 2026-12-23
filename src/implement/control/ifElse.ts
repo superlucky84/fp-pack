@@ -5,8 +5,16 @@ type Predicate<T> = (value: T) => boolean;
 // overloads were tried first and, when rejected, left callbacks typed as never
 // (false side) or inline generic callbacks such as tap(...) typed as unknown.
 type Rest<T, S> = [Exclude<T, S>] extends [never] ? T : Exclude<T, S>;
-type Passed<T, P> = P extends (value: any) => value is infer S ? S : T;
-type Failed<T, P> = P extends (value: any) => value is infer S ? Rest<T, S> : T;
+// isNil has its own branch. Inside a function with a type parameter TypeScript does not replace that
+// parameter in P, so a type read from P would stay unresolved for the callers of the function.
+type Guard<S> = (value: any) => value is S;
+type NamesNil<P> = P extends Guard<null> | Guard<undefined> ? false : P extends Guard<null | undefined> ? true : false;
+type Nil<T> = 0 extends 1 & T ? null | undefined : T & (null | undefined);
+type Passed<T, P> = NamesNil<P> extends true ? Nil<T> : P extends Guard<infer S> ? S : T;
+type Failed<T, P> = NamesNil<P> extends true ? Exclude<T, null | undefined> : P extends Guard<infer S> ? Rest<T, S> : T;
+// Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
+// stay visible in the result of a callback that returns its parameter.
+type Given<T, P> = [T][P extends any ? 0 : never];
 
 type IfElse = {
   <T, P extends Predicate<T> = Predicate<T>>(
@@ -20,13 +28,26 @@ type IfElse = {
   ): <RFalse>(onFalse: (value: Failed<T, P>) => RFalse) => (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
     predicate: P & Predicate<T>,
-    onTrue: (value: Passed<T, P>) => RTrue,
-    onFalse: (value: Failed<T, P>) => RFalse
+    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
+    onFalse: (value: Given<Failed<T, P>, P>) => RFalse
   ): (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
     predicate: P & Predicate<T>,
-    onTrue: (value: Passed<T, P>) => RTrue,
-    onFalse: (value: Failed<T, P>) => RFalse,
+    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
+    onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
+    value: T
+  ): RTrue | RFalse;
+  // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
+  // P & Predicate<T> would then reject a callback that takes only a part of T.
+  <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
+    predicate: P,
+    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
+    onFalse: (value: Given<Failed<T, P>, P>) => RFalse
+  ): (value: T) => RTrue | RFalse;
+  <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
+    predicate: P,
+    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
+    onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
     value: T
   ): RTrue | RFalse;
   // Explicit <T, RTrue, RFalse> type arguments from earlier versions.

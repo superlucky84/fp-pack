@@ -1,0 +1,395 @@
+// What a predicate does to the type of the value it checks: PRED-01 to PRED-05 in REQUIREMENTS.md.
+import {
+  complement,
+  cond,
+  dropWhile,
+  equals,
+  filter,
+  find,
+  hasPath,
+  ifElse,
+  isEmpty,
+  isNil,
+  isType,
+  map,
+  partition,
+  pipe,
+  pipeAsyncSideEffect,
+  pipeSideEffect,
+  SideEffect,
+  takeWhile,
+  tap,
+  unless,
+  when,
+} from '../../index';
+
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type Expect<T extends true> = T;
+
+type Post = { id: string; title: string };
+declare const maybePost: Post | null;
+declare const posts: Post[];
+declare const maybePosts: (Post | null)[];
+declare const maybeName: string | null;
+const notFound = () => SideEffect.of(() => 404);
+
+// PRED-01: no predicate turns the value into `any`.
+export const whenPredicates = {
+  isNil: pipeSideEffect(maybePost, when(isNil, notFound), (v) => v),
+  isEmpty: pipeSideEffect(posts, when(isEmpty, notFound), (v) => v),
+  isType: pipeSideEffect(posts, when(isType('null'), notFound), (v) => v),
+  hasPath: pipeSideEffect(posts, when(hasPath(['0', 'id']), notFound), (v) => v),
+  equals: pipeSideEffect(maybePost, when(equals(null), notFound), (v) => v),
+  complement: pipeSideEffect(maybePost, when(complement(isNil), notFound), (v) => v),
+};
+export type WhenPredicates = Expect<
+  Equal<
+    typeof whenPredicates,
+    {
+      isNil: Post | SideEffect<number>;
+      isEmpty: Post[] | SideEffect<number>;
+      isType: Post[] | SideEffect<number>;
+      hasPath: Post[] | SideEffect<number>;
+      equals: Post | null | SideEffect<number>;
+      complement: Post | null | SideEffect<number>;
+    }
+  >
+>;
+
+export const helpers = {
+  unless: pipe(posts, unless(isEmpty, (v) => v.length), (v) => v),
+  ifElse: pipe(posts, ifElse(isEmpty, () => 0, (v) => v), (v) => v),
+  ifElseGuard: pipe(maybePost, ifElse(isNil, () => 0, (v) => v.title), (v) => v),
+  cond: pipe(maybePost, cond([[isNil, () => 0], [() => true, (v) => v]]), (v) => v),
+  filter: pipe([posts], filter(isEmpty), (v) => v),
+  filterGuard: pipe(maybePosts, filter(isNil), (v) => v),
+  filterNot: pipe(maybePosts, filter((v) => !isNil(v)), (v) => v),
+  find: pipe([posts], find(isEmpty), (v) => v),
+  partition: pipe(maybePosts, partition(isNil), (v) => v),
+  takeWhile: pipe([posts], takeWhile(isEmpty), (v) => v),
+  dropWhile: pipe(maybePosts, dropWhile(isNil), (v) => v),
+};
+export type Helpers = Expect<
+  Equal<
+    typeof helpers,
+    {
+      unless: number | Post[];
+      ifElse: number | Post[];
+      ifElseGuard: string | number;
+      cond: number | Post | null | undefined;
+      filter: Post[][];
+      filterGuard: null[];
+      filterNot: Post[];
+      find: Post[] | undefined;
+      partition: [null[], Post[]];
+      takeWhile: Post[][];
+      dropWhile: (Post | null)[];
+    }
+  >
+>;
+
+// PRED-04: outside a pipe.
+export const fromAny = (value: any) => (isNil(value) ? 0 : value.anything);
+export const fromAnyItems = (values: any[]) => values.filter((value) => !isNil(value));
+export const fromUnknown = (value: unknown) => (isNil(value) ? value : 0);
+export const fromString = (value: string) => (isNil(value) ? 0 : value.length);
+export const fromOptional = (value: { name?: string }) => (isNil(value.name) ? 0 : value.name.length);
+export const fromGeneric = <T extends { id: string }>(value: T | null) => (isNil(value) ? 0 : value.id);
+export const nativeFilter = maybePosts.filter(isNil);
+export const asCallback: (value: Post | null) => boolean = isNil;
+export type OutsidePipes = [
+  Expect<Equal<ReturnType<typeof fromAny>, any>>,
+  Expect<Equal<ReturnType<typeof fromAnyItems>, any[]>>,
+  Expect<Equal<ReturnType<typeof fromUnknown>, 0 | null | undefined>>,
+  Expect<Equal<ReturnType<typeof fromString>, number>>,
+  Expect<Equal<ReturnType<typeof fromOptional>, number>>,
+  Expect<Equal<ReturnType<typeof fromGeneric>, string | 0>>,
+  Expect<Equal<typeof nativeFilter, null[]>>,
+];
+
+// PRED-02: isNil narrows for the steps that follow.
+const load = async (id: string): Promise<Post | null> => (id === '' ? null : { id, title: id });
+export const earlyExit = {
+  sync: pipeSideEffect(maybePost, when(isNil, notFound), (v) => v.title),
+  async: pipeAsyncSideEffect('1', load, when(isNil, notFound), (v) => v.title),
+  ownGuard: pipeSideEffect(maybePost, when((v): v is null => v === null, notFound), (v) => v.title),
+  withCallbackValue: pipeSideEffect(maybeName, when(isNil, (v) => SideEffect.of(() => v)), (v) => v),
+};
+export type EarlyExit = Expect<
+  Equal<
+    typeof earlyExit,
+    {
+      sync: string | SideEffect<number>;
+      async: Promise<string | SideEffect<number>>;
+      ownGuard: string | SideEffect<number>;
+      withCallbackValue: string | SideEffect<null>;
+    }
+  >
+>;
+// The example of the bug report.
+// @ts-expect-error Property 'titel' does not exist on type 'Post'
+export const misspelled = pipeSideEffect(maybePost, when(isNil, notFound), (v) => v.titel);
+
+// PRED-03: when and unless use what the guard says about the value they leave as it is.
+type Size = 's' | 'm';
+declare const maybeSize: Size | null;
+export const kept = {
+  defaultText: pipe(maybeName, when(isNil, () => 'anon'), (v) => v),
+  defaultObject: pipe(maybePost, when(isNil, () => ({ id: '0', title: '' })), (v) => v),
+  defaultLiteral: pipe(maybeSize, when(isNil, () => 's'), (v) => v),
+  defaultValueLast: when(isNil, () => 'anon', maybeName),
+  otherType: pipe(maybeName, when(isNil, () => 0), (v) => v),
+  stillNil: pipe(maybeName, when(isNil, () => undefined), (v) => v),
+  unless: pipe(maybePost, unless(isNil, (v) => v.title), (v) => v),
+  unlessValueLast: unless(isNil, (v) => v.title, maybePost),
+  whenValueLast: when(isNil, (v) => [v], maybeName),
+  unlessWraps: pipe(maybePost, unless(isNil, (v) => ({ post: v })), (v) => v),
+  whenWraps: pipe(maybePost, when((v): v is Post => v !== null, (v) => ({ post: v })), (v) => v),
+  whenReturnsItsValue: pipe(maybePost, when((v): v is Post => v !== null, (v) => [v]), (v) => v),
+  unlessInline: pipe([1, 2] as number[] | null, unless(isNil, map((n) => `${n}`)), (v) => v),
+};
+export type Kept = Expect<
+  Equal<
+    typeof kept,
+    {
+      defaultText: string;
+      defaultObject: Post;
+      defaultLiteral: Size;
+      defaultValueLast: string;
+      otherType: string | number;
+      stillNil: string | undefined;
+      unless: string | null;
+      unlessValueLast: string | null;
+      whenValueLast: string | null[];
+      unlessWraps: { post: Post } | null;
+      whenWraps: { post: Post } | null;
+      whenReturnsItsValue: Post[] | null;
+      unlessInline: string[] | null;
+    }
+  >
+>;
+
+// PRED-DC-5 and PRED-DC-6: an annotated callback does not decide what the step accepts.
+export const annotated = {
+  unless: pipe(maybePost, unless(isNil, (v: Post) => v.title), (v) => v),
+  ifElse: pipe(maybePost, ifElse(isNil, () => 0, (v: Post) => v.title), (v) => v),
+  ifElseBoth: pipe(maybePost, ifElse(isNil, (v: null) => v, (v: Post) => v.title), (v) => v),
+  ifElseFirst: pipe(maybePost, ifElse(isNil, (v: null) => v, (v) => v.title), (v) => v),
+  when: pipe(maybeName, when(isNil, (v: null) => [v]), (v) => v),
+  plain: pipe(posts, when(isEmpty, (v: Post[]) => v.length), (v) => v),
+  whenValueLast: when(isNil, (v: null) => [v], maybeName),
+  unlessValueLast: unless(isNil, (v: Post) => v.title, maybePost),
+  ifElseValueLast: ifElse(isNil, (v: null) => v, (v: Post) => v.title, maybePost),
+};
+export type Annotated = Expect<
+  Equal<
+    typeof annotated,
+    {
+      unless: string | null;
+      ifElse: string | number;
+      ifElseBoth: string | null;
+      ifElseFirst: string | null;
+      when: string | null[];
+      plain: number | Post[];
+      whenValueLast: string | null[];
+      unlessValueLast: string | null;
+      ifElseValueLast: string | null;
+    }
+  >
+>;
+// @ts-expect-error the callback does not accept the value
+export const wrongCallback = pipe(maybePost, unless(isNil, (v: Date) => v.getTime()));
+
+// PRED-05: without a type guard nothing changes.
+declare const settings: { a: number; b?: string };
+export const unguarded = {
+  sameType: pipe(3, when((n) => n > 0, () => 0), (v) => v),
+  smallerObject: pipe(settings, when((v) => v.a > 0, (v) => ({ a: v.a })), (v) => v),
+  inlineTap: pipe(settings, when((v) => v.a > 0, tap((v) => void v.a)), (v) => v),
+  inlineTapGuard: pipe(maybePost, when((v): v is Post => v !== null, tap((v) => void v.title)), (v) => v),
+  inlineMap: pipe([1, 2], when((v) => v.length > 0, map((n) => n + 1)), (v) => v),
+};
+export type Unguarded = Expect<
+  Equal<
+    typeof unguarded,
+    {
+      sameType: number;
+      smallerObject: { a: number; b?: string };
+      inlineTap: { a: number; b?: string };
+      inlineTapGuard: Post | null;
+      inlineMap: number[];
+    }
+  >
+>;
+
+// Saved without a pipe around it: the callback or the type arguments decide T.
+export const saved = {
+  same: when(isEmpty, (text: string) => `${text}!`),
+  other: when(isEmpty, (text: string) => text.length),
+  unless: unless(isNil, (text: string) => text.length),
+  oneArgument: when<string | null>(isNil, () => 'x'),
+  twoArguments: when<string, number>((text) => text === '', (text) => text.length),
+  steps: ifElse((post: Post | null) => post === null)(() => 0)((post) => post),
+};
+export type Saved = Expect<
+  Equal<
+    typeof saved,
+    {
+      same: (value: string) => string;
+      other: (value: string) => string | number;
+      unless: (value: string) => string | number;
+      oneArgument: (value: string | null) => string | null;
+      twoArguments: (value: string) => string | number;
+      steps: (value: Post | null) => number | Post;
+    }
+  >
+>;
+
+// A saved pipeline takes the type from its first step.
+export const savedPipelines = {
+  fromValue: (post: Post | null) => pipeSideEffect(post, when(isNil, notFound), (v) => v.title),
+  annotated: pipeSideEffect(when((post: Post | null) => post === null, notFound), (v) => v.title)(maybePost),
+  later: pipeSideEffect(load0, when(isNil, notFound), (v) => v.title)('1'),
+  asStep: pipeSideEffect(maybePost, when(isNil, notFound), when(isEmpty, notFound), (v) => v.title),
+};
+function load0(id: string): Post | null {
+  return id === '' ? null : { id, title: id };
+}
+export type SavedPipelines = Expect<
+  Equal<
+    typeof savedPipelines,
+    {
+      fromValue: (post: Post | null) => string | SideEffect<number>;
+      annotated: string | SideEffect<number>;
+      later: string | SideEffect<number>;
+      asStep: string | SideEffect<number>;
+    }
+  >
+>;
+// @ts-expect-error the second step receives unknown
+export const firstStep = pipeSideEffect(when(isNil, notFound), (v: Post) => v.title);
+const orNotFound = when(isNil, notFound);
+export const reused = pipeSideEffect(maybePost, orNotFound, (v) => v.title);
+export type Reused = Expect<Equal<typeof reused, string | SideEffect<number>>>;
+
+// Unusual inputs.
+declare const anything: any;
+declare const something: unknown;
+declare const nothing: null;
+declare const optionalName: string | null | undefined;
+export const inputs = {
+  any: pipe(anything, when(isNil, () => 0), (v) => v),
+  unknown: pipe(something, when(isNil, () => 0), (v) => v),
+  onlyNull: pipe(nothing, when(isNil, () => 'x'), (v) => v),
+  neverNil: pipe('s', when(isNil, () => 'x'), (v) => v),
+  neverNilUnless: pipe('s', unless(isNil, (v) => v.length), (v) => v),
+  onlyNullGuard: pipe(optionalName, when((v): v is null => v === null, () => 'x'), (v) => v),
+  onlyNullUnless: pipe(optionalName, unless((v): v is null => v === null, (v) => v ?? ''), (v) => v),
+  onlyNullUnlessOther: pipe(optionalName, unless((v): v is null => v === null, (v) => [v]), (v) => v),
+  onlyNullIfElse: pipe(optionalName, ifElse((v): v is null => v === null, (v) => ({ yes: v }), (v) => ({ no: v })), (v) => v),
+  bothNil: pipe(optionalName, when(isNil, () => 'x'), (v) => v),
+  throws: pipe(maybePost, when(isNil, () => { throw new Error('missing'); }), (v) => v),
+};
+export type Inputs = Expect<
+  Equal<
+    typeof inputs,
+    {
+      any: any;
+      unknown: unknown;
+      onlyNull: string;
+      neverNil: string;
+      neverNilUnless: number;
+      onlyNullGuard: string | undefined;
+      onlyNullUnless: string | null;
+      onlyNullUnlessOther: (string | undefined)[] | null;
+      onlyNullIfElse: { yes: null } | { no: string | undefined };
+      bothNil: string;
+      throws: Post;
+    }
+  >
+>;
+
+// PRED-07: inside a function with a type parameter, and for the callers of that function.
+type Item = { id: number; name?: string };
+declare const maybeItem: Item | null;
+declare const maybeItems: Item[] | null;
+declare const findItem: (item: Item) => Item | null;
+declare const loadItem: (item: Item) => Promise<Item | null>;
+type HasId = { id: number };
+const generic = {
+  exit: <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), (v) => [v]),
+  exitProperty: <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), (v) => v.id),
+  exitAfterStep: <T extends HasId>(x: T, step: (x: T) => Promise<T | null>) => pipeAsyncSideEffect(x, step, when(isNil, notFound), (v) => v),
+  exitSaved: <T extends HasId>(step: (x: T) => T | null) => pipeSideEffect(step, when(isNil, notFound), (v) => v),
+  whenDefault: <T extends HasId>(x: T | null | undefined) => pipe(x, when(isNil, () => 0), (v) => v),
+  whenValue: <T extends HasId>(x: T | null) => pipe(x, when(isNil, (v) => [v]), (v) => v),
+  whenValueLast: <T extends HasId>(x: T | null) => when(isNil, () => 0, x),
+  unlessSame: <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v), (v) => v),
+  unlessValue: <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v.id), (v) => v),
+  unlessMap: <T,>(x: T[] | null) => pipe(x, unless(isNil, map((v) => [v])), (v) => v),
+  unlessValueLast: <T extends HasId>(x: T | null) => unless(isNil, (v) => v.id, x),
+  ifElse: <T extends HasId>(x: T | null) => pipe(x, ifElse(isNil, () => null, (v) => v.id), (v) => v),
+  isEmpty: <T extends HasId>(x: T[]) => pipeSideEffect(x, when(isEmpty, notFound), (v) => v),
+};
+export const genericResults = {
+  exit: generic.exit(maybeItem),
+  exitProperty: generic.exitProperty(maybeItem),
+  exitAfterStep: generic.exitAfterStep({ id: 1 } as Item, loadItem),
+  exitSaved: generic.exitSaved(findItem)({ id: 1 }),
+  whenDefault: generic.whenDefault(maybeItem),
+  whenValue: generic.whenValue(maybeItem),
+  whenValueLast: generic.whenValueLast(maybeItem),
+  unlessSame: generic.unlessSame(maybeItem),
+  unlessValue: generic.unlessValue(maybeItem),
+  unlessMap: generic.unlessMap(maybeItems),
+  unlessValueLast: generic.unlessValueLast(maybeItem),
+  ifElse: generic.ifElse(maybeItem),
+  isEmpty: generic.isEmpty([{ id: 1 }] as Item[]),
+};
+export type GenericResults = Expect<
+  Equal<
+    typeof genericResults,
+    {
+      exit: Item[] | SideEffect<number>;
+      exitProperty: number | SideEffect<number>;
+      exitAfterStep: Promise<Item | SideEffect<number>>;
+      exitSaved: Item | SideEffect<number>;
+      whenDefault: number | Item;
+      whenValue: Item | null[];
+      whenValueLast: number | Item;
+      unlessSame: Item | null;
+      unlessValue: number | null;
+      unlessMap: Item[][] | null;
+      unlessValueLast: number | null;
+      ifElse: number | null;
+      isEmpty: Item[] | SideEffect<number>;
+    }
+  >
+>;
+
+// PRED-DC-9: the first step of a saved pipeline decides its input. A predicate there names no type.
+export const firstSteps = {
+  effect: pipeSideEffect(when(isNil, notFound), (v) => v)(maybePost),
+  asyncEffect: pipeAsyncSideEffect(when(isNil, notFound), (v) => v)(maybePost),
+  notAGuard: pipeSideEffect(when(isEmpty, notFound), (v) => v)(posts),
+  plain: pipe(when(isNil, () => 'x'), (v) => v)(maybePost),
+};
+export type FirstSteps = Expect<
+  Equal<typeof firstSteps, { effect: unknown; asyncEffect: Promise<unknown>; notAGuard: unknown; plain: unknown }>
+>;
+
+// Known limits, the same as in 0.17.4. In a function with a type parameter, a callback parameter or a
+// type guard of your own must not name the part of the value without null.
+export const genericAnnotated = <T extends HasId>(x: T | null) =>
+  // @ts-expect-error No overload matches this call
+  pipe(x, unless(isNil, (v: NonNullable<T>) => v.id), (v) => v);
+export const genericOwnGuard = <T extends HasId>(x: T | null) =>
+  // @ts-expect-error A type predicate's type must be assignable to its parameter's type
+  pipe(x, when((v): v is null => v === null, () => 0), (v) => v);
+// One argument at a time leaves no value to read the type from.
+export const oneByOne = pipe(maybePost, when(isNil)(() => 0), (v) => v);
+export type OneByOne = Expect<Equal<typeof oneByOne, unknown>>;
+// TypeScript 5.5 and later read `(v) => v === 's'` as a type guard, so the result is narrower here too.
+declare const size: Size;
+export const inferredGuard = pipe(size, when((v) => v === 's', () => 'm'), (v) => v);
+export type InferredGuard = Expect<Equal<typeof inferredGuard, 'm'>>;

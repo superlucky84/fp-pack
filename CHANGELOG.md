@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- `isNil`, `isEmpty`, `isType`, `hasPath` and `equals` keep the type of the value. Used in `when`,
+  `unless`, `ifElse`, `cond`, `filter`, `find`, `partition`, `takeWhile` or `dropWhile`, they turned it
+  into `any`, and nothing after that step was checked.
+- `isNil` is a type guard in these helpers. After `when(isNil, () => SideEffect.of(...))` the next step
+  gets the value without `null` and `undefined`, without an annotation. This also works inside a
+  function with a type parameter.
+- `when` and `unless` use what a type guard says about the value that they leave as it is:
+  `when(isNil, () => 'anon')` on `string | null` is `string`, not `string | null`. The same goes for a
+  predicate that TypeScript 5.5 and later read as a type guard, such as `(v) => v === 'draft'`.
+- A callback with an annotated parameter, `unless(isNil, (post: Post) => ...)`, no longer makes the
+  step reject `null`.
+- **You can get new compile errors** where the code relied on the `any`: a misspelled property, a value
+  that can still be `null` after another predicate, or a comparison with a value that is ruled out.
+  Two forms give `unknown` instead of `any`, because no value says what the type is:
+  `when(isNil)(fn)`, and `when(isNil, fn)` as the first step of a saved pipeline. Write
+  `when(isNil, fn)`, and give the pipeline a first step with a type, for example
+  `when((post: Post | null) => post === null, fn)`.
+- A saved SideEffect pipeline can be called when its first step is a helper with a generic predicate
+  of your own.
+- The runtime code is unchanged.
+
 ## 0.17.4
 
 - Libraries that use fp-pack build with `declaration: true` again. Exporting a generic
