@@ -1,5 +1,24 @@
 # IMPLEMENT — Inference Usability
 
+## Active feature — error pipeline comparison (2026-12-22)
+
+Branch `feat/readme-comparison`, part 3 of issue #9. Part 4 (agent benchmark) has not started.
+
+1. [x] **CMP Phase 1 — Four versions.** `examples/order-workflow` with neverthrow 8.2.0 and
+   Effect 4.2.1. Gate: CMP-01, CMP-05.
+2. [x] **CMP Phase 2 — README and home page.** Shared `OrderWorkflow` component; older cards
+   that presented `pipeAsync` first now follow the pipe rule. Gate: CMP-02 to CMP-04.
+
+Handoff:
+
+- validation: 21 example tests; packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and
+  build; home page at 1280 and 390 px; the README check fails when a block is changed.
+- update: after changing an example file, copy it into its README block. After changing a
+  version, run `npm run measure` and update the table in README and `OrderWorkflow.tsx`.
+- found while writing it, fixed before this branch was merged: the types did not resolve with
+  `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
+  lost its failure types (0.17.2). The example uses 0.17.2.
+
 ## Active release — 0.17.2 (2026-12-22)
 
 Branch `fix/nested-pipe-types`, on top of `fix/node-types` (0.17.1). The bug is older than
@@ -21,7 +40,7 @@ Handoff:
 - known, older than 0.17.2 and not changed: an effect that only throws has the type
   `SideEffect<never>` and does not appear in the result type.
 
-Next, by the owner: merge after 0.17.1, then run "Release to npm" on main (NEST-MT-1).
+Released on npm on 2026-12-23.
 
 ## Active release — 0.17.1 (2026-12-22)
 
@@ -43,7 +62,7 @@ Handoff:
 - known: TypeScript below 5.4 cannot read the types, because they use `NoInfer`. This is
   older than 0.17.1.
 
-Next, by the owner: merge, then run "Release to npm" on main (NODE-MT-1).
+Not published on its own: npm goes from 0.17.0 to 0.17.2, which contains it.
 
 ## Active release — 0.17.0 (2026-12-22)
 

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,6 +73,19 @@ try {
   for (const page of ['AIAgentAddon.tsx', 'AIAgentAddon_ko.tsx']) {
     assert.ok(markdown(join(pages, page)).replaceAll('\\`', '`').includes(addon), `${page} differs from fp-pack-agent-addon.md`);
   }
+  // README shows the tested files of examples/order-workflow as they are.
+  const workflow = join(root, 'examples/order-workflow/src');
+  const shown = [...markdown(join(root, 'README.md')).matchAll(/<!-- order-workflow: (\S+) -->\n```typescript\n([\s\S]*?)```/g)];
+  assert.deepEqual(shown.map(([, name]) => name), ['fp-pack', 'try-catch', 'neverthrow', 'effect', 'throwing']);
+  for (const [, name, code] of shown) {
+    assert.equal(code, markdown(join(workflow, `${name}.ts`)), `README differs from examples/order-workflow/src/${name}.ts`);
+  }
+  // Compile the fp-pack version against this build, not the published one that the folder installs.
+  mkdirSync(join(consumer, 'order-workflow'));
+  for (const name of ['services.ts', 'fp-pack.ts', 'throwing.ts']) {
+    copyFileSync(join(workflow, name), join(consumer, 'order-workflow', name));
+    additionalFiles.push(`order-workflow/${name}`);
+  }
   let exampleCount = 0;
   for (const path of docSources) {
     const content = readFileSync(path, 'utf8');
@@ -90,7 +103,7 @@ try {
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({
     compilerOptions: {
       target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true,
-      declaration: true, emitDeclarationOnly: true, exactOptionalPropertyTypes: true, types: [], outDir: './declarations',
+      allowImportingTsExtensions: true, declaration: true, emitDeclarationOnly: true, exactOptionalPropertyTypes: true, types: [], outDir: './declarations',
     }, include: ['consumer.ts', 'regressions.ts', ...additionalFiles],
   }));
   // Node's module rules read other files than bundlers do: extensions are required, and Node16

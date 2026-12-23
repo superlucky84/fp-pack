@@ -1,0 +1,23 @@
+{
+  "name": "order-workflow",
+  "private": true,
+  "type": "module",
+  "description": "One order workflow written with try/catch, neverthrow, Effect and fp-pack",
+  "scripts": {
+    "test": "tsc && node --no-warnings --test src/test.ts",
+    "measure": "node measure.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "effect": "4.2.1",
+    "fp-pack": "0.17.2",
+    "neverthrow": "8.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

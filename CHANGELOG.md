@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- README and home page open with a typed error pipeline and compare it with `try/catch`,
+  neverthrow and Effect. The four versions, their tests and the measurements are in
+  `examples/order-workflow`. The library is unchanged.
+
 ## 0.17.2
 
 - A pipeline saved as a function keeps the types of its failures wherever it is used: as

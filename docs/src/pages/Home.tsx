@@ -1,5 +1,6 @@
 import { navigateTo } from '@/store';
 import { CodeBlock } from '@/components/CodeBlock';
+import { OrderWorkflow } from '@/components/OrderWorkflow';
 
 export const Home = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -8,8 +9,10 @@ export const Home = () => (
     </h1>
 
     <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-      A practical functional toolkit for JavaScript and TypeScript. If you know functions, pipes, and currying, you can use it immediately.
+      Typed error pipelines for TypeScript, written as plain functions.
     </p>
+
+    <OrderWorkflow lang="en" />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
@@ -27,7 +30,7 @@ export const Home = () => (
         <span class="text-blue-500 font-bold mr-3 text-2xl">🔄</span>
         <div>
           <strong class="text-lg">Pipe-First Composition</strong>
-          <p class="mt-1">Built around <code class="text-sm">pipe</code> and <code class="text-sm">pipeAsync</code> for clean, left-to-right data transformations. Follow standard pipeline patterns that developers already know.</p>
+          <p class="mt-1">Clean, left-to-right data transformations. If you know functions, pipes, and currying, you can use it immediately.</p>
         </div>
       </li>
       <li class="flex items-start">
@@ -41,7 +44,7 @@ export const Home = () => (
         <span class="text-orange-500 font-bold mr-3 text-2xl">🔀</span>
         <div>
           <strong class="text-lg">Async First-Class</strong>
-          <p class="mt-1"><code class="text-sm">pipeAsync</code> makes async flow control practical and composable. Mix sync and async functions naturally in your pipelines.</p>
+          <p class="mt-1"><code class="text-sm">pipeAsyncSideEffect</code> takes sync and async functions in the same pipeline. Each step receives the awaited value of the one before it.</p>
         </div>
       </li>
       <li class="flex items-start">
@@ -105,7 +108,7 @@ export const Home = () => (
           Standard Pipe Operations
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          <code class="text-xs md:text-sm">pipe</code> / <code class="text-xs md:text-sm">pipeAsync</code> are pure function composition tools. Prefer value-first
+          <code class="text-xs md:text-sm">pipe</code> composes functions whose steps are all sync and cannot fail. Prefer value-first
           <code class="text-xs md:text-sm">pipe(data, ...)</code> for inference. Every step is type-checked, so a mismatched step is a compile error.
         </p>
         <CodeBlock
@@ -132,7 +135,7 @@ process(); // [2, 4]`}
           SideEffect for Error Handling
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          Monadic composition without the wrapper overhead. <code class="text-xs md:text-sm">SideEffect</code> enables clean error handling in <code class="text-xs md:text-sm">pipeSideEffect</code>/<code class="text-xs md:text-sm">pipeAsyncSideEffect</code> pipelines—just business logic, no infrastructure code. Effect unions are tracked precisely.
+          Successful values stay plain values. A step that fails returns a <code class="text-xs md:text-sm">SideEffect</code>, which stops <code class="text-xs md:text-sm">pipeSideEffect</code>/<code class="text-xs md:text-sm">pipeAsyncSideEffect</code> pipelines. The result type is the exact union of the value and every failure.
         </p>
         <CodeBlock
           language="typescript"
@@ -153,19 +156,21 @@ process(); // [2, 4]`}
 
       <div class="block p-4 md:p-6 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-lg border border-orange-200 dark:border-orange-800 overflow-hidden">
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2 md:mb-3">
-          Async Pipeline with pipeAsync
+          Async Pipeline with pipeAsyncSideEffect
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          Compose async operations naturally. Mix sync and async functions in the same pipeline.
+          Sync and async functions work in the same pipeline. When no step can fail, the result is a plain Promise.
         </p>
         <CodeBlock
           language="typescript"
-          code={`const user = await pipeAsync(
+          code={`type User = { id: string; name: string };
+
+const user = await pipeAsyncSideEffect(
   userId,
-  async (id) => fetch(\`/api/\${id}\`),
-  (res) => res.json(),
+  async (id: string) => fetch(\`/api/\${id}\`),
+  async (res): Promise<{ user: User }> => res.json(),
   (data) => data.user
-);`}
+); // User`}
         />
       </div>
 
