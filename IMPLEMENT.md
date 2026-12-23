@@ -1,5 +1,50 @@
 # IMPLEMENT — Inference Usability
 
+## Active fix — predicates keep the type of the value (2026-12-23)
+
+Branch `fix/predicate-narrowing`.
+
+### PRED Phase 1 — Predicates: planned
+
+Refs: PRED-01, PRED-04, PRED-DC-1, PRED-DC-2, PRED-DC-3
+
+Entry: baseline of 0.17.4 passes (`test:types`, 575 tests).
+
+- [ ] Failing first: `predicates.type-test.ts` with the five predicates in the nine helpers, and
+  their use outside a pipe.
+- [ ] Generic `isEmpty`, `isType`, `hasPath` and `equals`; `isNil` as a type guard.
+
+Exit: no `any` in the results; existing type tests pass unchanged.
+
+### PRED Phase 2 — `when`, `unless`, `ifElse`: planned
+
+Refs: PRED-02, PRED-03, PRED-05, PRED-DC-4, PRED-DC-5, PRED-DC-6
+
+- [ ] Failing first: early exit, default value, annotated callbacks.
+- [ ] Narrower results; callbacks that do not decide T; the signature for generic guards.
+
+Exit: the example of REQUIREMENTS reports the misspelled property; existing type tests pass unchanged.
+
+### PRED Phase 3 — Test hardening: planned
+
+Refs: PRED-04, PRED-05
+
+- [ ] `any`, `unknown`, `never`, literal unions, optional properties, native `filter`, explicit type
+  arguments, function-first pipelines, inline generic callbacks, functions with a type parameter.
+- [ ] Runtime tests for the combinations of the example; type-checking cost.
+
+Exit: every known limit is in REQUIREMENTS and pinned by a test.
+
+### PRED Phase 4 — Integration test: planned
+
+Refs: PRED-05, PRED-06, PRED-DC-7, PRED-MT-1, PRED-MT-2
+
+- [ ] Packed consumer on TS 5.9, 6.0 and 7.0 with the new file; declaration files that contain a
+  predicate.
+- [ ] Built JavaScript compared with 0.17.4; docs lint and build; CHANGELOG.
+
+Exit: `release:check` passes.
+
 ## Fix — declaration files of libraries (2026-12-23)
 
 Branch `fix/generic-declarations`.

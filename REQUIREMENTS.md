@@ -1,5 +1,41 @@
 # REQUIREMENTS — Inference Usability
 
+## Active fix — predicates keep the type of the value (2026-12-23)
+
+Found while checking whether components and request handlers of lithent can be written as
+pipelines. The usual early exit loses every type after it:
+
+```ts
+declare const post: Post | null;
+pipeSideEffect(post, when(isNil, () => SideEffect.of(notFound)), (p) => p.titel); // compiles, p is any
+```
+
+`isNil`, `isEmpty`, `isType(...)`, `hasPath(...)` and `equals(value)` take `any`. A helper that
+infers its type from the predicate gets `any` from it, and so does every later step: `when`,
+`unless`, `ifElse`, `cond`, `filter`, `find`, `partition`, `takeWhile` and `dropWhile`.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| PRED-01 | No predicate of fp-pack turns the value into `any`, in any of these helpers | `predicates.type-test.ts` |
+| PRED-02 | `isNil` is a type guard: after `when(isNil, stop)` the next step gets the value without `null` and `undefined`, without an annotation | same file; `SideEffect`, async pipe and default value |
+| PRED-03 | `when` and `unless` use what a type guard says about the value that they leave as it is, as `ifElse` already does | same file |
+| PRED-04 | The predicates stay usable outside a pipe, also with `any`, `unknown` and values that are never empty | same file; `any` is the risk, see PRED-DC-3 |
+| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower; the runtime code is unchanged | existing type tests unchanged; built JavaScript compared with 0.17.4 |
+| PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files | `check-packed-pipe.mjs` |
+
+New compile errors are expected in code that used the `any`: a misspelled property, or a value that
+can still be `null`. The CHANGELOG lists them.
+
+Non-goals: type guards for `isEmpty`, `isType` and `hasPath` (PRED-DC-2); new helpers for contexts
+and parallel steps; the skill's advice for user interfaces. The last two are ideas from the same
+check and need their own decision.
+
+Known limits, both only inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`:
+
+- After `when(isNil, ...)` the value can still be `null` for TypeScript. It was `any` before. Write
+  `(v) => v ?? SideEffect.of(...)`, which TypeScript narrows.
+- A type guard of your own was not accepted there before either.
+
 ## Fix — declaration files of libraries (2026-12-23)
 
 Found while testing 0.17.3: a library that exports a generic function around a pipe cannot be

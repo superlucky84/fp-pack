@@ -1,5 +1,39 @@
 # fp-pack Design Document
 
+## Predicate types design — 2026-12-23
+
+- [x] **PRED-DC-1 — Fix the predicates, not the helpers.** `(value: any) => boolean` is a candidate
+  for the helper's `T`, and `any` wins over the type that the pipe expects. `unknown` in its place
+  is loud but no better: `T` becomes `unknown`. A generic predicate, `<T>(value: T) => boolean`,
+  gives no candidate, so `T` comes from the pipe. All nine helpers are fixed by this. Validate
+  PRED-01.
+- [x] **PRED-DC-2 — Only `isNil` becomes a type guard.** It is true for exactly `null` and
+  `undefined`, so both sides are known. An empty array has the type of a full one, `isType` takes any
+  string, and a path that exists says nothing about its value. Validate PRED-02.
+- [x] **PRED-DC-3 — The guard names `null | undefined` for `any`.** With `value is T & (null | undefined)`
+  the guard is `value is any` for an `any`, and TypeScript leaves `never` on the other side:
+  `isNil(x) ? 0 : x.foo` would stop compiling. That code is common, so `Nil<T>` treats `any`
+  separately. Validate PRED-04.
+- [x] **PRED-DC-4 — `when` returns `Exclude<T, S> | R`, `unless` returns `S | R`.** A guard that says
+  no excludes S, the rule that TypeScript uses for `else` and `ifElse` for its third argument. When the callback returns a
+  T, the overload now infers R as well, so `when(isNil, () => 'anon')` on `string | null` is
+  `string`. Without a type guard the result is still T. Validate PRED-03.
+- [x] **PRED-DC-5 — A callback does not decide T.** Its parameter is not an inference site any more
+  (`Given`). In `unless(isNil, (v: Post) => v.title)` T became `Post`, and the step then rejected
+  `Post | null`. `NoInfer` does the same, but stays visible as `NoInfer<Post>` in the result of a
+  callback that returns its parameter. A callback decides T only when nothing else does, through
+  the older signatures at the end. Validate PRED-02/PRED-05.
+- [x] **PRED-DC-6 — One more signature for generic guards.** TypeScript first looks at a step
+  without its generic arguments. `isNil` is one, so P is not known and an annotated callback is checked against the whole
+  T. The extra signature takes the guard as `S`, which is `never` in that moment and accepts the
+  callback; the real check follows. It stands after the others, because a guard signature in front
+  leaves inline callbacks such as `tap(...)` typed as `unknown` (see the comment in `when.ts`).
+  Validate PRED-02.
+- [x] **PRED-DC-7 — No new public types.** The helper types stay local to each file, so TypeScript
+  writes them out in declaration files and no name becomes permanent (DECL-DC-3). Validate PRED-06.
+- [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
+  on the `any` can get new compile errors.
+
 ## Declaration files design — 2026-12-23
 
 - [x] **DECL-DC-1 — Export every type that a declaration file can name.** TypeScript writes an
