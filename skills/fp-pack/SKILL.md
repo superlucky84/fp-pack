@@ -42,7 +42,7 @@ Look at all the steps and take the first row that matches:
 2. No pipe catches exceptions. Catch the ones you expect inside the step and return a `SideEffect`.
 3. Handle the result once, outside the pipeline. `matchSideEffect` handles success and failure separately; `runPipeResult` returns the value or the failure.
 4. Give untyped data a type where it enters: `async (res): Promise<User> => res.json()`. An `any` step turns the checks off, and the two SideEffect pipes then add `SideEffect<unknown>` to the result.
-5. Choose the pipe of a nested pipeline by the same table. A plain `pipe` is fine as a step of the other two.
+5. Choose the pipe of a nested pipeline by the same table. A plain `pipe` is fine as a step of the other two. The failures of a nested pipeline stop the outer one too, and its result type lists them.
 
 <!-- inference-usability: golden-path -->
 ```ts

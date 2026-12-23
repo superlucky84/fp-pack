@@ -7,7 +7,8 @@ Branch `fix/nested-pipe-types`, on top of `fix/node-types` (0.17.1). The bug is 
 
 1. [x] **NEST Phase 1 — Types of saved pipelines, tests, docs.** `savedPipeline.ts` holds the
    shared types. 29 assertions that compared the two overloads now compare the one
-   signature. Gate: NEST-01, NEST-02, NEST-03.
+   signature. Gate: NEST-01, NEST-02, NEST-03. The skill, README and pipe guide say that a
+   nested pipeline adds its failures to the result; the skill has a compiled example.
 2. [x] **REL Phase 7 — Version 0.17.2.** Gate: REL-09, every part of `release:check`,
    publish dry run.
 

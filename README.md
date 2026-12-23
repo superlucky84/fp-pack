@@ -34,6 +34,7 @@ If you want functional composition without a lot of ceremony, `fp-pack` is desig
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.17.2](#upgrading-to-0172)
 - [Upgrading to 0.17.0](#upgrading-to-0170)
 - [Upgrading to 0.16.0](#upgrading-to-0160)
 - [Upgrading to 0.15.0](#upgrading-to-0150)
@@ -190,6 +191,20 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.17.2
+
+0.17.1 and 0.17.2 change only types:
+
+- `fp-pack` and `fp-pack/stream` work with `moduleResolution` `Node16` and `NodeNext`, in
+  ES modules and in CommonJS files.
+- A pipeline saved as a function keeps the exact types of its failures as a step of
+  another pipeline, in `ReturnType`, and in `.then(save)` or `.map(save)`. Before, they
+  became `SideEffect<unknown>`; annotations and casts that worked around it can go.
+- `pipe(save, next)`, where `save` is a saved `pipeSideEffect`, now takes only the plain
+  input of `save`. Passing a `SideEffect` to it is a compile error.
+
+See the [0.17.2 notes](CHANGELOG.md#0172) for the full list.
 
 ## Upgrading to 0.17.0
 
@@ -871,7 +886,7 @@ const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
 
 **🔄 Critical Rule: SideEffect Contagion**
 
-When an input or step can produce a `SideEffect`, the result includes its precise effect type: `T | SideEffect<E>` (or `Promise<T | SideEffect<E>>` for async). If no effect can occur, the result is plain `T` (or `Promise<T>`).
+When an input or step can produce a `SideEffect`, the result includes its precise effect type: `T | SideEffect<E>` (or `Promise<T | SideEffect<E>>` for async). If no effect can occur, the result is plain `T` (or `Promise<T>`). A saved pipeline used as a step adds its own effects in the same way.
 
 While a result can still contain a `SideEffect`, continue with SideEffect-aware pipes. After handling or narrowing away the effect at the boundary, choose the next pipe from its own steps again.
 
