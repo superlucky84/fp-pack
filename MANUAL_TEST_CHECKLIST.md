@@ -7,6 +7,11 @@
 | PRED-MT-1 | In an editor, hover the parameter of the step after `when(isNil, () => SideEffect.of(...))` and of the callback in `unless(isNil, (v) => ...)` | Both show the plain type, for example `Post`, without `any`, `NoInfer` or a helper type |
 | PRED-MT-2 | Build a project that uses these predicates with 0.17.4 and then with this branch | Every new error is a real mistake or listed in the CHANGELOG |
 
+Checked on 2026-12-23 with the language service of TS 5.9.3, not in an editor. PRED-MT-1: both show
+`Post`. Only inside a function with a type parameter the hover is longer, such as
+`Exclude<First<"pipe", T | null>, null | undefined>`. PRED-MT-2 is open: the code in this repository
+that uses fp-pack does not use these predicates.
+
 ## Declaration file checks — 2026-12-23
 
 | ID | Check | Pass criterion |

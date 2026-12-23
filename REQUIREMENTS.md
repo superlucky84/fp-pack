@@ -22,6 +22,8 @@ infers its type from the predicate gets `any` from it, and so does every later s
 | PRED-04 | The predicates stay usable outside a pipe, also with `any`, `unknown` and values that are never empty | same file; `any` is the risk, see PRED-DC-3 |
 | PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower; the runtime code is unchanged | existing type tests unchanged; built JavaScript compared with 0.17.4 |
 | PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files | `check-packed-pipe.mjs` |
+| PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
+| PRED-08 | A predicate helper as the first step of a saved pipeline can still be called | `predicates.type-test.ts` |
 
 New compile errors are expected in code that used the `any`: a misspelled property, or a value that
 can still be `null`. The CHANGELOG lists them.
@@ -30,11 +32,15 @@ Non-goals: type guards for `isEmpty`, `isType` and `hasPath` (PRED-DC-2); new he
 and parallel steps; the skill's advice for user interfaces. The last two are ideas from the same
 check and need their own decision.
 
-Known limits, both only inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`:
+Known limits, each pinned in `predicates.type-test.ts`:
 
-- After `when(isNil, ...)` the value can still be `null` for TypeScript. It was `any` before. Write
-  `(v) => v ?? SideEffect.of(...)`, which TypeScript narrows.
-- A type guard of your own was not accepted there before either.
+- As the first step of a saved pipeline, `pipeSideEffect(when(isNil, stop), ...)`, a predicate says
+  nothing about the input, and the next step gets `unknown`. It was `any` before. Put a step with a
+  type in front, or annotate the predicate: `when((post: Post | null) => post === null, stop)`.
+- `when(isNil)(fn)`, one argument at a time, gives `unknown` for the same reason. It was `any` before.
+- Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a callback
+  with the parameter type `NonNullable<T>` and a type guard of your own are not accepted. Both are
+  the same in 0.17.4.
 
 ## Fix — declaration files of libraries (2026-12-23)
 

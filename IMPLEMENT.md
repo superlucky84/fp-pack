@@ -4,46 +4,97 @@
 
 Branch `fix/predicate-narrowing`.
 
-### PRED Phase 1 — Predicates: planned
+### PRED Phase 1 — Predicates: done
 
 Refs: PRED-01, PRED-04, PRED-DC-1, PRED-DC-2, PRED-DC-3
 
 Entry: baseline of 0.17.4 passes (`test:types`, 575 tests).
 
-- [ ] Failing first: `predicates.type-test.ts` with the five predicates in the nine helpers, and
+- [x] Failing first: `predicates.type-test.ts` with the five predicates in the nine helpers, and
   their use outside a pipe.
-- [ ] Generic `isEmpty`, `isType`, `hasPath` and `equals`; `isNil` as a type guard.
+- [x] Generic `isEmpty`, `isType`, `hasPath` and `equals`; `isNil` as a type guard.
 
 Exit: no `any` in the results; existing type tests pass unchanged.
 
-### PRED Phase 2 — `when`, `unless`, `ifElse`: planned
+Files:
+- `src/implement/equality/isNil.ts` (modified)
+- `src/implement/equality/isEmpty.ts` (modified)
+- `src/implement/equality/isType.ts` (modified)
+- `src/implement/equality/equals.ts` (modified)
+- `src/implement/object/hasPath.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (added)
+
+### PRED Phase 2 — `when`, `unless`, `ifElse`: done
 
 Refs: PRED-02, PRED-03, PRED-05, PRED-DC-4, PRED-DC-5, PRED-DC-6
 
-- [ ] Failing first: early exit, default value, annotated callbacks.
-- [ ] Narrower results; callbacks that do not decide T; the signature for generic guards.
+- [x] Failing first: early exit, default value, annotated callbacks.
+- [x] Narrower results; callbacks that do not decide T; the signature for generic guards.
 
 Exit: the example of REQUIREMENTS reports the misspelled property; existing type tests pass unchanged.
 
-### PRED Phase 3 — Test hardening: planned
+Files:
+- `src/implement/control/when.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
 
-Refs: PRED-04, PRED-05
+### PRED Phase 3 — Test hardening: done
 
-- [ ] `any`, `unknown`, `never`, literal unions, optional properties, native `filter`, explicit type
+Refs: PRED-04, PRED-05, PRED-07, PRED-08, PRED-DC-6, PRED-DC-9, PRED-DC-10
+
+- [x] `any`, `unknown`, `never`, literal unions, optional properties, native `filter`, explicit type
   arguments, function-first pipelines, inline generic callbacks, functions with a type parameter.
-- [ ] Runtime tests for the combinations of the example; type-checking cost.
+- [x] Runtime tests for the combinations of the example; type-checking cost.
+- [x] Two defects of phase 1 and 2 found here and fixed: callers of a function with a type parameter
+  got a type that nothing accepts (PRED-DC-9), and a saved SideEffect pipeline could not be called
+  when a predicate helper is its first step (PRED-DC-10).
 
 Exit: every known limit is in REQUIREMENTS and pinned by a test.
 
-### PRED Phase 4 — Integration test: planned
+Evidence: 13 deliberate changes to the new types each fail the type tests. In 17 generic functions
+with `isNil`, everything that 0.17.4 accepted is still accepted, now with a type instead of `any`.
+Type instantiations without the new tests: 485,596 to 488,060 (+0.5%).
 
-Refs: PRED-05, PRED-06, PRED-DC-7, PRED-MT-1, PRED-MT-2
+Files:
+- `src/implement/control/when.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/composition/savedPipeline.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+- `src/implement/control/predicates.test.ts` (added)
 
-- [ ] Packed consumer on TS 5.9, 6.0 and 7.0 with the new file; declaration files that contain a
+### PRED Phase 4 — Integration test: done
+
+Refs: PRED-05, PRED-06, PRED-07, PRED-DC-7, PRED-MT-1, PRED-MT-2
+
+- [x] Packed consumer on TS 5.9, 6.0 and 7.0 with the new file; declaration files that contain a
   predicate.
-- [ ] Built JavaScript compared with 0.17.4; docs lint and build; CHANGELOG.
+- [x] Built JavaScript compared with 0.17.4; docs lint and build; CHANGELOG.
 
-Exit: `release:check` passes.
+Exit: the parts of `release:check` pass.
+
+Evidence: 580 tests; the packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and build. All 160
+JavaScript files in `dist` are identical to the published 0.17.4. On TS 5.4, checked by hand, the
+older type tests give the same errors as before, and four lines of the new file differ: 5.4 does not
+read `(v) => !isNil(v)` as a type guard, and `() => 's'` becomes `string`, as in 0.17.4. PRED-MT-1 is
+checked with the language service; PRED-MT-2 is open.
+
+Files:
+- `scripts/check-packed-pipe.mjs` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+- `CHANGELOG.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+
+Handoff:
+
+- done: code, tests, documents. Latest commit: f333028.
+- next: review, if the owner wants one; pull request; then the version (PRED-DC-8) in a release branch.
+- blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Fix — declaration files of libraries (2026-12-23)
 

@@ -13,24 +13,38 @@
 - [x] **PRED-DC-3 — The guard names `null | undefined` for `any`.** With `value is T & (null | undefined)`
   the guard is `value is any` for an `any`, and TypeScript leaves `never` on the other side:
   `isNil(x) ? 0 : x.foo` would stop compiling. That code is common, so `Nil<T>` treats `any`
-  separately. Validate PRED-04.
+  separately. A guard without T, `value is null | undefined`, was tried too: T then grows by
+  `undefined` in `when` and `unless`. Validate PRED-04.
 - [x] **PRED-DC-4 — `when` returns `Exclude<T, S> | R`, `unless` returns `S | R`.** A guard that says
-  no excludes S, the rule that TypeScript uses for `else` and `ifElse` for its third argument. When the callback returns a
-  T, the overload now infers R as well, so `when(isNil, () => 'anon')` on `string | null` is
-  `string`. Without a type guard the result is still T. Validate PRED-03.
+  no excludes S, the rule that TypeScript uses for `else` and `ifElse` for its third argument. When
+  the callback returns a T, the overload now infers R as well, so `when(isNil, () => 'anon')` on
+  `string | null` is `string`. Without a type guard the result is still T. Since TypeScript 5.5
+  `(v) => v === 's'` is a type guard as well. Validate PRED-03.
 - [x] **PRED-DC-5 — A callback does not decide T.** Its parameter is not an inference site any more
   (`Given`). In `unless(isNil, (v: Post) => v.title)` T became `Post`, and the step then rejected
   `Post | null`. `NoInfer` does the same, but stays visible as `NoInfer<Post>` in the result of a
   callback that returns its parameter. A callback decides T only when nothing else does, through
   the older signatures at the end. Validate PRED-02/PRED-05.
 - [x] **PRED-DC-6 — One more signature for generic guards.** TypeScript first looks at a step
-  without its generic arguments. `isNil` is one, so P is not known and an annotated callback is checked against the whole
-  T. The extra signature takes the guard as `S`, which is `never` in that moment and accepts the
-  callback; the real check follows. It stands after the others, because a guard signature in front
-  leaves inline callbacks such as `tap(...)` typed as `unknown` (see the comment in `when.ts`).
-  Validate PRED-02.
+  without its generic arguments. `isNil` is one, and `P & Predicate<T>` is then a plain predicate that
+  rejects a callback for a part of T. The extra signature takes the predicate as `P` alone. It stands
+  after the others, because T is not inferred from the predicate there, and because a guard signature
+  in front leaves inline callbacks such as `tap(...)` typed as `unknown` (see the comment in
+  `when.ts`). A signature with the guard as `S` works too, but not in a function with a type
+  parameter, where `S extends T` cannot be checked. Validate PRED-02/PRED-07.
 - [x] **PRED-DC-7 — No new public types.** The helper types stay local to each file, so TypeScript
-  writes them out in declaration files and no name becomes permanent (DECL-DC-3). Validate PRED-06.
+  writes them out in declaration files and no name becomes permanent (DECL-DC-3). The price is the
+  same few lines in `when.ts`, `unless.ts` and `ifElse.ts`. Validate PRED-06.
+- [x] **PRED-DC-9 — A guard for both `null` and `undefined` is read from T, not from P.** In
+  `<T extends Item>(x: T | null) => pipe(x, when(isNil, stop), ...)` P holds the T of the function, and
+  TypeScript does not replace it for a caller. The result was then a type that nothing accepts, worse
+  than the `any` before. `NamesNil<P>` has its answer inside the function already, and everything else
+  is computed from T. Validate PRED-07.
+- [x] **PRED-DC-10 — The check of the first step reads the input once.** `TakesUnknown` stayed
+  unresolved for a generic function that another function returned, and the pipeline could not be
+  called. 0.17.4 has this too, for a generic predicate of your own; with PRED-DC-1 the predicates of
+  fp-pack would show it. `InputKeysOf<F>` gives the same answer and is always resolved.
+  Validate PRED-08.
 - [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
   on the `any` can get new compile errors.
 
