@@ -35,3 +35,4 @@ export type {
   CombinedItem,
   Accumulator
 } from './utils';
+export type { DeepLeaf as StreamFlattenDeepElement } from './flattenDeep';

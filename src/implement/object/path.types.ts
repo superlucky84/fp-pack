@@ -1,6 +1,6 @@
 import type { PathKey } from './pathKey';
 
-type At<T, K extends PathKey> = T extends null | undefined
+export type At<T, K extends PathKey> = T extends null | undefined
   ? undefined
   : T extends readonly (infer U)[]
     ? K extends keyof T
@@ -16,15 +16,20 @@ type At<T, K extends PathKey> = T extends null | undefined
       ? T[K]
       : undefined;
 
-export type PathValue<T, P extends readonly PathKey[], D extends unknown[] = []> = D['length'] extends 8
-  ? unknown
+// The path comes first in PathValue and SetPath: while it is open, the whole type stays open and
+// keeps its name in declaration files (declarations.type-test.ts).
+export type PathValue<T, P extends readonly PathKey[], D extends unknown[] = []> = P extends readonly [
+  infer K extends PathKey,
+  ...infer Rest extends PathKey[]
+]
+  ? D['length'] extends 8
+    ? unknown
+    : PathValue<At<T, K>, Rest, [...D, 0]>
   : number extends P['length']
     ? unknown
-    : P extends readonly [infer K extends PathKey, ...infer Rest extends PathKey[]]
-      ? PathValue<At<T, K>, Rest, [...D, 0]>
-      : T;
+    : T;
 
-type SetKey<T, K extends PathKey, V> = T extends readonly (infer U)[]
+export type SetKey<T, K extends PathKey, V> = T extends readonly (infer U)[]
   ? K extends number | `${number}`
     ? Array<U | V>
     : Omit<T, K> & Record<K, V>
@@ -34,10 +39,15 @@ type SetKey<T, K extends PathKey, V> = T extends readonly (infer U)[]
       ? V[]
       : Record<K, V>;
 
-export type SetPath<T, P extends readonly PathKey[], V, D extends unknown[] = []> = D['length'] extends 8
-  ? unknown
+export type SetPath<T, P extends readonly PathKey[], V, D extends unknown[] = []> = P extends readonly [
+  infer K extends PathKey,
+  ...infer Rest extends PathKey[]
+]
+  ? number extends P['length']
+    ? unknown
+    : D['length'] extends 8
+      ? unknown
+      : SetKey<T, K, SetPath<At<T, K>, Rest, V, [...D, 0]>>
   : number extends P['length']
     ? unknown
-    : P extends readonly [infer K extends PathKey, ...infer Rest extends PathKey[]]
-      ? SetKey<T, K, SetPath<At<T, K>, Rest, V, [...D, 0]>>
-      : V;
+    : V;

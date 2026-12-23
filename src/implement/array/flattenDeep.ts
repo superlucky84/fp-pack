@@ -1,5 +1,6 @@
-type DeepElement<T, D extends unknown[] = []> = D['length'] extends 16 ? unknown
-  : T extends readonly (infer U)[] ? DeepElement<U, [...D, 0]> : T;
+export type DeepElement<T, D extends unknown[] = []> = T extends readonly (infer U)[]
+  ? D['length'] extends 16 ? unknown : DeepElement<U, [...D, 0]>
+  : T;
 
 /** flattenDeep - recursively collect array leaves without changing the input. */
 function flattenDeep<T>(arr: readonly T[]): DeepElement<T>[] {

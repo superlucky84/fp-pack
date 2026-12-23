@@ -1,5 +1,17 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Declaration file checks — 2026-12-23
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| DECL-MT-1 | In an editor, type `First`, `Step` and `Head` in a project that uses fp-pack | Completion offers nothing from fp-pack with exactly that name |
+| DECL-MT-2 | Hover a call of `curry` with six arguments and a call of `mergeDeep` | The type is as readable as in 0.17.3 |
+
+Checked on 2026-12-23 with the language service of TS 5.9.3, not in an editor. DECL-MT-1: no exact
+name; `PipeFirst` and other names that contain the word are offered. DECL-MT-2: `curry` shows
+`CurryVariadic<[a: number, ...], string>` instead of a long conditional type, `mergeDeep` with both
+arguments shows the same as before, and with one argument it shows `DeepMergeRight<...>`.
+
 ## Agent benchmark checks — 2026-12-23 (on hold)
 
 | ID | Check | Pass criterion |

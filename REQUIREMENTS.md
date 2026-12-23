@@ -1,5 +1,24 @@
 # REQUIREMENTS — Inference Usability
 
+## Active fix — declaration files of libraries (2026-12-23)
+
+Found while testing 0.17.3: a library that exports a generic function around a pipe cannot be
+built with `declaration: true`.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| DECL-01 | A project with `declaration: true` can export generic functions and saved helpers that use fp-pack, without an annotation, on TS 5.9, 6.0 and 7.0 and with Bundler, Node16 and NodeNext | `declarations.type-test.ts` in `check-packed-pipe.mjs` |
+| DECL-02 | A call through the written declaration file has the type that a call to the source has; no part of it is cut to `any` | `declarations.use.type-test.ts`, compiled with both in `check-packed-pipe.mjs` |
+| DECL-03 | A type that a module exports later cannot be forgotten | `publicTypes.test.ts` |
+| DECL-04 | Calls keep the result types of 0.17.3, except the ones in the CHANGELOG; the runtime files are unchanged | type tests; generated calls and `dist` compared with 0.17.3 |
+| DECL-05 | A written type is short enough to read quickly: no export takes 20,000 characters, except an object that holds whole pipes | `check-packed-pipe.mjs` |
+
+TS 5.4 is not part of the packed check, which stops there at eight older type tests. The files
+of DECL-01 and DECL-02 were compiled with it by hand on 2026-12-23 and pass.
+
+Known limit: TypeScript 5 and 6 cannot write an object with both `pipeSideEffect` and
+`pipeAsyncSideEffect` (TS7056). The same was true for 0.15.0.
+
 ## Active feature — agent check with Claude (2026-12-23)
 
 Owner decision: there are no API keys and no budget for the comparison below, so it is on hold.

@@ -3,13 +3,13 @@ import { awaitValue, isAsyncInput, isIterable } from './utils';
 import toAsync from './toAsync';
 
 /** flattenDeep - lazily flatten nested iterables */
-type DeepLeaf<T, Depth extends unknown[] = []> = Depth['length'] extends 16
-  ? unknown
-  : T extends string
-    ? T
-    : T extends Iterable<infer Item>
-      ? DeepLeaf<Item, [...Depth, 0]>
-      : T;
+export type DeepLeaf<T, Depth extends unknown[] = []> = T extends string
+  ? T
+  : T extends Iterable<infer Item>
+    ? Depth['length'] extends 16
+      ? unknown
+      : DeepLeaf<Item, [...Depth, 0]>
+    : T;
 function flattenDeep<I extends AnyIterableInput<unknown>>(iterable: I): IteratorResultFor<I, DeepLeaf<InputItem<I>>>;
 function flattenDeep(iterable: AnyIterableInput<unknown>): any {
   const walkSync = function* (value: unknown): IterableIterator<unknown> {

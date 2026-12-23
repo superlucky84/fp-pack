@@ -51,7 +51,7 @@ export function matchSideEffect(result: unknown, handlers: MatchHandlers<any, un
   return result instanceof SideEffect ? handlers.effect(result) : handlers.value(result);
 }
 
-type RunResult<T> = T extends SideEffect<infer R>
+export type RunResult<T> = T extends SideEffect<infer R>
   ? R
   : T extends PromiseLike<infer V>
     ? Promise<Awaited<RunResult<Awaited<V>>>>

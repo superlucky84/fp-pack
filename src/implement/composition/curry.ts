@@ -37,13 +37,11 @@ export type Curry5<Fn> = Fn extends (a: infer A, b: infer B, c: infer C, d: infe
     }
   : never;
 
-type CurryVariadic<Fn extends (...args: any[]) => any> = Fn extends (...args: infer P) => infer R
-  ? <T extends any[]>(
-      ...args: T
-    ) => T extends P ? R : P extends [...T, ...infer Rest] ? CurryVariadic<(...args: Rest) => R> : never
-  : never;
+export type CurryVariadic<P extends any[], R> = <T extends any[]>(
+  ...args: T
+) => T extends P ? R : P extends [...T, ...infer Rest] ? CurryVariadic<Rest, R> : never;
 
-type CurryByArity<Fn extends (...args: any[]) => any> = Parameters<Fn>['length'] extends 2
+export type Curried<Fn extends (...args: any[]) => any> = Parameters<Fn>['length'] extends 2
   ? Curry2<Fn>
   : Parameters<Fn>['length'] extends 3
     ? Curry3<Fn>
@@ -51,9 +49,9 @@ type CurryByArity<Fn extends (...args: any[]) => any> = Parameters<Fn>['length']
       ? Curry4<Fn>
       : Parameters<Fn>['length'] extends 5
         ? Curry5<Fn>
-        : CurryVariadic<Fn>;
-
-export type Curried<Fn extends (...args: any[]) => any> = CurryByArity<Fn>;
+        : Fn extends (...args: infer P) => infer R
+          ? CurryVariadic<P, R>
+          : never;
 
 function curry<Fn extends (...args: any[]) => any>(fn: Fn): Curried<Fn>;
 

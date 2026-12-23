@@ -31,3 +31,4 @@ export { default as init } from './init';
 export { default as range } from './range';
 export { default as partition } from './partition';
 export { default as flattenDeep } from './flattenDeep';
+export type { DeepElement as FlattenDeepElement } from './flattenDeep';
