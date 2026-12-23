@@ -27,6 +27,13 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 | CMP-MT-1 | README on GitHub and on npm | Table, folded versions and links to `examples/order-workflow` work |
 | CMP-MT-2 | Home page EN and KO, desktop and phone, dark mode | Code, table and folded versions are readable; the text reads naturally |
 
+## Release 0.17.4 checks — 2026-12-23
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| REL-MT-12 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.17.4 with provenance; tag `fp-pack@0.17.4` exists |
+| REL-MT-13 | In a new project with `declaration: true`, install 0.17.4 and export `<T extends { id: number }>(item: T) => pipe(item, (v) => v.id)` | `tsc` writes the declaration file without an error |
+
 ## Release 0.17.3 checks — 2026-12-23
 
 | ID | Check | Pass criterion |

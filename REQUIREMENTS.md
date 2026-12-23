@@ -1,6 +1,6 @@
 # REQUIREMENTS — Inference Usability
 
-## Active fix — declaration files of libraries (2026-12-23)
+## Fix — declaration files of libraries (2026-12-23)
 
 Found while testing 0.17.3: a library that exports a generic function around a pipe cannot be
 built with `declaration: true`.
@@ -86,7 +86,16 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.17.3 (2026-12-23)
+## Active release — 0.17.4 (2026-12-23)
+
+Owner decision: release the declaration fix on its own, because libraries that export generic
+functions around a pipe cannot be built since 0.17.0.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-11 | Version 0.17.4 in package.json and CHANGELOG; the JavaScript files in the package are those of 0.17.3 | release:check; comparison of the two packages |
+
+## Release — 0.17.3 (2026-12-23)
 
 Owner decision: bring the corrected skill and the new README to npm before any work on the
 error messages.
