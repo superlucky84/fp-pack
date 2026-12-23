@@ -1,0 +1,23 @@
+{
+  "name": "agent-benchmark",
+  "private": true,
+  "type": "module",
+  "description": "Workflows that coding agents write with fp-pack, and a program that grades them",
+  "scripts": {
+    "test": "node test.mjs",
+    "prompts": "node prompt.mjs",
+    "repairs": "node mistakes.mjs",
+    "grade": "node grade.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "fp-pack": "0.17.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

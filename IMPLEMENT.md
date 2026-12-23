@@ -1,8 +1,138 @@
 # IMPLEMENT — Inference Usability
 
+## Active feature — agent check with Claude (2026-12-23)
+
+Branch `feat/agent-benchmark`, in place of part 4 of issue #9. Code: `research/agent-benchmark/`.
+
+### CHECK Phase 1 — Tasks and grader: done
+
+Refs: CHECK-03, CHECK-04, CHECK-05, CHECK-DC-3, CHECK-DC-4, CHECK-DC-5
+
+- [x] Six specifications, services, tests and fp-pack reference solutions.
+- [x] Grader: type check, injected failures, pipe choice, casts, review size.
+- [x] Tests: references pass; an empty answer fails; every planted mistake is found.
+
+Files:
+- `research/agent-benchmark/`
+
+Evidence: `npm test` in that folder: 24 tests before the first answer, 33 now.
+
+### CHECK Phase 2 — Answers and report: done
+
+Refs: CHECK-01, CHECK-02, CHECK-06, CHECK-DC-1, CHECK-DC-2, CHECK-DC-6, CHECK-DC-7
+
+- [x] 6 tasks x 2 models: 12 first answers.
+- [x] 6 planted mistakes, repaired by Haiku with and without the skill: 12 answers.
+- [x] Read every answer next to its grade. Report, and one change to the skill.
+- [x] Review of PR 15: skill text, three faults of the grader, two claims of the report. All 24
+  answers graded again, same grades.
+
+Files:
+- `research/agent-benchmark/`
+- `skills/fp-pack/SKILL.md`
+- `skills/fp-pack/constraints/troubleshooting.md`
+- `src/implement/composition/pipeDiagnostics.test.ts`
+
+Result: `research/agent-benchmark/results/2026-12-23/README.md`. With the skill, 18 of 18 answers
+compile and work, and all 13 that had to choose a pipe chose the right one. Without it, 6 of 6
+repairs work and 2 of 6 keep fp-pack.
+
+Handoff:
+
+- done: check with Claude, report, skill.
+- next: the owner decides whether to try to show the `PipeError` text also when a step is a lambda
+  without a parameter type (AX-DC-3). Merge of this branch.
+- blocked: nothing.
+
+## Feature on hold — agent benchmark (2026-12-23): designed, needs API keys
+
+Part 4 of issue #9 as the issue describes it. On hold: no API keys and no budget. Phases 1 to 4
+cost nothing; phases 5 and 6 call paid APIs and each needs the owner's yes. Tasks and grader of
+the check above can be the start of phases 1 and 2.
+
+### BENCH Phase 1 — Tasks and reference solutions: planned
+
+Refs: BENCH-01, BENCH-07, BENCH-DC-7, BENCH-DC-8, BENCH-DC-10
+
+Entry: the owner agrees with the design. The prompt builder also needs BENCH-DC-1.
+
+- [ ] Specification, `services.ts` and hidden tests for W1 to W6.
+- [ ] One reference solution per task and style (24), each in the style of the library's own guide.
+- [ ] Prompt builder; a snapshot shows that only the style paragraph and the guide differ.
+
+Tests: all 24 reference solutions pass the type check and the tests.
+Exit: no task needs knowledge that its specification does not state.
+
+### BENCH Phase 2 — Grader and report: planned
+
+Refs: BENCH-02, BENCH-03, BENCH-04, BENCH-05, BENCH-06, BENCH-11, BENCH-DC-6, BENCH-DC-9
+
+Entry: phase 1.
+
+- [ ] Type check, tests, fault injection, style check, review size.
+- [ ] Table per model and per style, with intervals and the number of excluded answers.
+
+Tests: BENCH-T1 to BENCH-T4, on reference solutions and on copies with one planted mistake
+(swallowed failure, wrong code, escaped rejection, cast, wrong pipe).
+Exit: every planted mistake is found and no reference solution is marked.
+
+### BENCH Phase 3 — Asking the models: planned
+
+Refs: BENCH-01, BENCH-05, BENCH-10, BENCH-DC-2, BENCH-DC-5
+
+Entry: phase 2; BENCH-DC-2 is decided.
+
+- [ ] One adapter per company; raw answer, usage, served model and stop reason are saved.
+- [ ] `--dry-run` prints the number of requests and the estimated price; a spending limit stops
+  the run; an interrupted run continues where it stopped.
+
+Tests: against a local fake server only.
+Exit: a full dry run, no request sent.
+
+### BENCH Phase 4 — Test hardening: planned
+
+Refs: BENCH-03, BENCH-09, BENCH-DC-9
+
+Entry: phase 3.
+
+- [ ] Empty, cut off, refused and unparseable answers; an endless loop; an answer that writes
+  files, reads the environment or uses the network.
+- [ ] An empty answer fails everything; the reference solutions pass everything.
+
+Exit: `grade` gives the same table twice, without a key and without network.
+
+### BENCH Phase 5 — Pilot (paid): planned
+
+Refs: BENCH-08, BENCH-10, BENCH-DC-3
+
+Entry: the owner's yes to the estimate; API keys.
+
+- [ ] 2 tasks x 4 styles x 1 repetition for each model (about $2 to $10 in total).
+- [ ] Read all answers. Replace the assumed token numbers with the measured ones. If nearly
+  everything passes, make the tasks harder and repeat. Pilot answers are not part of the result.
+
+Exit: tasks, prompts and metrics are final and committed.
+
+### BENCH Phase 6 — Integration test, full run and report (paid): planned
+
+Refs: BENCH-02, BENCH-08, BENCH-09, BENCH-11, BENCH-DC-3, BENCH-DC-4, BENCH-MT-1, BENCH-MT-2
+
+Entry: phase 5; the owner's yes to the new estimate.
+
+- [ ] Full run, report in `research/agent-benchmark/README.md`.
+- [ ] Grade the saved answers again from a clean clone.
+
+Exit: both tables are identical; the owner has read the report.
+
+On hold:
+
+- done: requirements, design proposal, price estimate.
+- next, once there are API keys: BENCH-DC-1, then BENCH-DC-2 to BENCH-DC-4, one at a time.
+- blocked: API keys and budget.
+
 ## Active feature — error pipeline comparison (2026-12-22)
 
-Branch `feat/readme-comparison`, part 3 of issue #9. Part 4 (agent benchmark) has not started.
+Branch `feat/readme-comparison`, part 3 of issue #9. Merged on 2026-12-23 (PR 14).
 
 1. [x] **CMP Phase 1 — Four versions.** `examples/order-workflow` with neverthrow 8.2.0 and
    Effect 4.2.1. Gate: CMP-01, CMP-05.
