@@ -61,6 +61,8 @@ export const mergedDeep = <T extends HasId>(x: T) => mergeDeep(x, { a: { b: 1 } 
 export const mergedDeepBoth = <A extends object, B extends object>(a: A, b: B) => mergeDeep(a, b);
 export const mergedInPipe = <T extends HasId>(x: T) => pipe(x, merge({ a: 1 }));
 export const mergedDeepInPipe = <T extends HasId>(x: T) => pipe(x, mergeDeep({ a: { b: 1 } }));
+export const mergedDeepTwiceInPipe = <T extends HasId>(x: T) =>
+  pipe(x, mergeDeep({ a: { b: 1 } }), mergeDeep({ c: { d: 1 } }));
 export const mergedTwice = <T extends HasId>(x: T) => mergeDeep(mergeDeep(x, { a: { b: 1 } }), { c: 1 });
 export const pathOf = <T extends { a: { b: number } }>(x: T) => path(['a', 'b'], x);
 export const pathOrOf = <T extends { a: { b: number } }>(x: T) => pathOr(0, ['a', 'b'], x);

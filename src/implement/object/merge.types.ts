@@ -9,7 +9,8 @@ type MergeObjects<L, R> = Simplify<
 >;
 
 // One name for each side: when only one of them is known, the rest keeps a name in declaration
-// files (declarations.type-test.ts).
+// files. Without it, two `mergeDeep` steps in a pipe take 100,000 characters there
+// (scripts/check-packed-pipe.mjs).
 export type MergeResult<L, R> = L extends unknown ? MergeRight<L, R> : never;
 export type MergeRight<L, R> = R extends unknown ? MergeObjects<L, R> : never;
 

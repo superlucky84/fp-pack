@@ -59,6 +59,7 @@ export const results = {
   mergedDeepBoth: api.mergedDeepBoth(nested, { a: { b: 'text' } }),
   mergedInPipe: api.mergedInPipe(item),
   mergedDeepInPipe: api.mergedDeepInPipe(nested),
+  mergedDeepTwiceInPipe: api.mergedDeepTwiceInPipe(nested),
   mergedTwice: api.mergedTwice(nested),
   pathOf: api.pathOf(nested),
   pathOrOf: api.pathOrOf(nested),

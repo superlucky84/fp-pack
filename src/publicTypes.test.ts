@@ -24,15 +24,17 @@ it.each([
   { entry: 'src/stream/index.ts', modules: 'src/stream/' },
 ])('$entry exports every type that a module in $modules exports', ({ entry, modules }) => {
   const publicTypes = new Set(typesOf(program.getSourceFile(join(root, entry))!));
-  const hidden = program
+  const files = program
     .getSourceFiles()
-    .filter((file) => file.fileName.startsWith(join(root, modules)))
-    .flatMap((file) =>
-      typesOf(file)
-        .filter((symbol) => !publicTypes.has(symbol))
-        .map((symbol) => `${relative(root, file.fileName)}: ${symbol.name}`)
-    );
+    .map((file) => ({ file, path: relative(root, file.fileName).replaceAll('\\', '/') }))
+    .filter(({ path }) => path.startsWith(modules));
+  const hidden = files.flatMap(({ file, path }) =>
+    typesOf(file)
+      .filter((symbol) => !publicTypes.has(symbol))
+      .map((symbol) => `${path}: ${symbol.name}`)
+  );
 
+  expect(files.length).toBeGreaterThan(20);
   expect(publicTypes.size).toBeGreaterThan(10);
   expect(hidden).toEqual([]);
 });

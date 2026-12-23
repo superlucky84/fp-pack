@@ -41,8 +41,9 @@ flattenDeep([1, [2, [3, 4], 5], [[6]]]);
 
     <CodeBlock
       language="typescript"
-      code={`type DeepElement<T, D extends unknown[] = []> = D['length'] extends 16 ? unknown
-  : T extends readonly (infer U)[] ? DeepElement<U, [...D, 0]> : T;
+      code={`type DeepElement<T, D extends unknown[] = []> = T extends readonly (infer U)[]
+  ? D['length'] extends 16 ? unknown : DeepElement<U, [...D, 0]>
+  : T;
 function flattenDeep<T>(arr: readonly T[]): DeepElement<T>[];`}
     />
 

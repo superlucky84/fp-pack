@@ -39,10 +39,35 @@ compared with 0.17.3: the results differ only for eight keys and sixteen levels 
 `curry` call that still waits for arguments is written as `CurryVariadic`. All 156 JavaScript files in
 `dist` are identical. Type instantiations without the new tests: 433,049 to 436,399 (+0.8%).
 
+### DECL Phase 2 — Review fixes: done
+
+Refs: DECL-01, DECL-03, DECL-05, DECL-DC-4
+
+- [x] The type on the `flattenDeep` pages (EN/KO) is the one in the source again.
+- [x] The packed check fails when a written type gets too long. Undoing the alias for each side of
+  `merge` passed every check before.
+- [x] The guard for public types finds its files on Windows too, and fails when it finds none.
+- [x] TS 5.4 is described as checked by hand; editor checks recorded.
+
+Files:
+- `docs/src/pages/FlattenDeep.tsx`
+- `docs/src/pages/FlattenDeep_ko.tsx`
+- `scripts/check-packed-pipe.mjs`
+- `src/publicTypes.test.ts`
+- `src/implement/object/merge.types.ts`
+- `src/implement/composition/declarations.type-test.ts`
+- `src/implement/composition/declarations.use.type-test.ts`
+
+Evidence: with the old `merge` types the packed check now fails ("The written type of
+mergedDeepInPipe has 31140 characters"). 575 tests, the packed consumer on TS 5.9.3, 6.0.3 and
+7.0.2, docs lint and build pass; the two files on TS 5.4 by hand. The runtime files are still those
+of 0.17.3. The review also exported all 157 public functions from declaration builds on four
+versions, and compared 53 generic function bodies and unusual inputs with 0.17.3: same errors.
+
 Handoff:
 
-- done: code, tests, documents.
-- next: review, then the owner decides about the pull request and the release.
+- done: code, tests, documents, review.
+- next: the owner decides about the pull request and the release.
 - blocked: nothing.
 
 ## Active feature — agent check with Claude (2026-12-23)

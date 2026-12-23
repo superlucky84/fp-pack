@@ -149,6 +149,12 @@ try {
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.json')]);
     const written = readFileSync(join(consumer, `declarations/${inferred}.d.ts`), 'utf8');
     assert.ok(!written.includes('/*elided*/'), 'TypeScript cut a recursive type and wrote `any`; export the type');
+    // A type that lost its name is written out in full, and reading that can take many seconds.
+    // `tools` holds the signatures of whole pipes.
+    for (const declaration of written.split('export declare ')) {
+      const [, name] = declaration.split(/\W/);
+      assert.ok(name === 'tools' || declaration.length < 20_000, `The written type of ${name} has ${declaration.length} characters`);
+    }
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.compare.json')]);
     for (const module of nodeModules) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.${module}.json`)]);
     console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer (Bundler, Node16, NodeNext) + declaration emit passed (${exampleCount} documentation examples)`);
