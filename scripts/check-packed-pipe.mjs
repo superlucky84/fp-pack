@@ -12,17 +12,19 @@ const run = (command, args, cwd = consumer) => execFileSync(command, args, { cwd
 try {
   // The publish dry run propagates npm_config_dry_run to child processes.
   // This local-only smoke test still needs a real tarball and installation.
-  const packed = JSON.parse(run('npm', ['pack', '--dry-run=false', '--json', '--pack-destination', consumer], root));
+  // npm 12 returns an object keyed by package name, older versions an array.
+  const [packed] = Object.values(JSON.parse(run('npm', ['pack', '--dry-run=false', '--json', '--pack-destination', consumer], root)));
   const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  assert.equal(packed[0].version, metadata.version);
-  const files = new Set(packed[0].files.map(file => file.path));
+  assert.equal(packed.version, metadata.version);
+  const files = new Set(packed.files.map(file => file.path));
+  const exportedPaths = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(exportedPaths);
   for (const path of [
     'CHANGELOG.md', 'dist/fp-pack.umd.js', 'dist/fp-pack-stream.umd.js',
-    ...Object.values(metadata.exports).flatMap(entry => Object.values(entry)).flatMap(condition => Object.values(condition)).map(path => path.replace(/^\.\//, '')),
+    ...exportedPaths(metadata.exports).map(path => path.replace(/^\.\//, '')),
   ]) assert.ok(files.has(path), `Missing published file: ${path}`);
   assert.ok(![...files].some(path => path.startsWith('dist/') && path.includes('.type-test.')), 'Type-test declarations leaked into dist');
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-  run('npm', ['install', '--dry-run=false', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(consumer, packed[0].filename)]);
+  run('npm', ['install', '--dry-run=false', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(consumer, packed.filename)]);
   const installed = join(consumer, 'node_modules/fp-pack');
   assert.equal(JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')).version, metadata.version);
   for (const path of ['dist/skills/fp-pack/SKILL.md', 'dist/ai-addons/fp-pack-agent-addon.md']) {
@@ -97,7 +99,10 @@ try {
   const nodeModules = ['Node16', 'NodeNext'];
   for (const module of nodeModules) {
     writeFileSync(join(consumer, `tsconfig.${module}.json`), JSON.stringify({
-      compilerOptions: { target: 'ES2022', module, strict: true, noEmit: true, types: [] }, files: nodeFiles,
+      compilerOptions: {
+        target: 'ES2022', module, strict: true,
+        declaration: true, emitDeclarationOnly: true, exactOptionalPropertyTypes: true, types: [], outDir: `./declarations-${module}`,
+      }, files: nodeFiles,
     }));
   }
   const compilers = [join(root, 'node_modules/typescript/bin/tsc'), ...process.argv.slice(2).map(p => resolve(p))];
