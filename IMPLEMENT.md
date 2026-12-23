@@ -21,7 +21,8 @@ Evidence: `npm test` in that folder, 24 tests, before the first answer.
 
 Refs: CHECK-01, CHECK-02, CHECK-06, CHECK-DC-1, CHECK-DC-2
 
-- [ ] 6 tasks x 2 models; a second turn for answers that do not compile.
+- [x] 6 tasks x 2 models: 12 first answers.
+- [ ] 6 planted mistakes, repaired by Haiku with the output of `tsc` only.
 - [ ] Read every answer next to its grade. Report, and changes to the skill where they help.
 
 ## Feature on hold — agent benchmark (2026-12-23): designed, needs API keys

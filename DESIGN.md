@@ -18,6 +18,10 @@
   grader asks TypeScript whether a step returns a Promise and whether one can return a
   `SideEffect`, and reads the decision table with that. Validate CHECK-04.
 
+- [x] **CHECK-DC-6 — Repairs are tested with planted mistakes.** All first answers compiled, so
+  there was nothing to repair. Each reference solution gets one typical mistake, and Haiku sees the
+  file, the specification and the output of `tsc`, but not the skill. Validate CHECK-02.
+
 ## Agent benchmark design — 2026-12-23: proposal, on hold
 
 On hold since the owner's decision of 2026-12-23: no API keys and no budget. The open decisions

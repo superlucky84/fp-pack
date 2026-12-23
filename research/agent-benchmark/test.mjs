@@ -5,7 +5,8 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { grade } from './grade.mjs';
-import { TASKS, prompt, read } from './prompt.mjs';
+import { mistakes } from './mistakes.mjs';
+import { TASKS, prompt, read, repairPrompt } from './prompt.mjs';
 
 const reference = (task) => read('tasks', task, 'reference.ts');
 const change = (task, before, after) => {
@@ -27,6 +28,15 @@ for (const task of TASKS) {
     const text = prompt(task);
     assert.ok(text.includes('## Golden Path') && text.includes('export declare function'));
     assert.ok(!/world|calls\.push|{{/.test(text));
+  });
+}
+
+for (const task of TASKS) {
+  test(`${task}: the planted mistake is a compile error, and the repair prompt has no guide`, async () => {
+    const result = await graded(task, mistakes[task]());
+    assert.deepEqual([result.compiles, result.works], [false, false]);
+    const text = repairPrompt(task, mistakes[task](), result.errors);
+    assert.ok(text.includes('error TS') && !/Golden Path|{{|world/.test(text));
   });
 }
 

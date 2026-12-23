@@ -7,12 +7,15 @@ const here = import.meta.dirname;
 export const TASKS = ['refund', 'booking', 'contacts', 'quote', 'plan', 'report'];
 export const read = (...parts) => readFileSync(resolve(here, ...parts), 'utf8');
 
-export function prompt(task) {
+function declarationsOf(task) {
   const services = ts.transpileDeclaration(read('tasks', task, 'services.ts'), {
     fileName: 'services.ts',
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   });
-  const declarations = services.outputText.replace(/^import .*\n/gm, '').trim();
+  return services.outputText.replace(/^import .*\n/gm, '').trim();
+}
+
+export function prompt(task) {
   const current = task === 'plan' ? read('tasks', task, 'current.ts').trim() : '';
   const spec = read('tasks', task, 'spec.md').replace('{{current}}', () => current).trim();
   const { version } = JSON.parse(read('node_modules/fp-pack/package.json'));
@@ -33,12 +36,47 @@ ${spec}
 This file exists. Do not change it. These are its declarations:
 
 \`\`\`ts
-${declarations}
+${declarationsOf(task)}
 \`\`\`
 
 ## Guide of fp-pack
 
 ${read('node_modules/fp-pack/dist/skills/fp-pack/SKILL.md').trim()}
+`;
+}
+
+/** Asks for a repair with nothing but the compiler output: no guide, no hint at the mistake. */
+export function repairPrompt(task, source, errors) {
+  const spec = read('tasks', task, 'spec.md').split('This is the current')[0].trim();
+  return `# Your task
+
+\`solution.ts\` does not compile. Write it again so that it compiles with TypeScript 5.9 in \`strict\` mode
+and does what the specification says. Import only from \`fp-pack\`, \`fp-pack/stream\` and
+\`./services.ts\`.
+
+## Output of tsc
+
+\`\`\`
+${errors.join('\n')}
+\`\`\`
+
+## solution.ts
+
+\`\`\`ts
+${source.trim()}
+\`\`\`
+
+## Specification
+
+${spec}
+
+## services.ts
+
+Do not change this file. These are its declarations:
+
+\`\`\`ts
+${declarationsOf(task)}
+\`\`\`
 `;
 }
 

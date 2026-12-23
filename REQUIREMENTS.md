@@ -9,7 +9,7 @@ of the three success criteria of [issue #9](https://github.com/superlucky84/fp-p
 | ID | Requirement | Validation |
 |---|---|---|
 | CHECK-01 | It shows whether agents choose the pipe that the decision table names | type-aware check of every pipe call in the answers |
-| CHECK-02 | It shows whether an answer with type errors is right after one round of compiler output | second turn with the output of `tsc` only |
+| CHECK-02 | It shows whether an answer with type errors is right after one round of compiler output | the output of `tsc` for a file that does not compile, without the skill |
 | CHECK-03 | It shows failures that an answer hides or lets escape, also when it compiles | injected failures |
 | CHECK-04 | The grader is right before a model is asked | reference solutions pass; planted mistakes are found |
 | CHECK-05 | Every answer is saved and can be graded again without a model | `npm run grade` |
