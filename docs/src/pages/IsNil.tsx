@@ -74,6 +74,34 @@ const cleaned = values.filter(v => !isNil(v));
 // ['ok', 'hi']`}
     />
 
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      In pipelines
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      <code>isNil</code> is a type guard. After an early exit or a default value, the next step gets the value without <code>null</code> and <code>undefined</code>.
+    </p>
+
+    {/* inference-usability: isNil narrows the next step */}
+    <CodeBlock
+      language="typescript"
+      code={`import { isNil, pipe, when } from 'fp-pack';
+import { pipeSideEffect, runPipeResult, SideEffect } from 'fp-pack';
+
+type Post = { id: string; title: string };
+declare const findPost: (id: string) => Post | null;
+declare const nickname: string | null;
+
+const title = pipeSideEffect(
+  findPost('1'),
+  when(isNil, () => SideEffect.of(() => 'No post')),
+  (post) => post.title.trim() // post is a Post here
+);
+const text: string = runPipeResult(title);
+
+const name: string = pipe(nickname, when(isNil, () => 'anonymous'));`}
+    />
+
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
       Looking for emptiness checks? See{' '}
       <a

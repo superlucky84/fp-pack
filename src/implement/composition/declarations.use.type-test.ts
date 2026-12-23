@@ -90,6 +90,8 @@ export const results = {
   withName: api.withName(item),
   orAnonymous: [api.orAnonymous(maybeName), api.orAnonymous(1)],
   orNo: api.orNo(items),
+  guardedName: [api.guardedName(maybeName), api.guardedName(1)],
+  onlyList: [api.onlyList(item), api.onlyList(['a'])],
   isOne: api.isOne(1),
   readName: api.readName(user),
   setName: api.setName({ user: { profile: { names: [{ first: 'a', last: 'b' }] } } }),

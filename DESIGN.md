@@ -5,7 +5,8 @@
 - [x] **PRED-DC-1 — Fix the predicates, not the helpers.** `(value: any) => boolean` is a candidate
   for the helper's `T`, and `any` wins over the type that the pipe expects. `unknown` in its place
   is loud but no better: `T` becomes `unknown`. A generic predicate, `<T>(value: T) => boolean`,
-  gives no candidate, so `T` comes from the pipe. All nine helpers are fixed by this. Validate
+  gives no candidate, so `T` comes from the pipe. All ten helpers are fixed by this; only `guard`
+  needs a signature of its own for the use without a pipe (PRED-DC-12). Validate
   PRED-01.
 - [x] **PRED-DC-2 — Only `isNil` becomes a type guard.** It is true for exactly `null` and
   `undefined`, so both sides are known. An empty array has the type of a full one, `isType` takes any
@@ -15,11 +16,11 @@
   `isNil(x) ? 0 : x.foo` would stop compiling. That code is common, so `Nil<T>` treats `any`
   separately. A guard without T, `value is null | undefined`, was tried too: T then grows by
   `undefined` in `when` and `unless`. Validate PRED-04.
-- [x] **PRED-DC-4 — `when` returns `Exclude<T, S> | R`, `unless` returns `S | R`.** A guard that says
-  no excludes S, the rule that TypeScript uses for `else` and `ifElse` for its third argument. When
-  the callback returns a T, the overload now infers R as well, so `when(isNil, () => 'anon')` on
-  `string | null` is `string`. Without a type guard the result is still T. Since TypeScript 5.5
-  `(v) => v === 's'` is a type guard as well. Validate PRED-03.
+- [x] **PRED-DC-4 — `when` returns `Exclude<T, S> | R`, `unless` the part of T that S names, `| R`
+  (PRED-DC-11).** A guard that says no excludes S, the rule that TypeScript uses for `else` and
+  `ifElse` for its third argument. When the callback returns a T, the overload now infers R as well,
+  so `when(isNil, () => 'anon')` on `string | null` is `string`. Without a type guard the result is
+  still T. Since TypeScript 5.5 `(v) => v === 's'` is a type guard as well. Validate PRED-03.
 - [x] **PRED-DC-5 — A callback does not decide T.** Its parameter is not an inference site any more
   (`Given`). In `unless(isNil, (v: Post) => v.title)` T became `Post`, and the step then rejected
   `Post | null`. `NoInfer` does the same, but stays visible as `NoInfer<Post>` in the result of a
@@ -45,6 +46,19 @@
   called. 0.17.4 has this too, for a generic predicate of your own; with PRED-DC-1 the predicates of
   fp-pack would show it. `InputKeysOf<F>` gives the same answer and is always resolved.
   Validate PRED-08.
+- [x] **PRED-DC-11 — `unless` keeps the types of the value when a guard names more.** `Array.isArray`
+  names `any[]`, and a guard for `Record<string, unknown>` accepts a `Post`. The first version returned
+  that S, so `unless(Array.isArray, (v) => [v], x)` on `string | string[]` became `any[]`, which 0.17.4
+  did not do. `Narrowed<T, S>` follows the rule of TypeScript: the members of T that S names, and
+  `T & S` when it names none, for example a guard for a brand. Two differences. An `any[]` counts as
+  `readonly unknown[]`, so that a `readonly string[]` stays what it is. And when S names one member, an
+  object type beside it stays as `T & S`: TypeScript does not find an interface assignable to
+  `Record<string, unknown>` and drops it, but at runtime the guard accepts it. The parameter of the
+  callback in `when` and `ifElse` is still S, as in 0.17.4. Validate PRED-01/PRED-05.
+- [x] **PRED-DC-12 — `guard` has a signature for a predicate without a type.** Its default value must be
+  a T, and in `const orAnon = guard(complement(isNil), 'anon')` nothing names T. The new signature
+  returns `<V>(value: V) => V | D`. It applies only while T is unknown: in a pipe the default must fit
+  the value, as before. Validate PRED-01/PRED-05.
 - [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
   on the `any` can get new compile errors.
 

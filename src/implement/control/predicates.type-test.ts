@@ -6,6 +6,7 @@ import {
   equals,
   filter,
   find,
+  guard,
   hasPath,
   ifElse,
   isEmpty,
@@ -16,11 +17,11 @@ import {
   pipe,
   pipeAsyncSideEffect,
   pipeSideEffect,
-  SideEffect,
   takeWhile,
   tap,
   unless,
   when,
+  SideEffect,
 } from '../../index';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -393,3 +394,130 @@ export type OneByOne = Expect<Equal<typeof oneByOne, unknown>>;
 declare const size: Size;
 export const inferredGuard = pipe(size, when((v) => v === 's', () => 'm'), (v) => v);
 export type InferredGuard = Expect<Equal<typeof inferredGuard, 'm'>>;
+
+// PRED-05: a type guard can name more than the value can be. The result keeps the types of the value.
+interface Shape { size: number }
+declare const isRecord: (value: unknown) => value is Record<string, unknown>;
+declare const isObject: (value: unknown) => value is object;
+declare const isString: (value: unknown) => value is string;
+declare const isError: (value: unknown) => value is Error;
+declare const textOrList: string | string[];
+declare const textOrFrozen: string | readonly string[];
+declare const sizeOrNumber: Size | number;
+declare const postOrError: Post | Error;
+declare const itemOrPosts: Post | Post[];
+declare const shapeOrPost: Shape | Post | string;
+export const wideGuards = {
+  list: unless(Array.isArray, (v) => [v], textOrList),
+  listSame: unless(Array.isArray, () => null, itemOrPosts),
+  listInPipe: pipe(textOrList, unless((v) => Array.isArray(v), (v) => [v]), (v) => v),
+  record: unless(isRecord, () => null, maybePost),
+  recordInPipe: pipe(maybePost, unless((v) => isRecord(v), () => null), (v) => v),
+  object: unless(isObject, () => null, maybePost),
+  text: unless(isString, () => null, maybeSize),
+  textOrNumber: unless(isString, (v) => v, sizeOrNumber),
+  error: unless(isError, () => 0, postOrError),
+  notGuarded: unless(isString, () => 0, maybePost),
+  interface: unless(isRecord, () => null, shapeOrPost),
+};
+export type WideGuards = Expect<
+  Equal<
+    typeof wideGuards,
+    {
+      list: string[];
+      listSame: Post[] | null;
+      listInPipe: string[];
+      record: Post | null;
+      recordInPipe: Post | null;
+      object: Post | null;
+      text: Size | null;
+      textOrNumber: Size | number;
+      error: number | Error;
+      notGuarded: number | (Post & string);
+      interface: Post | (Shape & Record<string, unknown>) | null;
+    }
+  >
+>;
+// No any[] from Array.isArray, also where it cannot name the array: a readonly one, or unknown.
+declare const isBranded: (value: unknown) => value is { brand: 'id' };
+declare const textOrDate: string | Date;
+declare const isSizeOrZero: (value: unknown) => value is Size | 0;
+export const wideLists = {
+  readonly: unless(Array.isArray, () => null, textOrFrozen),
+  unknown: unless(Array.isArray, () => null, something),
+  noList: unless(Array.isArray, () => null, maybePost)?.id,
+  brand: unless(isBranded, () => null, 'a' as string),
+  brandOrDate: unless(isBranded, () => null, textOrDate),
+  literal: unless(isSizeOrZero, () => null, maybeName),
+};
+export type WideLists = Expect<
+  Equal<
+    typeof wideLists,
+    {
+      readonly: readonly string[] | null;
+      unknown: readonly unknown[] | null;
+      noList: string | undefined;
+      brand: (string & { brand: 'id' }) | null;
+      brandOrDate: ((string | Date) & { brand: 'id' }) | null;
+      literal: Size | null;
+    }
+  >
+>;
+export const wideInGeneric = <T extends Post>(x: T | null) => unless(isRecord, () => null, x);
+export const wideInGenericCall = wideInGeneric(maybePost);
+export type WideInGenericCall = Expect<Equal<typeof wideInGenericCall, Post | null>>;
+
+// PRED-01: guard takes a predicate too, and a default value.
+export const guards = {
+  pipe: pipe(maybeName, guard(complement(isNil), 'anon'), (v) => v),
+  pipeEmpty: pipe(posts, guard(complement(isEmpty), [{ id: '0', title: '' }]), (v) => v),
+  valueLast: guard(complement(isNil), 'anon', maybeName),
+  saved: guard(complement(isNil), 'anon')(maybeName),
+  savedEmpty: guard(complement(isEmpty), [0])([1]),
+  savedType: guard(isType('string'), 'x')(1),
+  savedPath: guard(hasPath(['a']), { a: 1 })({ b: 1 }),
+  savedEquals: guard(equals(1), 1)(2),
+  oneByOne: guard(isEmpty)('x')('y'),
+  own: guard((v: string | null) => v !== null, 'x')(maybeName),
+};
+export type Guards = Expect<
+  Equal<
+    typeof guards,
+    {
+      pipe: string | null;
+      pipeEmpty: Post[];
+      valueLast: string | null;
+      saved: string | null;
+      savedEmpty: number[];
+      savedType: string | number;
+      savedPath: { a: number } | { b: number };
+      savedEquals: number;
+      oneByOne: string;
+      own: string | null;
+    }
+  >
+>;
+// The default must still fit when the predicate names the type.
+// @ts-expect-error Argument of type 'number' is not assignable
+export const guardMismatch = guard((v: string) => v !== '', 0);
+// @ts-expect-error Argument of type 'number' is not assignable
+export const guardMismatchInPipe = pipe(maybeName, guard((v) => v !== null, 0), (v) => v);
+
+// A helper that is saved without a value has no type to give to its callbacks. Write the type of the
+// function, or a predicate with a type.
+// @ts-expect-error Property 'toFixed' does not exist
+export const savedUntyped = ifElse(isNil, () => '-', (v) => v.toFixed());
+export const savedTyped: (value: number | null) => string = ifElse(isNil, () => '-', (v) => v.toFixed());
+export const savedPredicate = ifElse((v: number | null) => v === null, () => '-', (v) => v.toFixed());
+export type SavedPredicate = Expect<Equal<typeof savedPredicate, (value: number | null) => string>>;
+
+// isNil narrows outside of the helpers too. A value that cannot be null is never in that branch.
+export const narrowed = (value?: string) => {
+  if (isNil(value)) return 0;
+  return value.length;
+};
+export const impossible = (post: Post) => {
+  // @ts-expect-error Property 'id' does not exist on type 'never'
+  if (isNil(post)) return post.id;
+  return post.id;
+};

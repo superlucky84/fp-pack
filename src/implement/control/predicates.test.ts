@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  complement,
   equals,
+  guard,
   hasPath,
   ifElse,
   isEmpty,
@@ -55,5 +57,16 @@ describe('predicates in the control helpers', () => {
     expect(stops(pipeSideEffect(post, when(isType('object'), notFound), (v) => v.id))).toBe(true);
     expect(stops(pipeSideEffect(post, when(hasPath(['missing']), notFound), (v) => v.id))).toBe(false);
     expect(stops(pipeSideEffect(post, when(equals({ ...post }), notFound), (v) => v.id))).toBe(true);
+  });
+
+  it('keeps the value that a wide type guard accepts', () => {
+    const toList = (value: string | string[]) => unless(Array.isArray, (v) => [v], value);
+    expect([toList('a'), toList(['a', 'b'])]).toEqual([['a'], ['a', 'b']]);
+  });
+
+  it('gives the default of guard, saved or with a value', () => {
+    const named = guard(complement(isNil), 'anon');
+    expect([named(null), named('Kim'), guard(complement(isNil), 'anon', null as string | null)]).toEqual(['anon', 'Kim', 'anon']);
+    expect(pipe([] as Post[], guard(complement(isEmpty), [post]))).toEqual([post]);
   });
 });

@@ -12,7 +12,7 @@ pipeSideEffect(post, when(isNil, () => SideEffect.of(notFound)), (p) => p.titel)
 
 `isNil`, `isEmpty`, `isType(...)`, `hasPath(...)` and `equals(value)` take `any`. A helper that
 infers its type from the predicate gets `any` from it, and so does every later step: `when`,
-`unless`, `ifElse`, `cond`, `filter`, `find`, `partition`, `takeWhile` and `dropWhile`.
+`unless`, `ifElse`, `guard`, `cond`, `filter`, `find`, `partition`, `takeWhile` and `dropWhile`.
 
 | ID | Requirement | Validation |
 |---|---|---|
@@ -20,7 +20,7 @@ infers its type from the predicate gets `any` from it, and so does every later s
 | PRED-02 | `isNil` is a type guard: after `when(isNil, stop)` the next step gets the value without `null` and `undefined`, without an annotation | same file; `SideEffect`, async pipe and default value |
 | PRED-03 | `when` and `unless` use what a type guard says about the value that they leave as it is, as `ifElse` already does | same file |
 | PRED-04 | The predicates stay usable outside a pipe, also with `any`, `unknown` and values that are never empty | same file; `any` is the risk, see PRED-DC-3 |
-| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower; the runtime code is unchanged | existing type tests unchanged; built JavaScript compared with 0.17.4 |
+| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower; the runtime code is unchanged | existing type tests unchanged; generated calls and the built JavaScript compared with 0.17.4 |
 | PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files | `check-packed-pipe.mjs` |
 | PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
 | PRED-08 | A predicate helper as the first step of a saved pipeline can still be called | `predicates.type-test.ts` |
@@ -38,6 +38,11 @@ Known limits, each pinned in `predicates.type-test.ts`:
   nothing about the input, and the next step gets `unknown`. It was `any` before. Put a step with a
   type in front, or annotate the predicate: `when((post: Post | null) => post === null, stop)`.
 - `when(isNil)(fn)`, one argument at a time, gives `unknown` for the same reason. It was `any` before.
+- A helper that is saved without a value gives its callbacks no type either:
+  `const format = ifElse(isNil, () => '-', (v) => v.toFixed())` does not compile any more. Write the type
+  of the function, `const format: (v: number | null) => string = ...`, or annotate the predicate.
+- Outside of the helpers `isNil` narrows too. A value that cannot be `null` for TypeScript is `never` inside
+  `if (isNil(value))`.
 - Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a callback
   with the parameter type `NonNullable<T>` and a type guard of your own are not accepted. Both are
   the same in 0.17.4.

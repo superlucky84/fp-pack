@@ -90,10 +90,51 @@ Files:
 - `IMPLEMENT.md` (modified)
 - `MANUAL_TEST_CHECKLIST.md` (modified)
 
+### PRED Phase 5 — Findings of the first review: done
+
+Refs: PRED-01, PRED-05, PRED-06, PRED-DC-4, PRED-DC-11, PRED-DC-12
+
+The review of phases 1 to 4 asked for changes. `unless` gave the type of a guard instead of that of the
+value, `guard` was missing from the list of helpers and rejected valid code, and three kinds of new
+compile errors were not documented. The exit criterion of phase 3 was therefore not met until now.
+
+- [x] Failing first: guards that name more than the value can be, and `guard` with every predicate.
+- [x] `unless` returns the part of T that the guard names; a signature of `guard` for a saved call.
+- [x] Every function that takes a predicate, listed from the source, not from memory: thirteen, of
+  which only `guard` was missing. `some`, `every` and `complement` do not return the value.
+  The six of `fp-pack/stream` had no `any` in 0.17.4 and have none now.
+- [x] CHANGELOG and REQUIREMENTS: saved helpers without a value, `isNil` outside of the helpers, the
+  default value of `guard`. The documentation page of `isNil`.
+
+Exit: no generated call has a wider type or a new `any` compared with 0.17.4; the parts of
+`release:check` pass.
+
+Evidence: 10,659 generated calls of `when`, `unless`, `ifElse` and `guard` (17 types, 19 predicates),
+compared with 0.17.4: no new `any`, no wider type. 120 calls do not compile any more, all of them a
+`guard` whose default does not fit the value. In 1,716 calls every type that TypeScript itself gives to
+`isX(v) ? v : fn(v)` is accepted. 12 deliberate changes to the new types each fail the type tests.
+582 tests; the packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and build; the 160 JavaScript
+files in `dist` are identical to the published 0.17.4. Type instantiations without the new tests:
+436,778 in 0.17.4 and 439,652 now (+0.7%).
+
+Files:
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+- `src/implement/control/predicates.test.ts` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+- `docs/src/pages/IsNil.tsx` (modified)
+- `docs/src/pages/IsNil_ko.tsx` (modified)
+- `CHANGELOG.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+
 Handoff:
 
-- done: code, tests, documents. Latest commit: f333028.
-- next: review, if the owner wants one; pull request; then the version (PRED-DC-8) in a release branch.
+- done: phases 1 to 5: code, tests, documents. Latest commit: the one that adds this phase.
+- next: second review; pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Fix — declaration files of libraries (2026-12-23)

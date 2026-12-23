@@ -1,5 +1,5 @@
 import {
-  SideEffect, assoc, curry, curryN, equals, flattenDeep, from, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
+  SideEffect, assoc, complement, curry, curryN, equals, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
   pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
   pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, unless, when,
 } from '../../index';
@@ -95,6 +95,8 @@ export const withName = merge({ name: 'fp-pack' });
 export const orAnonymous = when(isNil, () => 'anon');
 export const orNo = when(isEmpty, () => SideEffect.of(() => 'NO' as const));
 export const isOne = equals(1);
+export const guardedName = guard(complement(isNil), 'anon');
+export const onlyList = <T extends HasId>(x: T | string[]) => unless((v: unknown): v is unknown[] => Array.isArray(v), () => null, x);
 export const readName = path(['user', 'profile', 'names', 0, 'first']);
 export const setName = assocPath(['user', 'profile', 'names', 0, 'first'], 'fp-pack');
 export const sixNumbers = curry((a: number, b: number, c: number, d: number, e: number, f: number) => a + b + c + d + e + f);

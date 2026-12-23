@@ -77,6 +77,34 @@ const cleaned = values.filter(v => !isNil(v));
 // ['ok', 'hi']`}
     />
 
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      파이프라인에서 사용
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      <code>isNil</code>은 타입 가드입니다. 조기 종료나 기본값 처리 뒤의 스텝은 <code>null</code>과 <code>undefined</code>가 빠진 타입을 받습니다.
+    </p>
+
+    {/* inference-usability: isNil narrows the next step */}
+    <CodeBlock
+      language="typescript"
+      code={`import { isNil, pipe, when } from 'fp-pack';
+import { pipeSideEffect, runPipeResult, SideEffect } from 'fp-pack';
+
+type Post = { id: string; title: string };
+declare const findPost: (id: string) => Post | null;
+declare const nickname: string | null;
+
+const title = pipeSideEffect(
+  findPost('1'),
+  when(isNil, () => SideEffect.of(() => 'No post')),
+  (post) => post.title.trim() // 여기서 post는 Post입니다
+);
+const text: string = runPipeResult(title);
+
+const name: string = pipe(nickname, when(isNil, () => 'anonymous'));`}
+    />
+
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
       빈 값 여부가 궁금하다면{' '}
       <a
