@@ -9,6 +9,7 @@ import split from '../string/split';
 import replace from '../string/replace';
 import match from '../string/match';
 import equals from '../equality/equals';
+import type { AnySideEffect, EffectOf, PassedOn } from './savedPipeline';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
   ? true
@@ -100,7 +101,7 @@ export const pipeSideEffectString = pipeSideEffect(
 );
 
 type PipeSideEffectStringExpectedLegacy = (input: string | SideEffect<any>) => string | SideEffect<any>;
-type PipeSideEffectStringExpected = { (input: string): string | SideEffect<"EMPTY">; <EIn>(input: string | SideEffect<EIn>): string | SideEffect<"EMPTY" | EIn>; };
+type PipeSideEffectStringExpected = <S extends AnySideEffect = never>(input: string | PassedOn<S>) => string | SideEffect<"EMPTY" | EffectOf<S>>;
 export type PipeSideEffectStringIsStrict = Expect<
   Equal<typeof pipeSideEffectString, PipeSideEffectStringExpected>
 >;
@@ -145,7 +146,7 @@ export const pipeAsyncSideEffectString = pipeAsyncSideEffect(
 );
 
 type PipeAsyncSideEffectStringExpectedLegacy = (input: string | SideEffect<any>) => Promise<boolean | SideEffect<any>>;
-type PipeAsyncSideEffectStringExpected = { (input: string): Promise<boolean | SideEffect<"NO_MATCH">>; <EIn>(input: string | SideEffect<EIn>): Promise<boolean | SideEffect<"NO_MATCH" | EIn>>; };
+type PipeAsyncSideEffectStringExpected = <S extends AnySideEffect = never>(input: string | PassedOn<S>) => Promise<boolean | SideEffect<"NO_MATCH" | EffectOf<S>>>;
 export type PipeAsyncSideEffectStringIsStrict = Expect<
   Equal<typeof pipeAsyncSideEffectString, PipeAsyncSideEffectStringExpected>
 >;

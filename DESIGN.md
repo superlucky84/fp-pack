@@ -13,6 +13,37 @@
 - [x] **CMP-DC-4 — One visible version, three folded.** Four code blocks in a row would move
   the comparison table out of sight. Validate CMP-02.
 
+## Saved pipeline types design — 2026-12-22
+
+- [x] **NEST-DC-1 — One generic signature instead of two overloads.** When TypeScript infers
+  from an overloaded function, it reads the last overload and puts `unknown` in place of
+  its type parameter. That overload was the one for a `SideEffect` input, so every nested
+  result had `SideEffect<unknown>`. Repeating the plain overload last was rejected: it
+  drops the failures of the step before without an error. Validate NEST-01/NEST-02.
+- [x] **NEST-DC-2 — A mark in the constraint.** `ReturnType` and `Parameters` put the
+  constraint in place of the type parameter. The mark `NoInput` in `AnySideEffect` tells
+  this case from a real `SideEffect<unknown>`, so `Parameters` shows the plain input.
+  Validate NEST-01.
+- [x] **NEST-DC-3 — Checks that resolve for a type parameter.** `unknown extends A` and
+  `Exclude` stay unresolved inside a generic function, and a pipeline saved there could not
+  be called. `savedPipeline.ts` compares with a mapped type and with a method instead, and
+  explains why. Validate NEST-02.
+- [x] **NEST-DC-4 — The helper types are public.** An application that emits declarations
+  for its own pipelines must be able to name them. Validate NEST-01 (the packed check
+  emits declarations).
+
+## Node declarations design — 2026-12-22
+
+- [x] **NODE-DC-1 — Rewrite the emitted declarations.** `scripts/node-types.mjs` runs after
+  the builds and adds the extensions, so the 170 source files keep their imports. It stops
+  the build when a relative path has no declaration file. Validate NODE-01.
+- [x] **NODE-DC-2 — A CommonJS copy of the declarations.** The package is
+  `"type": "module"`, so a `.d.ts` file describes an ES module, and TypeScript rejects it in
+  a Node16 file that uses `require` (TS1479). Each `.d.ts` gets a `.d.cts` next to it. The
+  download grows from 374 to 428 kB. Bundled code does not change. Validate NODE-01/NODE-02.
+- [x] **NODE-DC-3 — `types` per condition.** One `types` entry for both conditions would
+  give `require` the ES module declarations again. Validate NODE-01.
+
 ## Golden path design — 2026-12-22
 
 - [x] **GP-DC-1 — Sync failures use `pipeSideEffect`.** Owner decision, 2026-12-22. The

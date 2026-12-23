@@ -1,20 +1,28 @@
 import SideEffect, { isSideEffect } from './sideEffect';
 import type { CheckedArgs, CheckedSteps, First, FirstReturn, IsFn, NotInferred, Step, StepReturns } from './pipeCheck';
+import type { AnySideEffect, EffectOf, EffectOfInput, FromStep, MaybeSideEffect, PassedOn, SavedInput, TakesUnknown } from './savedPipeline';
 
-type MaybeSideEffect<T, E> = [E] extends [never] ? T : T | SideEffect<E>;
 type NonSideEffect<T> = Exclude<T, SideEffect<any>>;
 
-type FnInput<F> = F extends (a: infer A) => any ? A : never;
 type EffectOfValue<T> = T extends SideEffect<infer E> ? E : never;
 type EffectsOfValues<Values extends any[]> = EffectOfValue<Values[number]>;
 
-// Resolved eagerly (conditional on E) so hovers show the call signatures instead of an alias.
-type EffectUnarySignatures<A, R, E> = [E] extends [never]
-  ? { (input: A): R; <EIn>(input: A | SideEffect<EIn>): R | SideEffect<EIn> }
-  : { (input: A): R | SideEffect<E>; <EIn>(input: A | SideEffect<EIn>): R | SideEffect<E | EIn> };
-type EffectUnarySignaturesOptional<A, R, E> = [E] extends [never]
-  ? { (input?: A): R; <EIn>(input?: A | SideEffect<EIn>): R | SideEffect<EIn> }
-  : { (input?: A): R | SideEffect<E>; <EIn>(input?: A | SideEffect<EIn>): R | SideEffect<E | EIn> };
+// One signature per saved pipeline; see savedPipeline.ts. Resolved eagerly (conditional on E) so
+// hovers show the signature instead of an alias.
+type EffectUnarySignatures<F, R, E> = [E] extends [never]
+  ? TakesUnknown<F> extends true
+    ? <In, Called = true>(input: In) => MaybeSideEffect<R, EffectOfInput<In, Called>>
+    : <S extends AnySideEffect = never>(input: SavedInput<F> | PassedOn<S>) => MaybeSideEffect<R, EffectOf<S>>
+  : TakesUnknown<F> extends true
+    ? <In, Called = true>(input: In) => R | SideEffect<E | EffectOfInput<In, Called>>
+    : <S extends AnySideEffect = never>(input: SavedInput<F> | PassedOn<S>) => R | SideEffect<E | EffectOf<S>>;
+type EffectUnarySignaturesOptional<F, R, E> = [E] extends [never]
+  ? TakesUnknown<F> extends true
+    ? <In, Called = true>(input?: In) => MaybeSideEffect<R, EffectOfInput<In, Called>>
+    : <S extends AnySideEffect = never>(input?: SavedInput<F> | PassedOn<S>) => MaybeSideEffect<R, EffectOf<S>>
+  : TakesUnknown<F> extends true
+    ? <In, Called = true>(input?: In) => R | SideEffect<E | EffectOfInput<In, Called>>
+    : <S extends AnySideEffect = never>(input?: SavedInput<F> | PassedOn<S>) => R | SideEffect<E | EffectOf<S>>;
 // Function-first entry: from() and zero-arg first steps keep their own call shapes.
 // Rest-only functions such as `(...args: any[]) => R` are not zero-arg.
 type IsZeroArg<F> = F extends (...args: infer P) => any ? (P extends [] ? true : false) : false;
@@ -22,12 +30,12 @@ type IsOptionalArg<F> = F extends (...args: infer P) => any
   ? number extends P["length"] ? false : [] extends P ? true : false
   : false;
 type EffectEntry<F1, R, Values extends any[]> = F1 extends { readonly __from: true }
-  ? EffectUnarySignaturesOptional<unknown, NonSideEffect<R>, EffectsOfValues<Values>>
+  ? EffectUnarySignaturesOptional<FromStep, NonSideEffect<R>, EffectsOfValues<Values>>
   : IsZeroArg<F1> extends true
     ? () => MaybeSideEffect<NonSideEffect<R>, EffectsOfValues<Values>>
     : IsOptionalArg<F1> extends true
-      ? EffectUnarySignaturesOptional<FnInput<F1>, NonSideEffect<R>, EffectsOfValues<Values>>
-      : EffectUnarySignatures<FnInput<F1>, NonSideEffect<R>, EffectsOfValues<Values>>;
+      ? EffectUnarySignaturesOptional<F1, NonSideEffect<R>, EffectsOfValues<Values>>
+      : EffectUnarySignatures<F1, NonSideEffect<R>, EffectsOfValues<Values>>;
 // One signature per arity serves both call styles (data-first and function-first),
 // so no overload can pre-type the other style's lambdas. Regenerate with scripts/generate-pipe-overloads.mjs.
 type Last<Rs extends any[], Fallback> = Rs extends [...any[], infer L] ? L : Fallback;

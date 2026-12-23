@@ -498,7 +498,7 @@ const processUsers = pipeAsyncSideEffect(
 
 **🔄 Critical Rule: SideEffect Contagion**
 
-When an input or step can produce a `SideEffect`, the result includes its precise effect type: `T | SideEffect<E>` (or `Promise<T | SideEffect<E>>` for async). If no effect can occur, the result is plain `T` (or `Promise<T>`).
+When an input or step can produce a `SideEffect`, the result includes its precise effect type: `T | SideEffect<E>` (or `Promise<T | SideEffect<E>>` for async). If no effect can occur, the result is plain `T` (or `Promise<T>`). A saved pipeline used as a step adds its own effects in the same way.
 
 While a result can still contain a `SideEffect`, continue with SideEffect-aware pipes. After handling or narrowing away the effect at the boundary, choose the next pipe from its own steps again.
 

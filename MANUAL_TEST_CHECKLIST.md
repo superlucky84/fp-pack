@@ -7,6 +7,20 @@
 | CMP-MT-1 | README on GitHub and on npm | Table, folded versions and links to `examples/order-workflow` work |
 | CMP-MT-2 | Home page EN and KO, desktop and phone, dark mode | Code, table and folded versions are readable; the text reads naturally |
 
+## Release 0.17.2 checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| NEST-MT-1 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.17.2 with provenance; tag `fp-pack@0.17.2` exists |
+| NEST-MT-2 | In an editor, save a `pipeSideEffect` that can fail, use it as a step of another one and hover the result | The result lists the failures of both |
+
+## Release 0.17.1 checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| NODE-MT-1 | Released as part of 0.17.2 (NEST-MT-1) | — |
+| NODE-MT-2 | Install 0.17.2 in a Node project with `"module": "NodeNext"` and import `pipe` | No "has no exported member" error; hovering `pipe` shows its type |
+
 ## Release 0.17.0 checks — 2026-12-22
 
 | ID | Check | Pass criterion |

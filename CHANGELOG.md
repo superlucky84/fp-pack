@@ -6,6 +6,32 @@
   neverthrow and Effect. The four versions, their tests and the measurements are in
   `examples/order-workflow`. The library is unchanged.
 
+## 0.17.2
+
+- A pipeline saved as a function keeps the types of its failures wherever it is used: as
+  a step of `pipe`, `pipeAsync`, `pipeSideEffect`, `pipeAsyncSideEffect` or
+  `pipeWithDeps`, in `ReturnType`, and as a callback in `.then(save)` or `.map(save)`.
+  Before, the result had `SideEffect<unknown>` instead of, for example,
+  `SideEffect<'INVALID'>`, also when the saved pipeline could not fail.
+- A `SideEffect` given to a pipeline whose first step takes `unknown`, or that starts with
+  `from()`, now appears in the result type.
+- **New compile error:** `pipe(save, next)` and `pipeAsync(save, next)`, where `save` is a
+  saved `pipeSideEffect` or `pipeAsyncSideEffect`, give a function that takes the plain
+  input of `save`. They also accepted any `SideEffect` and lost its type.
+- Editors show a saved pipeline as one signature instead of two overloads. The types in it
+  (`AnySideEffect`, `PassedOn`, `EffectOf`, `EffectOfInput`, `MaybeSideEffect`) are
+  exported, so that declarations of your own pipelines can name them.
+- The runtime code is unchanged.
+
+## 0.17.1
+
+- The types work with `moduleResolution` `Node16` and `NodeNext`. Every import from
+  `fp-pack` and `fp-pack/stream` failed there with "has no exported member", because the
+  published declarations imported each other without file extensions.
+- Projects that use `require` get their own CommonJS declarations (`.d.cts`), which
+  TypeScript needs with `module` `Node16` and `Node18`.
+- The API, the runtime code and the types for bundlers are unchanged.
+
 ## 0.17.0
 
 - Skills, agent add-on, README and docs give one rule for choosing a pipe:

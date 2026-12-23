@@ -15,17 +15,61 @@ Handoff:
   build; home page at 1280 and 390 px; the README check fails when a block is changed.
 - update: after changing an example file, copy it into its README block. After changing a
   version, run `npm run measure` and update the table in README and `OrderWorkflow.tsx`.
-- found: with `moduleResolution` `NodeNext` or `Node16` no name of fp-pack resolves, because
-  the published declarations import without file extensions. 0.14.0 has the same problem.
-  Not fixed in this branch.
+- found while writing it, fixed before this branch was merged: the types did not resolve with
+  `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
+  lost its failure types (0.17.2). The example uses 0.17.2.
+
+## Active release — 0.17.2 (2026-12-22)
+
+Branch `fix/nested-pipe-types`, on top of `fix/node-types` (0.17.1). The bug is older than
+0.17.0; 0.16.0 has it too.
+
+1. [x] **NEST Phase 1 — Types of saved pipelines, tests, docs.** `savedPipeline.ts` holds the
+   shared types. 29 assertions that compared the two overloads now compare the one
+   signature. Gate: NEST-01, NEST-02, NEST-03. The skill, README and pipe guide say that a
+   nested pipeline adds its failures to the result; the skill has a compiled example.
+2. [x] **REL Phase 7 — Version 0.17.2.** Gate: REL-09, every part of `release:check`,
+   publish dry run.
+
+Handoff:
+
+- validation: 3,200 random pipelines with a computed expected type, a quarter of them with
+  one wrong step; before the change most of the valid ones had the wrong type. TS 5.4,
+  5.9.3, 6.0.3 and 7.0.2. Type instantiations for 400 pipelines grow by 10%, the check
+  time stays the same.
+- known, older than 0.17.2 and not changed: an effect that only throws has the type
+  `SideEffect<never>` and does not appear in the result type.
+
+Released on npm on 2026-12-23.
+
+## Active release — 0.17.1 (2026-12-22)
+
+Branch `fix/node-types`. The bug is older than 0.17.0; 0.14.0 has it too.
+
+1. [x] **NODE Phase 1 — Declarations, `exports`, packed check.** Gate: NODE-01, NODE-02.
+2. [x] **REL Phase 6 — Version 0.17.1.** Gate: REL-08, every part of `release:check`,
+   publish dry run.
+
+Handoff:
+
+- validation: Bundler, Node10, Node16, Node18, Node20 and NodeNext, each as ES module and
+  CommonJS where both exist, on TS 5.9.3, 6.0.3 and 7.0.2; Bundler, Node10, Node16 and
+  NodeNext on TS 5.4. `attw` and `publint` report no error. The packed check fails when
+  the CommonJS types or one extension are taken out.
+- review of PR 11: `node-types.mjs` can run twice and accepts imports that already have an
+  extension; the packed check also emits declarations with Node16 and NodeNext, and works
+  with npm 12. The published files did not change.
+- known: TypeScript below 5.4 cannot read the types, because they use `NoInfer`. This is
+  older than 0.17.1.
+
+Not published on its own: npm goes from 0.17.0 to 0.17.2, which contains it.
 
 ## Active release — 0.17.0 (2026-12-22)
 
 1. [x] **REL Phase 5 — Version 0.17.0.** package.json, CHANGELOG heading and README
    upgrade section. Gate: REL-07, every part of `release:check`, publish dry run.
 
-Next, by the owner: merge PR 10, which deploys the docs, then run "Release to npm" on main
-(REL-MT-8, REL-MT-9). Until that run the site describes 0.17.0 while npm serves 0.16.0.
+PR 10 was merged and 0.17.0 published on 2026-12-22 (REL-MT-8).
 
 ## Active feature — golden path (2026-12-22)
 

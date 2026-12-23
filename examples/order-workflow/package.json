@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "effect": "4.2.1",
-    "fp-pack": "0.17.0",
+    "fp-pack": "0.17.2",
     "neverthrow": "8.2.0"
   },
   "devDependencies": {
