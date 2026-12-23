@@ -105,10 +105,8 @@ function pipeSideEffect<A, B, R>(
 function pipeSideEffect<A, B, R>(
   ab: (a: A) => B | SideEffect<E1>,
   bc: (b: B) => R | SideEffect<E2>
-): {
-  (a: A): R | SideEffect<E1 | E2>;
-  <EIn>(a: A | SideEffect<EIn>): R | SideEffect<E1 | E2 | EIn>;
-};`}
+): <E = never>(a: A | SideEffect<E>) => R | SideEffect<E1 | E2 | E>;
+// 입력으로 받은 SideEffect는 그대로 반환되고, 그 effect E가 결과 타입에 더해집니다.`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -135,6 +133,34 @@ const result = pipeSideEffect(
   (n: number) => (n > 0 ? n : SideEffect.of(() => 'NEGATIVE' as const)),
   (n) => (n > 10 ? n : SideEffect.of(() => 0 as const))
 );`}
+    />
+
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mt-8 mb-4">
+      저장한 파이프라인을 단계로 쓰기
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      함수로 저장한 파이프라인은 다른 파이프라인의 단계가 될 수 있습니다. 결과 타입에는 그 실패도 모두 들어갑니다.
+    </p>
+
+    {/* inference-usability: saved pipelines as steps */}
+    <CodeBlock
+      language="typescript"
+      code={`import { pipeSideEffect, SideEffect } from 'fp-pack';
+
+const parse = pipeSideEffect(
+  (n: number) => (n > 0 ? n : SideEffect.of(() => 'LOW' as const)),
+  (n) => n.toFixed()
+);
+const measure = pipeSideEffect(
+  (s: string) => (s.length < 9 ? s : SideEffect.of(() => 'LONG' as const)),
+  (s) => s.length
+);
+
+// 결과 타입: number | SideEffect<'LOW' | 'LONG'>
+const result = pipeSideEffect(1, parse, measure);
+
+type Parsed = ReturnType<typeof parse>; // string | SideEffect<'LOW'>`}
     />
 
     <div class="border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 mb-6 rounded-r mt-6">

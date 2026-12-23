@@ -1,5 +1,20 @@
 # REQUIREMENTS — Inference Usability
 
+## Active release — 0.17.2 (2026-12-22)
+
+Owner decision: fix the failure types of saved pipelines before the README promises that
+the result type lists every failure.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| NEST-01 | A saved pipeline used as a step, as a callback or in `ReturnType` has its exact failures, and none when it cannot fail | `savedPipeline.type-test.ts`, also in the packed check |
+| NEST-02 | A `SideEffect` given as the input is passed on with its type, also in a generic function and with a step that takes `unknown`; no failure is dropped silently | same file |
+| NEST-03 | Existing calls and annotations compile as before, except the one in the CHANGELOG; the runtime files are unchanged | type tests; comparison with 0.17.1 |
+| REL-09 | Version 0.17.2 in package.json and CHANGELOG | release:check |
+
+Scope: the types of saved pipelines. Merging and starting the npm release are the owner's
+actions.
+
 ## Active release — 0.17.1 (2026-12-22)
 
 Owner decision: fix the types for Node module resolution before the README comparison

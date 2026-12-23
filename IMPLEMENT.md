@@ -1,5 +1,27 @@
 # IMPLEMENT — Inference Usability
 
+## Active release — 0.17.2 (2026-12-22)
+
+Branch `fix/nested-pipe-types`, on top of `fix/node-types` (0.17.1). The bug is older than
+0.17.0; 0.16.0 has it too.
+
+1. [x] **NEST Phase 1 — Types of saved pipelines, tests, docs.** `savedPipeline.ts` holds the
+   shared types. 29 assertions that compared the two overloads now compare the one
+   signature. Gate: NEST-01, NEST-02, NEST-03.
+2. [x] **REL Phase 7 — Version 0.17.2.** Gate: REL-09, every part of `release:check`,
+   publish dry run.
+
+Handoff:
+
+- validation: 3,200 random pipelines with a computed expected type, a quarter of them with
+  one wrong step; before the change most of the valid ones had the wrong type. TS 5.4,
+  5.9.3, 6.0.3 and 7.0.2. Type instantiations for 400 pipelines grow by 10%, the check
+  time stays the same.
+- known, older than 0.17.2 and not changed: an effect that only throws has the type
+  `SideEffect<never>` and does not appear in the result type.
+
+Next, by the owner: merge after 0.17.1, then run "Release to npm" on main (NEST-MT-1).
+
 ## Active release — 0.17.1 (2026-12-22)
 
 Branch `fix/node-types`. The bug is older than 0.17.0; 0.14.0 has it too.

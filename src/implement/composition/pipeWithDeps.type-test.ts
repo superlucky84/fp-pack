@@ -8,6 +8,7 @@ import pipeAsyncSideEffectStrict from '../async/pipeAsyncSideEffectStrict';
 import pipeAsyncStrict from '../async/pipeAsyncStrict';
 import pipeSideEffect from './pipeSideEffect';
 import pipeSideEffectStrict from './pipeSideEffectStrict';
+import type { EffectOfInput } from './savedPipeline';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 type Extends<A, B> = A extends B ? true : false;
@@ -82,7 +83,7 @@ const pipeSideEffectDepsFrom = pipeWithDeps(pipeSideEffect)(
 );
 
 type PipeSideEffectDepsFromExpectedLegacy = (input?: unknown | SideEffect<any>) => (deps: { label: string }) => string | SideEffect<any>;
-type PipeSideEffectDepsFromExpected = (input?: unknown) => (deps: { label: string }) => string | SideEffect<'LOW'>;
+type PipeSideEffectDepsFromExpected = <In, Called = true>(input?: In) => (deps: { label: string }) => string | SideEffect<'LOW' | EffectOfInput<In, Called>>;
 export type PipeSideEffectDepsFromIsStrict = Expect<
   Equal<typeof pipeSideEffectDepsFrom, PipeSideEffectDepsFromExpected>
 >;
@@ -113,7 +114,7 @@ const pipeAsyncDepsFrom = pipeWithDeps(pipeAsyncSideEffect)(
 type PipeAsyncDepsFromExpectedLegacy = (input?: unknown | SideEffect<any>) => (deps: { label: string }) => Promise<
   string | SideEffect<any>
 >;
-type PipeAsyncDepsFromExpected = (input?: unknown) => (deps: { label: string }) => Promise<string | SideEffect<'LOW'>>;
+type PipeAsyncDepsFromExpected = <In, Called = true>(input?: In) => (deps: { label: string }) => Promise<string | SideEffect<'LOW' | EffectOfInput<In, Called>>>;
 export type PipeAsyncDepsFromIsStrict = Expect<Equal<typeof pipeAsyncDepsFrom, PipeAsyncDepsFromExpected>>;
 export type PipeAsyncDepsFromExpectedLegacyCompatible = Expect<Extends<typeof pipeAsyncDepsFrom, PipeAsyncDepsFromExpectedLegacy>>;
 
