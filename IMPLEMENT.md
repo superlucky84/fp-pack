@@ -41,8 +41,10 @@ Handoff:
 
 - done: check with Claude, report, skill.
 - next: the owner decides whether to try to show the `PipeError` text also when a step is a lambda
-  without a parameter type (AX-DC-3). Merge of this branch.
+  without a parameter type (AX-DC-3).
 - blocked: nothing.
+
+Merged on 2026-12-23 (PR 15).
 
 ## Feature on hold — agent benchmark (2026-12-23): designed, needs API keys
 
@@ -149,7 +151,25 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.17.2 (2026-12-22)
+## Active release — 0.17.3 (2026-12-23)
+
+Branch `release/0.17.3`.
+
+### REL Phase 8 — Version 0.17.3: done
+
+Refs: REL-10
+
+- [x] Version, CHANGELOG, records of PR 15.
+- [x] `release:check`; comparison with the 0.17.2 package.
+
+Files:
+- `package.json`
+- `CHANGELOG.md`
+- `REQUIREMENTS.md`
+- `IMPLEMENT.md`
+- `MANUAL_TEST_CHECKLIST.md`
+
+## Release — 0.17.2 (2026-12-22)
 
 Branch `fix/nested-pipe-types`, on top of `fix/node-types` (0.17.1). The bug is older than
 0.17.0; 0.16.0 has it too.

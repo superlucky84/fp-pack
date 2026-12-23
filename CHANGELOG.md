@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.17.3
 
-- README and home page open with a typed error pipeline and compare it with `try/catch`,
-  neverthrow and Effect. The four versions, their tests and the measurements are in
-  `examples/order-workflow`. The library is unchanged.
+Documentation only. The code and the types are the same as in 0.17.2.
+
 - The skill says what to do when a lambda without a parameter type hides the `PipeError`
   text of a type error: change the pipe if the error is in a step, handle the result if it
-  is after the pipe.
+  is after the pipe. Before, it gave wrong advice when the pipe was the wrong one.
+- README and home page open with a typed error pipeline and compare it with `try/catch`,
+  neverthrow and Effect. The four versions, their tests and the measurements are in
+  `examples/order-workflow`.
 
 ## 0.17.2
 
