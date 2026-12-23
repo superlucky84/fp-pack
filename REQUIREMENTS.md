@@ -67,7 +67,16 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.17.2 (2026-12-22)
+## Active release — 0.17.3 (2026-12-23)
+
+Owner decision: bring the corrected skill and the new README to npm before any work on the
+error messages.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-10 | Version 0.17.3 in package.json and CHANGELOG; code and types in the package are those of 0.17.2 | release:check; comparison of the two packages |
+
+## Release — 0.17.2 (2026-12-22)
 
 Owner decision: fix the failure types of saved pipelines before the README promises that
 the result type lists every failure.

@@ -15,6 +15,13 @@
 | CMP-MT-1 | README on GitHub and on npm | Table, folded versions and links to `examples/order-workflow` work |
 | CMP-MT-2 | Home page EN and KO, desktop and phone, dark mode | Code, table and folded versions are readable; the text reads naturally |
 
+## Release 0.17.3 checks — 2026-12-23
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| REL-MT-10 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.17.3 with provenance; tag `fp-pack@0.17.3` exists |
+| REL-MT-11 | README on npm | The comparison table and the links to `examples/order-workflow` work (CMP-MT-1) |
+
 ## Release 0.17.2 checks — 2026-12-22
 
 | ID | Check | Pass criterion |

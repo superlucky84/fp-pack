@@ -1,6 +1,6 @@
 {
   "name": "fp-pack",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "type": "module",
   "description": "Functional programming utilities library for TypeScript",
   "keywords": [
