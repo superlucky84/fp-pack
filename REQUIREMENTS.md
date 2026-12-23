@@ -1,5 +1,19 @@
 # REQUIREMENTS — Inference Usability
 
+## Active release — 0.17.1 (2026-12-22)
+
+Owner decision: fix the types for Node module resolution before the README comparison
+invites backend projects to try the library.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| NODE-01 | Every public name has its real type with `moduleResolution` Bundler, Node16 and NodeNext, in ES modules and in CommonJS files | `check-packed-pipe.mjs` compiles the consumer in each setting with library checks on |
+| NODE-02 | The runtime files, the exported names and "go to definition" into the shipped source stay as they were | packed ESM and CommonJS runtime; comparison with 0.17.0 |
+| REL-08 | Version 0.17.1 in package.json and CHANGELOG | release:check |
+
+Scope: the published declarations and `exports`. Merging and starting the npm release are
+the owner's actions.
+
 ## Active release — 0.17.0 (2026-12-22)
 
 Owner decision: PR 10 (golden path and pipe diagnostics) is released as 0.17.0. It is a

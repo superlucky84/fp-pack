@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.1
+
+- The types work with `moduleResolution` `Node16` and `NodeNext`. Every import from
+  `fp-pack` and `fp-pack/stream` failed there with "has no exported member", because the
+  published declarations imported each other without file extensions.
+- Projects that use `require` get their own CommonJS declarations (`.d.cts`), which
+  TypeScript needs with `module` `Node16` and `Node18`.
+- The API, the runtime code and the types for bundlers are unchanged.
+
 ## 0.17.0
 
 - Skills, agent add-on, README and docs give one rule for choosing a pipe:

@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Release 0.17.1 checks — 2026-12-22
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| NODE-MT-1 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.17.1 with provenance; tag `fp-pack@0.17.1` exists |
+| NODE-MT-2 | Install 0.17.1 in a Node project with `"module": "NodeNext"` and import `pipe` | No "has no exported member" error; hovering `pipe` shows its type |
+
 ## Release 0.17.0 checks — 2026-12-22
 
 | ID | Check | Pass criterion |
