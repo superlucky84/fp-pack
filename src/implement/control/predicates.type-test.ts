@@ -55,7 +55,7 @@ export type WhenPredicates = Expect<
       isType: Post[] | SideEffect<number>;
       hasPath: Post[] | SideEffect<number>;
       equals: Post | null | SideEffect<number>;
-      complement: Post | null | SideEffect<number>;
+      complement: SideEffect<number> | null;
     }
   >
 >;
@@ -790,11 +790,11 @@ export type GuardKinds = Expect<
   >
 >;
 
-// Known limits of a guard that names T without null and undefined. Saved in ifElse with an annotation, the
-// last callback gets the whole value (only null in 0.17.4), and a value that is only `null` is not accepted.
+// A guard that names T without null and undefined, saved in ifElse with an annotation: the last callback gets
+// only null. Known limit: a value that is only `null` is not accepted.
 declare const isDefined: <T>(value: T | null | undefined) => value is T;
 export const definedOrNot = ifElse(isDefined, (_: Post | null) => 0, (v) => [v]);
-export type DefinedOrNot = Expect<Equal<typeof definedOrNot, (value: Post | null) => number | (Post | null)[]>>;
+export type DefinedOrNot = Expect<Equal<typeof definedOrNot, (value: Post | null) => number | null[]>>;
 // @ts-expect-error No overload matches this call
 export const onlyNullValue = ifElse(isDefined, () => 'x', (v) => [v], null);
 

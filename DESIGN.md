@@ -1,5 +1,69 @@
 # fp-pack Design Document
 
+## Type guards through `complement` — 2026-12-24
+
+- [x] **CPL-DC-1 — `complement` has one new signature in front of the old ones.** It takes the predicate as P,
+  reads the guard from it and rejects a predicate without an opposite, which then goes to the old signatures. In
+  `filter(complement(some((v) => v.done)))` TypeScript gives `v` its type once, from the first signature that it
+  tries. So the new one says as much about the parameters as the old one: `P | ((...args: T) => boolean)`. With
+  `P & ...` nothing is left inside of the inner call, because P is `never` there at first, and `v` was `unknown`.
+  Validate CPL-05.
+
+  Tried first: a generic result for every guard, `<V extends T>(value: V) => value is ...`, which does not say
+  what its value is, and two signatures that read T and S from the guard. Both lost the type of a callback that
+  0.18.0 has.
+- [x] **CPL-DC-2 — A guard stays a guard only when the rest has a type.** TypeScript concludes from
+  `value is X` that a value that fails is not an X. The rest of a `User` that is not an `Admin` is still
+  written `User`, and `value is User` leaves `never` for the admins: `notAdmin(user) ? 0 : user.role` would
+  stop compiling. `HasRest<T, S>` therefore asks whether S is made of whole members of T. The same for
+  `any`, `unknown`, brands, and `(v: string) => v === 'draft'`. Validate CPL-03/CPL-04.
+- [x] **CPL-DC-3 — The opposite of `isNil` is `<V>(value: V) => value is NonNullable<V>`, whatever the value.**
+  It always names a V, so `<T>(xs: T[]): T[] => filter(complement(isNil))(xs)` compiles. `Exclude<V, null |
+  undefined>` stays open for a type parameter, and 15 type tests failed with it. A guard like `isNil` is found by
+  questions with fixed types (`IsNilGuard<P>`): it takes every value, and of `'a' | null | undefined` it names both
+  `null` and `undefined` and nothing else. Validate CPL-01/CPL-04.
+- [x] **CPL-DC-4 — `Names<P>` can answer `[{}]`.** `when`, `unless` and `ifElse` know from PRED-DC-9 which of
+  `null` and `undefined` a guard names. A guard for everything else is the third case: what it accepts is
+  `T & {}`, and what is left is the part of `null | undefined` that the value can be (`Possible<P>`). Without
+  it these helpers read S from P, and `when(complement(isNil), (v) => v.id)` was rejected in a pipe.
+  Validate CPL-02.
+- [x] **CPL-DC-5 — How such a guard is recognised.** In a function with a type parameter the question must have
+  an answer at once, or the callers get a type that nothing accepts. Two questions do:
+  - A generic guard is asked with fixed types: of `'a' | null | undefined` it names `'a'`. This also finds
+    `<T>(value: T | null | undefined) => value is T`, for which 0.18.0 had no type that worked. A guard for
+    `any` answers yes to everything, and a second question takes it out.
+  - A guard that has the type of the value already is asked whether S is its own parameter without `null` and
+    `undefined`. Both sides are read from P. Comparing P with something written with T stays open, because
+    TypeScript does not replace T inside of P in the same way.
+
+  Both come after the questions for `isNil`: asked first, they stayed open for `isNil` in a generic function,
+  and about 45 type tests failed. Validate CPL-02/CPL-05.
+- [x] **CPL-DC-6 — Two type parameters in the new signature, without a default.** `complement<[number]>(...)`
+  has one and goes to the old signatures. Validate CPL-05.
+- [x] **CPL-DC-7 — The union in the rest of `isNil` stays as it is.** `T & Exclude<{} | Possible<P>, N>` looks
+  like a shorter way to write `(T & {}) | (T & Exclude<Possible<P>, N>)` for all three cases. In a generic
+  function the short form is open as a whole, and `unless((v) => v == null, (v) => v.id, x)` stopped
+  compiling. Pinned in `complement.type-test.ts`. Validate CPL-05.
+- [x] **CPL-DC-8 — A guard has an opposite only when it takes something and something is left.** `isPost`, a
+  guard for a `Post` that takes an `unknown`, is used on a `Post[]` to find broken entries:
+  `rows.filter(complement(isPost))`. By the rules of TypeScript nothing is left, and the result would be `never[]`.
+  It is a `Post[]`, as before. The other way round, `value is Extract<V, undefined>` names `never` as long as V is
+  not known. Its opposite would name every value and leave `never` for `undefined`. Validate CPL-04.
+- [x] **CPL-DC-9 — Without `strictNullChecks` a guard for `null` has no opposite.** `null` belongs to every type
+  there, and `NonNullable<Post>` would leave `never` for the other side. The two questions, `IsNilGuard<P>` and
+  `HasRest<T, S>`, answer no by themselves. A guard for members of a union, such as `isCircle`, has its opposite in
+  this mode too. Validate CPL-05.
+- [x] **CPL-DC-10 — In `unless` the type that is expected of the result does not decide T.** In
+  `const name: string = pipe(maybeName, unless(complement(isNil), () => 'anon'))` T became `string`, and the step
+  did not take the `null`. This is older and had nothing to do with `complement`: 0.18.0 rejects
+  `unless((v) => typeof v === 'string', String)` for a `string | number` in the same place. `when` accepts it. The
+  result is now computed from `Given<T, P>`, like the parameter of the callback (PRED-DC-5). Validate CPL-02.
+- [x] **CPL-DC-11 — `unless` and `ifElse` keep T when `null` and `undefined` cannot be there.** A guard
+  `(value: T | undefined) => value is T` has an `undefined` in its parameter that a `Post` has not. What is left
+  was `never`, and `unless(isDefined, (v) => String(v))` was rejected for a `Post`. The question is asked of
+  `T & Possible<P>`, the rest itself, and the answer is T, as for every other guard (`Rest<T, S>`). Validate
+  CPL-02/CPL-05.
+
 ## Predicate types design — 2026-12-23
 
 - [x] **PRED-DC-1 — Fix the predicates, not the helpers.** `(value: any) => boolean` is a candidate
@@ -44,8 +108,8 @@
   computed from T: `null`, `undefined`, both, or neither when the value can be none of them, as for a
   `T extends Item`. The first version knew only the guard for both; for a `T extends string` or
   `T extends Item | null` TypeScript names only `null`, and `unless(isNil, (v) => v.trim())` did not
-  compile. A generic guard of your own, `<T>(v: T) => v is NonNullable<T>`, is still read from P. How the
-  rest is computed: PRED-DC-17. Validate PRED-07.
+  compile. A generic guard of your own is still read from P, except one for a value that is
+  there (CPL-DC-4). How the rest is computed: PRED-DC-17. Validate PRED-07.
 - [x] **PRED-DC-10 — The check of the first step reads the input once.** `TakesUnknown` stayed
   unresolved for a generic function that another function returned, and the pipeline could not be
   called. 0.17.4 has this too, for a generic predicate of your own; with PRED-DC-1 the predicates of

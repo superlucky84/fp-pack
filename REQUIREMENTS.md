@@ -1,5 +1,40 @@
 # REQUIREMENTS — Inference Usability
 
+## Active feature — `complement` keeps a type guard (2026-12-24)
+
+0.18.0 made `isNil` a type guard, but its opposite was still a plain predicate. The natural way to drop
+missing elements did not help the next step:
+
+```ts
+declare const posts: (Post | null)[];
+pipe(posts, filter(complement(isNil)), map((post) => post.title)); // 0.18.0: 'post' is possibly 'null'
+```
+
+| ID | Requirement | Validation |
+|---|---|---|
+| CPL-01 | After `filter(complement(isNil))` the elements are not `null` or `undefined`, without an annotation: also in `find`, `partition` and the `filter` of an array, saved in a variable, and in a function with a type parameter | `complement.type-test.ts` |
+| CPL-02 | `when`, `unless` and `ifElse` know both sides of `complement(isNil)`, as they do of `isNil`. The same for a guard of your own for a value that is there: `value is NonNullable<T>`, or `value is T` for a `T \| null \| undefined` | same file |
+| CPL-03 | The opposite of a guard that names whole members of a union names the other members: `complement(isCircle)` for a `Shape`, or `complement((v) => v === 'draft')` for a union of texts | same file |
+| CPL-04 | Where the rest has no type of its own, for example for the admins among all users, `complement` stays a plain predicate; a guard would give `never` on the other side. The same when nothing is left: `posts.filter(complement(isPost))` is still a `Post[]` | same file |
+| CPL-05 | Every other call keeps the type of 0.18.0: callbacks written in place, also inside of another call such as `complement(some((v) => v.done))`, several arguments, explicit type arguments, generic functions, without `strictNullChecks`. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.18.0; `predicates.loose.type-test.ts` |
+| CPL-06 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
+
+Non-goals: `takeWhile`, `dropWhile`, `cond` and `guard` do not read a type guard at all, `isNil` included.
+`guard(complement(isNil), 'anon')` on a `string | null` is still `string | null`; `when(isNil, () => 'anon')`
+gives `string`. This needs its own decision.
+
+Known limits, each pinned in `complement.type-test.ts`:
+
+- The opposite of a guard for only one of the two is a guard when its parameter has the type of the value:
+  `complement((v: Post | null) => v === null)`, or `filter(complement((v) => v === null))` on a known array. A
+  guard that takes every value, `<T>(value: T): value is Extract<T, undefined>`, has no type for the rest.
+- `complement(complement(isNil))` is a plain predicate.
+- In a function with a type parameter, a guard of your own of the form `(value: T | null | undefined) => value is T`
+  is not accepted with a callback that uses the value, `pipe(x, when(isDefined, (v) => v.id))`, as in 0.18.0.
+  `complement(isNil)` and `value is NonNullable<T>` are.
+- With a guard `(value: T | undefined) => value is T`, a callback in `unless` that uses the `undefined` is not
+  accepted in a pipe, as in 0.18.0. `unless(isSet, () => fallback)` is.
+
 ## Fix — predicates keep the type of the value (2026-12-23)
 
 Found while checking whether components and request handlers of lithent can be written as
@@ -52,9 +87,9 @@ Known limits in strict mode, each pinned in `predicates.type-test.ts`:
 - In such a function a generic guard of your own, `<V>(value: V) => value is ...`, does not accept a
   callback that returns the value in something else: `pipe(x, unless(isMissing, (v) => [v]), ...)`. This is
   new. `isNil` is accepted. Annotate the parameter, `(v: T | null) => [v]`.
-- A guard of your own of the form `<T>(value: T | null | undefined) => value is T`: saved in `ifElse` with
-  an annotated first callback, the last callback gets the whole value and not only `null`; and a value whose
-  type is only `null` is not accepted.
+- A guard of your own of the form `<T>(value: T | null | undefined) => value is T`: a value whose type is
+  only `null` is not accepted. (That it gave the last callback of a saved `ifElse` the whole value is fixed
+  with CPL-02.)
 
 - A callback that is itself `any` says nothing about the result, which then has the type of the value. This
   is the rule of 0.17.4 for a predicate of your own.
@@ -176,7 +211,7 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.18.0 (2026-12-24)
+## Release — 0.18.0 (2026-12-24)
 
 Owner decision: release the predicate types as a minor version, because code that relied on the `any` can stop
 compiling. The README gets upgrade notes.

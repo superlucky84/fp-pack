@@ -39,10 +39,24 @@ export const looseGeneric = {
   exits: <T extends Post>(x: T) => pipeSideEffect(x, when(isNil, stop), when(isNil, stop), (v) => v.id),
   returned: <T,>(x: T, f: (v: T) => T): T => when(isNil, f)(x),
   compact: <T,>(xs: T[]): T[] => pipe(xs, filter(complement(isNil))),
+  notNil: <T extends Post>(x: T) => pipe(x, when(complement(isNil), (v) => v.id), (v) => v),
+  notNilLast: <T extends Post>(x: T) => unless(complement(isNil), (v) => v.id, x),
 };
+
+const notNil = complement(isNil);
+export const looseNotNil = [
+  typed<Post>()(pipe(post, unless(notNil, () => post), (v) => v)),
+  typed<string | Post>()(pipe(post, when(notNil, (v) => v.id), (v) => v)),
+  typed<string>()(pipe(post, ifElse(notNil, (v) => v.id, (v) => v.id), (v) => v)),
+  typed<(string | Post)[]>()([looseGeneric.notNil(post), looseGeneric.notNilLast(post)]),
+];
 
 // Without `strictNullChecks` the callback of isNil gets `null`, with it a Post is never null.
 export const looseCallback = looseGeneric.ifElseLast(post);
 type Nil = null extends 'none' ? null : never;
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 export const looseCallbackType: Equal<typeof looseCallback, Nil[] | { v: Post }> = true;
+// complement(isNil) says nothing about the type there: the other side is a Post, and not `never`.
+type Other = null extends 'none' ? Post : never;
+export const looseOtherSide = (v: Post) => (notNil(v) ? null : { v });
+export const looseOtherSideType: Equal<ReturnType<typeof looseOtherSide>, { v: Other } | null> = true;

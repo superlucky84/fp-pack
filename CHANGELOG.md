@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- `complement` keeps a type guard. After `filter(complement(isNil))` the elements are no longer `null` or
+  `undefined` for TypeScript, without an annotation. The same goes for `find`, `partition` and
+  `values.filter(complement(isNil))`, and inside a function with a type parameter.
+- `when`, `unless` and `ifElse` know both sides of `complement(isNil)`: `when(complement(isNil), (post) => post.id)`
+  on a `Post | null` is `string | null`. The same for a guard of your own for a value that is there, written
+  `value is NonNullable<T>` or `(value: T | null | undefined) => value is T`. The second form was rejected in most
+  places before.
+- The opposite of a guard for some members of a union is a guard for the others:
+  `filter(complement((shape) => shape.kind === 'circle'))` gives the squares. For a guard that picks a part of one
+  type, such as the admins among all users, `complement` is a plain predicate as before.
+- `unless` accepts a declared result: `const text: string = pipe(size, unless((v) => typeof v === 'string', String))`
+  for a `string | number` was rejected before.
+- **You can get new compile errors** where a type is narrower now:
+  - `notNil(post) ? 0 : post.id` with a saved `complement(isNil)`: a `post` that cannot be `null` for TypeScript is
+    `never` on the other side, as with `isNil`;
+  - a callback that does not fit the value without `null`: `when(isPresent, prop('id'))` on a `string | null`, or a
+    check that is always true now, `(fn) => (fn ? fn : other)` for a function.
+- The runtime code is unchanged.
+
 ## 0.18.0
 
 - `isNil`, `isEmpty`, `isType`, `hasPath` and `equals` keep the type of the value. Used in `when`,

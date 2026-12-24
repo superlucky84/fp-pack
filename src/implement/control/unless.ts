@@ -14,8 +14,20 @@ type Guard<S> = (value: any) => value is S;
 // without strictNullChecks, where null belongs to every type.
 type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
   ? P extends Guard<'none'>
-    ? P extends <V>(value: V) => boolean ? false : [never]
+    ? P extends <V>(value: V) => boolean ? Others<P> : [never]
     : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
+  : Others<P>;
+// [{}] for a guard that names all but null and undefined, such as complement(isNil). The first two questions
+// are for a generic guard: of 'a' | null | undefined it names 'a', and it is not a guard for `any`. The last
+// one is for a guard that has the type of the value already. A and S are both read from P: in a function with
+// a type parameter TypeScript can compare them only with each other. `Function` lets every P in.
+type Is<A, B> = (<G>() => G extends A ? 1 : 2) extends (<G>() => G extends B ? 1 : 2) ? true : false;
+type Others<P> = P extends Guard<{}>
+  ? P extends (value: 'a' | null | undefined) => value is 'a'
+    ? P extends (value: 'a' | 'b') => value is 'a' ? false : [{}]
+    : P extends ((value: infer A) => unknown) | Guard<infer S> | Function
+      ? Is<A & {}, S> extends true ? [{}] : false
+      : false
   : false;
 // The part of T that a guard for S accepts. A guard can name more than T: Array.isArray names any[],
 // and `any` or Record<string, unknown> must not replace the type of the value.
@@ -37,7 +49,9 @@ type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S
 // Received keeps the rest one type in a function with a type parameter. Of a bare `T & {}` TypeScript reads
 // only the constraint of T, and `v[key]` with a `K extends keyof T` would not compile.
 type Failed<T, P> = Names<P> extends [infer N]
-  ? Received<(T & {}) | (T & Exclude<Possible<P>, N>)>
+  ? [{}] extends [N]
+    ? [T & Possible<P>] extends [never] ? T : T & Possible<P>
+    : Received<(T & {}) | (T & Exclude<Possible<P>, N>)>
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
@@ -66,7 +80,8 @@ type NotAny<F> = 0 extends 1 & F ? never : unknown;
 
 type Unless = {
   <T, P extends Predicate<T> = Predicate<T>>(predicate: P & Predicate<T>): <R>(fn: (value: Failed<T, P>) => R) => (value: T) => Passed<T, P> | R;
-  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Same<T, P, R>;
+  // Given in the result: `const name: string = pipe(maybeName, unless(...))` must not decide T either.
+  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Same<Given<T, P>, P, R>;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Passed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Same<T, P, R>;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;

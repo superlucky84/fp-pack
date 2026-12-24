@@ -45,7 +45,18 @@ isOdd(4); // false`}
 
     <CodeBlock
       language="typescript"
-      code={`function complement<T extends any[]>(
+      code={`// isNil 또는 null | undefined만 가려내는 직접 만든 가드
+function complement(
+  predicate: (value: unknown) => value is null | undefined
+): <V>(value: V) => value is NonNullable<V>;
+
+// (v: Shape) => v is Circle 처럼 유니온의 멤버를 통째로 가려내는 타입 가드
+function complement<T, S extends T, A extends any[]>(
+  predicate: (value: T, ...rest: A) => value is S
+): (value: T, ...rest: A) => value is Exclude<T, S>;
+
+// 그 밖의 모든 조건 함수
+function complement<T extends any[]>(
   predicate: (...args: T) => boolean
 ): (...args: T) => boolean;`}
     />
@@ -62,14 +73,50 @@ isOdd(4); // false`}
 
     <CodeBlock
       language="typescript"
-      code={`import { complement, filter } from 'fp-pack';
+      code={`import { complement, filter, isNil } from 'fp-pack';
 
-const isNil = (value: unknown) => value == null;
 const isNotNil = complement(isNil);
 
 const data = [1, null, 'hello', undefined, 42];
-const cleaned = filter(isNotNil, data);
+const cleaned: (string | number)[] = filter(isNotNil, data);
 // [1, 'hello', 42]`}
+    />
+
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      타입 유지하기
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      타입 가드를 반전해도 타입 가드입니다. 단, 남는 값에 이름 붙일 타입이 있어야 합니다. <code>null</code>과{' '}
+      <code>undefined</code>를 뺀 나머지나 유니온의 다른 멤버가 그런 경우입니다. 전체 사용자 중 관리자처럼 한 타입의
+      일부만 고르는 가드는 나머지를 가리킬 타입이 없으므로 일반 조건 함수가 됩니다.
+    </p>
+
+    {/* inference-usability: complement keeps a type guard */}
+    <CodeBlock
+      language="typescript"
+      code={`import { complement, filter, isNil, map, pipe, unless } from 'fp-pack';
+
+type Post = { id: string; title: string };
+type Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number };
+declare const posts: (Post | null)[];
+declare const shapes: Shape[];
+declare const nickname: string | null;
+
+const titles: string[] = pipe(
+  posts,
+  filter(complement(isNil)),
+  map((post) => post.title) // 여기서 post는 Post
+);
+
+const isCircle = (shape: Shape) => shape.kind === 'circle';
+const sides: number[] = pipe(
+  shapes,
+  filter(complement(isCircle)),
+  map((square) => square.side)
+);
+
+const name: string = pipe(nickname, unless(complement(isNil), () => 'anonymous'));`}
     />
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
