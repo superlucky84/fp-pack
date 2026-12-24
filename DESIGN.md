@@ -90,6 +90,8 @@
   permanent (DECL-DC-3). That still holds for the questions in `when`, `unless` and `ifElse`, which stay copied. For
   this one it would mean eight copies and a long written type, so it follows `PipeAsyncReturn` (PRED-DC-20). Types
   only: `composition/kept.ts` is not in the built JavaScript. Validate CPL-05/CPL-06.
+- [x] **CPL-DC-15 — Version 0.19.0.** Owner's decision on 2026-12-24. Not 0.18.1, because a narrower type can give
+  new compile errors, and `GuardKept` is a new public name. Validate REL-13.
 
 ## Predicate types design — 2026-12-23
 

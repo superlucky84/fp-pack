@@ -1,9 +1,8 @@
 # IMPLEMENT — Inference Usability
 
-## Active feature — `complement` keeps a type guard (2026-12-24)
+## Feature — `complement` keeps a type guard (2026-12-24)
 
-Branch `feat/complement-type-guard`, from main after 0.18.0 (`76a8ff3`). Not released; the version is the
-owner's decision.
+Branch `feat/complement-type-guard`, from main after 0.18.0 (`76a8ff3`).
 
 ### CPL Phase 1 — `complement`: done
 
@@ -178,7 +177,7 @@ Files:
 Handoff:
 
 - done: phases 1 to 5: code, tests, documents, two reviews and the fixes for them.
-- next: a pull request, and the owner's decision on the version.
+- next: release 0.19.0 (below). The pull request (#21) is merged as `58a851e`.
 - blocked: nothing. Open idea, not started: `guard`, `cond`, `takeWhile` and `dropWhile` do not read a type guard.
 
 ## Fix — predicates keep the type of the value (2026-12-23)
@@ -713,6 +712,32 @@ Handoff:
 - found while writing it, fixed before this branch was merged: the types did not resolve with
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
+
+## Active release — 0.19.0 (2026-12-24)
+
+Branch `release/0.19.0`.
+
+### REL Phase 11 — Version 0.19.0: done
+
+Refs: REL-13, CPL-DC-15, REL-MT-16, REL-MT-17
+
+- [x] Version, CHANGELOG, upgrade notes in the README, records of PR 21.
+- [x] `release:check`; comparison with the 0.18.0 package.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `README.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `package.json` (modified)
+
+Handoff:
+
+- done: the release branch.
+- next: merge; then the owner starts "Release to npm" on main (REL-MT-16).
+- blocked: nothing.
 
 ## Release — 0.18.0 (2026-12-24)
 
