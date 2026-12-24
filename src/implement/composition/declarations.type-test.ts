@@ -110,6 +110,15 @@ export const trimmed = <T extends string>(x: T | null) => pipe(x, unless(isNil, 
 export const compact = <T,>(xs: T[]) => pipe(xs, filter(complement(isNil)));
 export const neverNil = <T extends HasId>(x: T) => pipeSideEffect(x, when(isNil, () => SideEffect.of(() => 'NO' as const)), (v) => v.id);
 export const hasNick = evolve({ nick: complement(isNil) });
+export const notNil = complement(isNil);
+export const notOne = complement((v: 1 | 2 | null) => v === 1);
+export const isSet = complement((v?: string): v is undefined => v === undefined);
+export const noTexts = complement((v: string | number | null): v is string => typeof v === 'string');
+export const streamNoTexts = streamFilter(noTexts);
+export const streamCompact = <T extends HasId>(xs: Iterable<T | null>) => pipe(xs, streamFilter(complement(isNil)), toArray);
+export const noTextsOf = (xs: (string | number)[]) => filter(noTexts, xs);
+export const idIfNotNil = <T extends HasId>(x: T | null) => pipe(x, when(notNil, (v) => v.id), (v) => v);
+export const unlessNotNil = <T extends HasId>(x: T | null) => pipe(x, unless(notNil, () => 'none' as const), (v) => v);
 export const onlyList = <T extends HasId>(x: T | string[]) => unless((v: unknown): v is unknown[] => Array.isArray(v), () => null, x);
 export const readName = path(['user', 'profile', 'names', 0, 'first']);
 export const setName = assocPath(['user', 'profile', 'names', 0, 'first'], 'fp-pack');

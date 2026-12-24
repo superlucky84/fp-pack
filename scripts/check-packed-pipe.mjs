@@ -51,6 +51,7 @@ try {
     'src/stream/inference.type-test.ts',
     'src/implement/control/predicates.type-test.ts',
     'src/implement/control/predicates.loose.type-test.ts',
+    'src/implement/composition/complement.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
     const filename = `usability-${index}.ts`;

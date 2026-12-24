@@ -36,3 +36,4 @@ export type {
   Accumulator
 } from './utils';
 export type { DeepLeaf as StreamFlattenDeepElement } from './flattenDeep';
+export type { Kept as GuardKept } from '../implement/composition/kept';

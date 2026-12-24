@@ -45,7 +45,18 @@ isOdd(4); // false`}
 
     <CodeBlock
       language="typescript"
-      code={`function complement<T extends any[]>(
+      code={`// isNil, or a guard of your own for exactly null | undefined
+function complement(
+  predicate: (value: unknown) => value is null | undefined
+): <V>(value: V) => value is NonNullable<V>;
+
+// a type guard for whole members of a union, such as (v: Shape) => v is Circle
+function complement<T, S extends T, A extends any[]>(
+  predicate: (value: T, ...rest: A) => value is S
+): (value: T, ...rest: A) => value is Exclude<T, S>;
+
+// every other predicate
+function complement<T extends any[]>(
   predicate: (...args: T) => boolean
 ): (...args: T) => boolean;`}
     />
@@ -62,14 +73,51 @@ isOdd(4); // false`}
 
     <CodeBlock
       language="typescript"
-      code={`import { complement, filter } from 'fp-pack';
+      code={`import { complement, filter, isNil } from 'fp-pack';
 
-const isNil = (value: unknown) => value == null;
 const isNotNil = complement(isNil);
 
 const data = [1, null, 'hello', undefined, 42];
-const cleaned = filter(isNotNil, data);
+const cleaned: (string | number)[] = filter(isNotNil, data);
 // [1, 'hello', 42]`}
+    />
+
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      Keep the Type
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      The opposite of a type guard is a type guard too, if TypeScript has a type for what is left: everything but
+      <code>null</code> and <code>undefined</code>, or the other members of a union. For a guard that picks a
+      part of one type, such as the admins among all users, there is no such type, and the result is a plain
+      predicate.
+    </p>
+
+    {/* inference-usability: complement keeps a type guard */}
+    <CodeBlock
+      language="typescript"
+      code={`import { complement, filter, isNil, map, pipe, unless } from 'fp-pack';
+
+type Post = { id: string; title: string };
+type Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number };
+declare const posts: (Post | null)[];
+declare const shapes: Shape[];
+declare const nickname: string | null;
+
+const titles: string[] = pipe(
+  posts,
+  filter(complement(isNil)),
+  map((post) => post.title) // post is a Post here
+);
+
+const isCircle = (shape: Shape) => shape.kind === 'circle';
+const sides: number[] = pipe(
+  shapes,
+  filter(complement(isCircle)),
+  map((square) => square.side)
+);
+
+const name: string = pipe(nickname, unless(complement(isNil), () => 'anonymous'));`}
     />
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">

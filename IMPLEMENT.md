@@ -1,5 +1,186 @@
 # IMPLEMENT — Inference Usability
 
+## Active feature — `complement` keeps a type guard (2026-12-24)
+
+Branch `feat/complement-type-guard`, from main after 0.18.0 (`76a8ff3`). Not released; the version is the
+owner's decision.
+
+### CPL Phase 1 — `complement`: done
+
+Refs: CPL-01, CPL-03, CPL-04, CPL-05, CPL-DC-1, CPL-DC-2, CPL-DC-3, CPL-DC-6
+
+Entry: main passes `release:check` (582 tests).
+
+- [x] One new signature in front of the old ones.
+- [x] `complement.type-test.ts`: elements, members of a union, guards without an opposite, callbacks in place.
+
+Exit: `filter(complement(isNil))` drops `null` from the type; existing type tests pass, except the one line that
+says what `when(complement(isNil), ...)` leaves.
+
+Files:
+- `src/implement/composition/complement.ts` (modified)
+- `src/implement/composition/complement.type-test.ts` (added)
+- `src/implement/composition/complement.test.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+
+### CPL Phase 2 — `when`, `unless`, `ifElse`: done
+
+Refs: CPL-02, CPL-05, CPL-DC-4, CPL-DC-5, CPL-DC-7, CPL-DC-10, CPL-DC-11
+
+Entry: phase 1 passes the type tests.
+
+- [x] A third answer of `Names<P>`: everything but `null` and `undefined`.
+- [x] The same for the two ways to write such a guard yourself, also in a function with a type parameter for
+  `value is NonNullable<T>`.
+
+Exit: both sides are known in all three helpers, and for the callers of a generic function. One known limit of
+0.18.0 is gone: a saved `ifElse(isDefined, ...)` gave its last callback the whole value.
+
+Files:
+- `src/implement/control/when.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+- `src/implement/composition/complement.type-test.ts` (modified)
+
+### CPL Phase 3 — Test hardening: done
+
+Refs: CPL-01, CPL-02, CPL-04, CPL-05, CPL-DC-1, CPL-DC-3, CPL-DC-7, CPL-DC-8, CPL-DC-9, CPL-DC-10, CPL-DC-11
+
+Entry: phases 1 and 2 pass the type tests.
+
+- [x] Generated calls compared with 0.18.0. New sets: `complement` around 34 predicates, the same guards without
+  `complement`, callbacks inside of another call, and results with a declared type.
+- [x] Real results compared with their types: 26 guards inside `complement`, in every helper.
+- [x] Deliberate changes to the new types; the modes without `strict`, `strictNullChecks` and
+  `strictFunctionTypes`.
+- [x] Defects of phases 1 and 2 that were found here and fixed:
+  - a callback inside of another call, `filter(complement(some((v) => v.done)))`, lost its type (CPL-DC-1);
+  - a guard for only `undefined` took the `null` out of the type too (CPL-DC-3);
+  - `filter(complement(untyped))` and `posts.filter(complement(isPost))` gave `never[]` (CPL-DC-8);
+  - calls in a function with a type parameter stopped compiling without `strictNullChecks` (CPL-DC-9), and
+    `unless((v) => v == null, (v) => v.id, x)` in strict mode too (CPL-DC-7);
+  - `unless(complement(isNil), ...)` was rejected when the result has a declared type (CPL-DC-10);
+  - `unless(isDefined, (v) => String(v))` was rejected for a value that is never `undefined` (CPL-DC-11).
+
+Exit: every known limit is in REQUIREMENTS; no new error in the generated calls that is not a real mistake. The
+sets had no guard whose parameter is wider than the value and none with a parameter that can be left out: see
+phase 5.
+
+Evidence: 183,084 generated calls against 0.18.0 in strict mode: 10 new errors, all of them mistakes in the call
+(`when(isDefined, prop('id'))` for a number, or a condition that is always true), and a new `any` only for values of
+type `any`. The sets that were repeated without `strict`, `strictNullChecks` or `strictFunctionTypes`: no new error
+in the first two, and the same 10 in the last one. Real results: 10,384 checked, none outside of its type. 43
+deliberate changes: 42 noticed; the other one is `Guard<{}>` written as `Guard<any>`, which means the same there.
+The comparison scripts are not part of the repository.
+
+Files:
+- `src/implement/composition/complement.ts` (modified)
+- `src/implement/composition/complement.type-test.ts` (modified)
+- `src/implement/control/predicates.loose.type-test.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+
+### CPL Phase 4 — Integration test and documents: done
+
+Refs: CPL-05, CPL-06, CPL-MT-1, CPL-MT-2
+
+Entry: phase 3 is done.
+
+- [x] Declaration files that contain `complement` and its result, in the packed consumer.
+- [x] The page of `complement` in English and Korean, with an example that the packed check compiles; CHANGELOG;
+  upgrade note in the README.
+- [x] Records of the 0.18.0 release.
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass; the built JavaScript is that of 0.18.0.
+
+Evidence: vitest 585 passed; types, build, docs lint and docs build passed; packed check passed on TS 5.9.3, 6.0.3
+and 7.0.2 with 78 documentation examples; no JavaScript file differs from the published 0.18.0. The main cases also
+compile on TS 5.4.5; there `(v) => v === null` is not a type guard yet. 2% more type instantiations than 0.18.0 in a
+file with 500 calls.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `README.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `docs/src/pages/Complement.tsx` (modified)
+- `docs/src/pages/Complement_ko.tsx` (modified)
+- `scripts/check-packed-pipe.mjs` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+
+### CPL Phase 5 — Findings of the review: done
+
+Refs: CPL-05, CPL-06, CPL-07, CPL-DC-3, CPL-DC-12, CPL-DC-13, CPL-DC-14, CPL-MT-1
+
+Entry: a review of phases 1 to 4 (`b60e893`) found correct code of 0.18.0 that no longer compiled.
+
+- [x] Failing first: `complement.type-test.ts` has 7 errors with the code of `b60e893`.
+- [x] A guard whose parameter is wider than the value: `filter(complement(isText), values)` on a
+  `(string | number)[]` was a `(number | null)[]`. The same in `find`, `partition`, `when` and `ifElse`, and in a
+  pipe with the `filter`, `find` and `takeWhile` of a stream, which the review had not seen.
+- [x] A guard for `string` on a `'draft' | 5` gave `string`. Found while fixing the first one.
+- [x] A parameter that can be left out stayed so in 0.18.0 and was required now.
+- [x] CHANGELOG: the new errors that are most likely, `rest.push(null)` and `.includes('draft')`.
+- [x] An editor shows `(string | number)[]` and not `NonNullable<...>[]` after `filter(complement(isNil))`.
+- [x] Two suggestions of the review were not followed. The helper types of `when`, `unless` and `ifElse` stay
+  copied, as PRED-DC-7 decided. The message for a wrong argument, which starts with `never`, stays too: the other
+  form that was tried is three lines longer, and the second part of the message names the mistake.
+
+- [x] Second review: of a `(Post | Page)[]` and a guard for a `Post` that also takes `null`, an editor showed
+  `(Page | (Post & Page))[]` and now shows `Page[]`. CHANGELOG: the new errors with a guard that is used without
+  `complement`.
+
+Exit: no new error in a call that makes sense, except for the known limit in a function with a type parameter.
+
+Evidence: 225,197 generated calls against 0.18.0 in strict mode. The sets of phase 3 give the same 10 new errors as
+before. Two new sets, 42,113 calls: guards that are wider than the value or can be called without an argument, and
+arrays and iterables of every form. Of their 449 new errors 428 are in a condition that is always true or always
+false for the value, decided by running the guard on sample values, or in an array that has no such element, and 21
+are the known limit in a function with a type parameter. A first version of the fix turned
+`filter(isString, either)` for a `string[] | number[]` into an `unknown[]`; the second new set was written for that.
+After the change of the second review the seven sets that it can affect, 135,291 calls, were run again: the same result.
+Real results: the checks of phase 3 pass again. Of 13,891 new ones 6 are outside of their type, as in 0.18.0: a
+guard for `object` on a `{}`. 71 deliberate changes: 70 noticed; the other one is that of phase 3.
+Without `strictNullChecks` the two new sets reject 36 calls more that find only a `null` or `undefined`, which that
+mode does not know, and 2 with a stream of one kind of array or another, a known limit. Without
+`strictFunctionTypes` the first new set rejects only conditions that are always false. vitest 585 passed; types, build, docs lint and docs build passed; the packed check passed on TS 5.9.3,
+6.0.3 and 7.0.2; no JavaScript file differs from the published 0.18.0. 5% more type
+instantiations than 0.18.0 in a file with 500 calls with such guards, and less than 1% in one with other calls.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/array/filter.ts` (modified)
+- `src/implement/array/find.ts` (modified)
+- `src/implement/array/partition.ts` (modified)
+- `src/implement/composition/complement.ts` (modified)
+- `src/implement/composition/complement.type-test.ts` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+- `src/implement/composition/index.ts` (modified)
+- `src/implement/composition/kept.ts` (added)
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+- `src/stream/filter.ts` (modified)
+- `src/stream/find.ts` (modified)
+- `src/stream/index.ts` (modified)
+- `src/stream/takeWhile.ts` (modified)
+
+Handoff:
+
+- done: phases 1 to 5: code, tests, documents, two reviews and the fixes for them.
+- next: a pull request, and the owner's decision on the version.
+- blocked: nothing. Open idea, not started: `guard`, `cond`, `takeWhile` and `dropWhile` do not read a type guard.
+
 ## Fix — predicates keep the type of the value (2026-12-23)
 
 Branch `fix/predicate-narrowing`.
@@ -277,7 +458,7 @@ Handoff:
 
 - done: phases 1 to 7: code, tests, documents. Phase 6 is `d39c0ca` and `5f9a5a7`; phase 7 is `47fcd7a`,
   `3b51bee` and `66f60f2`. The fourth review found nothing critical.
-- next: release 0.18.0 (below). The pull request (#19) is merged as `735f57e`.
+- next: nothing. The pull request (#19) is merged as `735f57e` and released in 0.18.0.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Checks on pull requests (2026-12-24)
@@ -533,7 +714,7 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.18.0 (2026-12-24)
+## Release — 0.18.0 (2026-12-24)
 
 Branch `release/0.18.0`.
 
@@ -555,8 +736,9 @@ Files:
 
 Handoff:
 
-- done: the release branch.
-- next: merge; then the owner starts "Release to npm" on main (REL-MT-14).
+- done: merged as `76a8ff3` (#20) and released on npm on 2026-12-24, with the tag and the GitHub release
+  `fp-pack@0.18.0` (REL-MT-14).
+- next: nothing.
 - blocked: nothing.
 
 ## Release — 0.17.4 (2026-12-23)

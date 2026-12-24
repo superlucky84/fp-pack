@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased
+
+- `complement` keeps a type guard. After `filter(complement(isNil))` the elements are no longer `null` or
+  `undefined` for TypeScript, without an annotation. The same goes for `find`, `partition` and
+  `values.filter(complement(isNil))`, and inside a function with a type parameter.
+- `when`, `unless` and `ifElse` know both sides of `complement(isNil)`: `when(complement(isNil), (post) => post.id)`
+  on a `Post | null` is `string | null`. The same for a guard of your own for a value that is there, written
+  `value is NonNullable<T>` or `(value: T | null | undefined) => value is T`. The second form was rejected in most
+  places before.
+- The opposite of a guard for some members of a union is a guard for the others:
+  `filter(complement((shape) => shape.kind === 'circle'))` gives the squares. For a guard that picks a part of one
+  type, such as the admins among all users, `complement` is a plain predicate as before.
+- `unless` accepts a declared result: `const text: string = pipe(size, unless((v) => typeof v === 'string', String))`
+  for a `string | number` was rejected before.
+- A guard that takes more than the value gives what the two have in common. `filter(isObject, values)` on a
+  `(Post | string)[]` is a `Post[]` and no longer an `object[]`. The same for `find`, `partition`, `when` and
+  `ifElse`, each with the value as the last argument, and for `filter`, `find` and `takeWhile` of `fp-pack/stream`.
+  Declaration files write a saved step of a stream with the new type `GuardKept`.
+- **You can get new compile errors** where a type is narrower now:
+  - a filtered array that gets the removed value back or is searched for it: `rest.push(null)` after
+    `const rest = values.filter(complement(isNil))`, or `.includes('draft')` after
+    `filter(complement((status) => status === 'draft'))`. Declare the array with the wider type,
+    `const rest: (Post | null)[] = ...`;
+  - `notNil(post) ? 0 : post.id` with a saved `complement(isNil)`: a `post` that cannot be `null` for TypeScript is
+    `never` on the other side, as with `isNil`;
+  - a callback that does not fit the value without `null`: `when(isPresent, prop('id'))` on a `string | null`, or a
+    check that is always true now, `(fn) => (fn ? fn : other)` for a function;
+  - a callback or a later step that uses the type of the guard where the value has a narrower one: with a guard
+    `value is unknown[]`, `when(isList, (list) => list.concat([1]), value)` on a `string | string[]`;
+  - a condition that is never true for the value, for example `filter(complement(isText), texts)` on a `string[]`,
+    where the result was declared as a `string[]`. Without `strictNullChecks` this includes a condition that only a
+    `null` meets;
+  - in a function with a type parameter, `<T extends string | number>(xs: T[]): (string | number)[] =>
+    filter(complement(isText), xs)` when the parameter of `isText` also takes `null`. Write the guard for the type
+    of the value.
+- The runtime code is unchanged.
+
 ## 0.18.0
 
 - `isNil`, `isEmpty`, `isType`, `hasPath` and `equals` keep the type of the value. Used in `when`,

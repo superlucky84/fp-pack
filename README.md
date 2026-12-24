@@ -449,9 +449,9 @@ const title = pipeSideEffect(
 Code that relied on the `any` can stop compiling:
 
 - A property that does not exist, or a value that can still be `null`, is an error now.
-- After `filter(complement(isNil))` the elements can still be `null` for TypeScript. Write
-  `filter((post) => !isNil(post))`, or `filter((post): post is Post => !isNil(post))` before
-  TypeScript 5.5.
+- In 0.18.0 the elements after `filter(complement(isNil))` can still be `null` for TypeScript. Later
+  versions remove it from the type. In 0.18.0 write `filter((post) => !isNil(post))`, or
+  `filter((post): post is Post => !isNil(post))` before TypeScript 5.5.
 - A helper that is saved without a value needs a type:
   `const format: (value: number | null) => string = ifElse(isNil, () => '-', (value) => value.toFixed())`.
 

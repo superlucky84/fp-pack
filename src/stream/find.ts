@@ -1,3 +1,4 @@
+import type { Kept } from '../implement/composition/kept';
 import type {
   InputFor,
   AnyIterableInput,
@@ -15,7 +16,7 @@ function find<I extends AnyIterableInput<unknown>, S extends InputItem<I>>(
 ): (iterable: I) => ScalarResultFor<I, S | undefined>;
 function find<T, S extends T>(
   predicate: (value: T) => value is S
-): <I extends InputFor<T>>(iterable: I) => ScalarResultFor<I, S | undefined>;
+): <I extends InputFor<T>>(iterable: I) => ScalarResultFor<I, Kept<InputItem<I>, S, I> | undefined>;
 function find<I extends AnyIterableInput<unknown>>(
   predicate: (value: InputItem<I>) => boolean
 ): (iterable: I) => ScalarResultFor<I, InputItem<I> | undefined>;

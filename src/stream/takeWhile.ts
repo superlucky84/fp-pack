@@ -1,3 +1,4 @@
+import type { Kept } from '../implement/composition/kept';
 import type {
   InputFor,
   AnyIterableInput,
@@ -15,7 +16,7 @@ function takeWhile<I extends AnyIterableInput<unknown>, S extends InputItem<I>>(
 ): (iterable: I) => IteratorResultFor<I, S>;
 function takeWhile<T, S extends T>(
   predicate: (value: T) => value is S
-): <I extends InputFor<T>>(iterable: I) => IteratorResultFor<I, S>;
+): <I extends InputFor<T>>(iterable: I) => IteratorResultFor<I, Kept<InputItem<I>, S, I>>;
 function takeWhile<I extends AnyIterableInput<unknown>>(
   predicate: (value: InputItem<I>) => boolean
 ): (iterable: I) => IteratorResultFor<I, InputItem<I>>;

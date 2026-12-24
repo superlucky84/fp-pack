@@ -1,4 +1,6 @@
 import curry from '../composition/curry';
+import type { Kept } from '../composition/kept';
+import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
 // One overload family serves type guards and plain predicates. Separate guard
@@ -12,16 +14,32 @@ type Guard<S> = (value: any) => value is S;
 // without strictNullChecks, where null belongs to every type.
 type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
   ? P extends Guard<'none'>
-    ? P extends <V>(value: V) => boolean ? false : [never]
+    ? P extends <V>(value: V) => boolean ? Others<P> : [never]
     : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
+  : Others<P>;
+// [{}] for a guard that names all but null and undefined, such as complement(isNil). The first two questions
+// are for a generic guard: of 'a' | null | undefined it names 'a', and it is not a guard for `any`. The last
+// one is for a guard that has the type of the value already. A and S are both read from P: in a function with
+// a type parameter TypeScript can compare them only with each other. `Function` lets every P in.
+type Is<A, B> = (<G>() => G extends A ? 1 : 2) extends (<G>() => G extends B ? 1 : 2) ? true : false;
+type Others<P> = P extends Guard<{}>
+  ? P extends (value: 'a' | null | undefined) => value is 'a'
+    ? P extends (value: 'a' | 'b') => value is 'a' ? false : [{}]
+    : P extends ((value: infer A) => unknown) | Guard<infer S> | Function
+      ? Is<A & {}, S> extends true ? [{}] : false
+      : false
   : false;
 // Whether the value can be N, null or undefined. It is asked of the parameter of P, which has an answer at once,
 // also in a function with a type parameter. A method is compared in both directions: Rest does not hold N.
 type Can<P, N, Rest> = P extends (value: N) => unknown ? N : P extends { take(value: Rest): unknown }['take'] ? never : N;
 type Possible<P> = Can<P, null, {} | undefined> | Can<P, undefined, {} | null>;
-type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? S : T;
+// Received: in a function with a type parameter TypeScript reads only the constraint of T from a bare `T & {}`,
+// and `v[key]` with a `K extends keyof T` would not compile.
+type Passed<T, P> = Names<P> extends [infer N]
+  ? [{}] extends [N] ? Received<T & {}> : T & N
+  : P extends Guard<infer S> ? Kept<T, S, P> : T;
 type Failed<T, P> = Names<P> extends [infer N]
-  ? (T & {}) | (T & Exclude<Possible<P>, N>)
+  ? [{}] extends [N] ? T & Possible<P> : (T & {}) | (T & Exclude<Possible<P>, N>)
   : P extends Guard<infer S> ? Exclude<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.

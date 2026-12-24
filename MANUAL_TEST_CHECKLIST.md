@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## `complement` checks — 2026-12-24
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| CPL-MT-1 | In an editor, hover the callback parameter after `filter(complement(isNil))` and in `when(complement(isNil), (v) => ...)`, and a saved `complement(isNil)` | `Post` without `null` or a helper type, and `<V>(value: V) => value is V & {}` |
+| CPL-MT-2 | Read the section "Keep the Type" on the page of `complement`, English and Korean, on desktop and phone | The text reads naturally and the code is readable |
+
 ## Predicate checks — 2026-12-23
 
 | ID | Check | Pass criterion |
@@ -52,6 +59,9 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 |---|---|---|
 | REL-MT-14 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.18.0 with provenance; tag `fp-pack@0.18.0` exists |
 | REL-MT-15 | In a new project install 0.18.0 and hover `found` in the README example "Upgrading to 0.18.0" | `{ title: string }`, not `any` |
+
+REL-MT-14 passed on 2026-12-24: npm shows 0.18.0 with provenance, its files are those of the package that was
+checked before the release, and the tag and the GitHub release exist.
 
 ## Release 0.17.4 checks — 2026-12-23
 
