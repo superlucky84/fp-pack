@@ -1,6 +1,6 @@
 # IMPLEMENT — Inference Usability
 
-## Active fix — predicates keep the type of the value (2026-12-23)
+## Fix — predicates keep the type of the value (2026-12-23)
 
 Branch `fix/predicate-narrowing`.
 
@@ -277,7 +277,7 @@ Handoff:
 
 - done: phases 1 to 7: code, tests, documents. Phase 6 is `d39c0ca` and `5f9a5a7`; phase 7 is `47fcd7a`,
   `3b51bee` and `66f60f2`. The fourth review found nothing critical.
-- next: merge the pull request; then the version (PRED-DC-8) in a release branch.
+- next: release 0.18.0 (below). The pull request (#19) is merged as `735f57e`.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Checks on pull requests (2026-12-24)
@@ -294,7 +294,8 @@ Refs: CI-01, CI-02, CI-03, CI-DC-1, CI-DC-2, CI-DC-3, CI-MT-1
 Exit: the workflow passes on the pull request.
 
 Evidence: actionlint passes for all three workflows. The steps were run in a fresh clone with
-`--frozen-lockfile`: `release:check` 1 min 19 s with 582 tests, the packed check on three compilers 46 s.
+`--frozen-lockfile`: `release:check` 1 min 19 s with 582 tests, the packed check on three compilers 46 s. The
+first run on the pull request (#19) passed in 2 min 30 s, and so did the run on main after the merge.
 
 Files:
 - `.github/workflows/check.yml` (added)
@@ -532,7 +533,33 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.17.4 (2026-12-23)
+## Active release — 0.18.0 (2026-12-24)
+
+Branch `release/0.18.0`.
+
+### REL Phase 10 — Version 0.18.0: done
+
+Refs: REL-12, PRED-DC-8, REL-MT-14, REL-MT-15
+
+- [x] Version, CHANGELOG, upgrade notes in the README, records of PR 19.
+- [x] `release:check`; comparison with the 0.17.4 package.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `README.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `package.json` (modified)
+
+Handoff:
+
+- done: the release branch.
+- next: merge; then the owner starts "Release to npm" on main (REL-MT-14).
+- blocked: nothing.
+
+## Release — 0.17.4 (2026-12-23)
 
 Branch `release/0.17.4`.
 

@@ -1,6 +1,6 @@
 # REQUIREMENTS — Inference Usability
 
-## Active fix — predicates keep the type of the value (2026-12-23)
+## Fix — predicates keep the type of the value (2026-12-23)
 
 Found while checking whether components and request handlers of lithent can be written as
 pipelines. The usual early exit loses every type after it:
@@ -176,7 +176,16 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.17.4 (2026-12-23)
+## Active release — 0.18.0 (2026-12-24)
+
+Owner decision: release the predicate types as a minor version, because code that relied on the `any` can stop
+compiling. The README gets upgrade notes.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-12 | Version 0.18.0 in package.json and CHANGELOG, and upgrade notes in the README; the JavaScript files in the package are those of 0.17.4 | release:check, which compiles the README example; comparison of the two packages |
+
+## Release — 0.17.4 (2026-12-23)
 
 Owner decision: release the declaration fix on its own, because libraries that export generic
 functions around a pipe cannot be built since 0.17.0.

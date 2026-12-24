@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.18.0](#upgrading-to-0180)
 - [Upgrading to 0.17.2](#upgrading-to-0172)
 - [Upgrading to 0.17.0](#upgrading-to-0170)
 - [Upgrading to 0.16.0](#upgrading-to-0160)
@@ -424,6 +425,37 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.18.0
+
+0.18.0 changes only types. `isNil`, `isEmpty`, `isType`, `hasPath` and `equals` turned the
+value into `any` in `when`, `filter` and eight other helpers. Now they keep its type, and
+`isNil` is a type guard:
+
+<!-- inference-usability: predicates keep the type -->
+
+```typescript
+import { pipeSideEffect, when, isNil, SideEffect } from 'fp-pack';
+
+declare const post: { title: string } | null;
+
+const title = pipeSideEffect(
+  post,
+  when(isNil, () => SideEffect.of(() => 'not found')),
+  (found) => found.title.toUpperCase() // found: { title: string }, before: any
+); // string | SideEffect<string>
+```
+
+Code that relied on the `any` can stop compiling:
+
+- A property that does not exist, or a value that can still be `null`, is an error now.
+- After `filter(complement(isNil))` the elements can still be `null` for TypeScript. Write
+  `filter((post) => !isNil(post))`, or `filter((post): post is Post => !isNil(post))` before
+  TypeScript 5.5.
+- A helper that is saved without a value needs a type:
+  `const format: (value: number | null) => string = ifElse(isNil, () => '-', (value) => value.toFixed())`.
+
+See the [0.18.0 notes](CHANGELOG.md#0180) for the full list.
 
 ## Upgrading to 0.17.2
 
