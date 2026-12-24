@@ -20,8 +20,10 @@
   - a misspelled property, a value that can still be `null` after another predicate, or a comparison
     with a value that is ruled out or that the type never has, `(v) => v === true` for a `Post | null` or
     `v instanceof Error` for a `string`;
-  - a default value of `guard` that does not fit: `guard(complement(isNil), 0, name)` for a
-    `string | null`;
+  - the elements after `filter(complement(isNil))`, which can still be `null`: `complement` says nothing
+    about the type. Write `filter((v) => !isNil(v))`, or `filter((v): v is Post => !isNil(v))` before
+    TypeScript 5.5;
+  - a default value of `guard` that does not fit: `guard(isEmpty, 0, name)` for a `string`;
   - a helper that is saved without a value, `const format = ifElse(isNil, () => '-', (v) => v.toFixed())`.
     Nothing says what `v` is. Write `const format: (v: number | null) => string = ...`, or annotate the
     predicate: `ifElse((v: number | null) => v === null, ...)`;
