@@ -46,6 +46,13 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 | CMP-MT-1 | README on GitHub and on npm | Table, folded versions and links to `examples/order-workflow` work |
 | CMP-MT-2 | Home page EN and KO, desktop and phone, dark mode | Code, table and folded versions are readable; the text reads naturally |
 
+## Release 0.18.0 checks — 2026-12-24
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| REL-MT-14 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.18.0 with provenance; tag `fp-pack@0.18.0` exists |
+| REL-MT-15 | In a new project install 0.18.0 and hover `found` in the README example "Upgrading to 0.18.0" | `{ title: string }`, not `any` |
+
 ## Release 0.17.4 checks — 2026-12-23
 
 | ID | Check | Pass criterion |

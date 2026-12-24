@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0
 
 - `isNil`, `isEmpty`, `isType`, `hasPath` and `equals` keep the type of the value. Used in `when`,
   `unless`, `ifElse`, `guard`, `cond`, `filter`, `find`, `partition`, `takeWhile` or `dropWhile`, they

@@ -132,8 +132,8 @@
   step. For the same reason `Head` asks first whether the first value can be `null` or `undefined`: it is data
   then, and a `T extends (n: number) => string` can be called. A `T` that can be a function and not `null`
   stays the first step. Validate PRED-07.
-- [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
-  on the `any` can get new compile errors.
+- [x] **PRED-DC-8 — Version 0.18.0.** Owner's decision on 2026-12-24. Not 0.17.5, because code that relied
+  on the `any` can get new compile errors. Validate REL-12.
 
 ## Pull request checks design — 2026-12-24
 
