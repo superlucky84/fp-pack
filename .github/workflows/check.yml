@@ -1,0 +1,48 @@
+name: Check
+
+# Runs the release gate on every pull request and on main, so that a change is checked before
+# it is merged. It publishes nothing and needs no secret: npm publishing stays the manual
+# release workflow, and docs.yml deploys the docs site.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Release checks (types, tests, build, packed consumer, docs)
+        run: pnpm release:check
+
+      # The package as users install it, on the other TypeScript versions it supports.
+      # The versions are pinned: a new TypeScript release must not break a pull request.
+      - name: Packed consumer on TypeScript 6.0 and 7.0
+        run: |
+          npm install --prefix "$RUNNER_TEMP/compilers" --no-audit --no-fund \
+            typescript-6@npm:typescript@6.0.3 typescript-7@npm:typescript@7.0.2
+          node scripts/check-packed-pipe.mjs \
+            "$RUNNER_TEMP/compilers/node_modules/typescript-6/bin/tsc" \
+            "$RUNNER_TEMP/compilers/node_modules/typescript-7/bin/tsc"

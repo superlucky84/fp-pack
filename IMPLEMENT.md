@@ -280,6 +280,35 @@ Handoff:
 - next: merge the pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
+## Checks on pull requests (2026-12-24)
+
+Branch `fix/predicate-narrowing`, in the pull request of the PRED work (#19).
+
+### CI Phase 1 — Workflow: done
+
+Refs: CI-01, CI-02, CI-03, CI-DC-1, CI-DC-2, CI-DC-3, CI-MT-1
+
+- [x] `check.yml`: the release gate, then the packed check on TypeScript 6.0.3 and 7.0.2.
+- [x] The first item of "Phase 5 — Toolchain & TS matrix" below.
+
+Exit: the workflow passes on the pull request.
+
+Evidence: actionlint passes for all three workflows. The steps were run in a fresh clone with
+`--frozen-lockfile`: `release:check` 1 min 19 s with 582 tests, the packed check on three compilers 46 s.
+
+Files:
+- `.github/workflows/check.yml` (added)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+
+Handoff:
+
+- done: the workflow and its documents.
+- next: CI-MT-1, the owner's decision.
+- blocked: nothing.
+
 ## Fix — declaration files of libraries (2026-12-23)
 
 Branch `fix/generic-declarations`.
@@ -1027,7 +1056,8 @@ Exit criteria: the public export list is unchanged (aliases kept). Bundle size i
 
 ## Phase 5 — Toolchain & TS matrix (DC-4 / DC-5)
 
-- [ ] CI job matrix: `typescript@5.9.3`, `@6.0`, `@7.0.2` running `tsc --noEmit -p .`.
+- [x] CI job matrix: `typescript@5.9.3`, `@6.0`, `@7.0.2`. Done on 2026-12-24 with the packed check in place of
+  `tsc --noEmit -p .` for 6.0 and 7.0 (CI-DC-2).
 - [ ] Consumer smoke job on the oldest TS version currently supported (DC-4: unchanged) that type-checks `dist/index.d.ts` usage only.
 - [ ] (DC-5) Check that `vite-plugin-dts` works under TS 7 before switching the devDependency.
 - [ ] (DC-5) Fix the pre-existing TS6196 in `sideEffect.ts` (`runPipeResult<T, R>` overload) without breaking explicit-generic call sites.

@@ -135,6 +135,22 @@
 - [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
   on the `any` can get new compile errors.
 
+## Pull request checks design — 2026-12-24
+
+- [x] **CI-DC-1 — One job that runs `pnpm release:check`.** It is the command of the release workflow and
+  of `prepublishOnly` (REL-DC-3), so a pull request that passes can be released. Separate jobs for types,
+  tests and docs would each install and build again, and the list could differ from the gate.
+  Validate CI-01.
+- [x] **CI-DC-2 — TypeScript 6.0 and 7.0 check the packed package, not the source.** This closes the matrix
+  that DC-5 asked for. `check-packed-pipe.mjs` already takes other compilers, and it reads what users
+  install: the declaration files, the type tests against them and the documentation examples. The source
+  passes on 6.0.3. On 7.0.2 one comparison in `pipe.util.array.type-test.ts` fails, on main as well: the
+  result depends on another comparison in the next line, and alone it passes. The versions are pinned, so
+  that a new TypeScript release does not break a pull request. Validate CI-02.
+- [x] **CI-DC-3 — `pull_request` with read access.** Not `pull_request_target`, which would run the code of a
+  fork with the rights of this repository. A newer push to a pull request cancels the older run; runs on
+  main are not cancelled. Validate CI-03.
+
 ## Declaration files design — 2026-12-23
 
 - [x] **DECL-DC-1 — Export every type that a declaration file can name.** TypeScript writes an

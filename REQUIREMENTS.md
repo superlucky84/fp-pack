@@ -76,6 +76,20 @@ Known limits without `strictNullChecks`, in a function with a type parameter. No
   in a pipe. Without `null` in its type the pipe takes it for its first step. Use the helper with the value.
 - A pipe inside the step after two or more helpers does not know its value. Annotate it: `(v: T) => pipe(v, ...)`.
 
+## Checks on pull requests (2026-12-24)
+
+Nothing ran on a pull request: the release gate ran on a developer's machine, and on GitHub only when a
+release was started. The owner asked for automatic checks with the pull request of the PRED work.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| CI-01 | Every pull request to any branch and every push to main runs the same gate as a release, `pnpm release:check` | first run on the pull request |
+| CI-02 | The packed package is checked with every TypeScript version it supports: 5.9, 6.0 and 7.0 | log of the same run |
+| CI-03 | The checks publish nothing, need no secret and cannot write to the repository, also for a pull request from a fork | trigger and permission review; workflow lint |
+
+Scope: `.github/workflows/check.yml` only. Making the check required to merge is a setting of the repository
+and the owner's decision.
+
 ## Fix — declaration files of libraries (2026-12-23)
 
 Found while testing 0.17.3: a library that exports a generic function around a pipe cannot be
