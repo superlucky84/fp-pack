@@ -17,12 +17,12 @@ infers its type from the predicate gets `any` from it, and so does every later s
 | ID | Requirement | Validation |
 |---|---|---|
 | PRED-01 | No predicate of fp-pack turns the value into `any`, in any of these helpers | `predicates.type-test.ts` |
-| PRED-02 | `isNil` is a type guard: after `when(isNil, stop)` the next step gets the value without `null` and `undefined`, without an annotation | same file; `SideEffect`, async pipe and default value |
+| PRED-02 | `isNil` is a type guard: after `when(isNil, stop)` the next step gets the value without `null` and `undefined`, without an annotation, also after several such steps and when a callback in an async pipe returns a Promise | same file; `SideEffect`, async pipe and default value |
 | PRED-03 | `when` and `unless` use what a type guard says about the value that they leave as it is, as `ifElse` already does | same file |
 | PRED-04 | The predicates stay usable outside a pipe, also with `any`, `unknown` and values that are never empty | same file; `any` is the risk, see PRED-DC-3 |
-| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower, also in generic functions with a declared result and without `strictNullChecks`; the runtime code is unchanged | existing type tests unchanged; generated calls and the built JavaScript compared with 0.17.4; `predicates.loose.type-test.ts` |
-| PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files | `check-packed-pipe.mjs` |
-| PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
+| PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower, also in generic functions with a declared result and without `strictNullChecks`. When a callback returns `any`, so does the helper. The runtime code is unchanged | existing type tests unchanged; generated calls and the built JavaScript compared with 0.17.4; `predicates.loose.type-test.ts` |
+| PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files, whose types do not repeat themselves at every step | `check-packed-pipe.mjs`: 6,000 characters for a pipe that uses a helper five to eight times |
+| PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used. In all pipes, also with several of these helpers in one pipe | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
 | PRED-08 | A predicate helper as the first step of a saved pipeline can still be called | `predicates.type-test.ts` |
 
 New compile errors are expected in code that used the `any`: a misspelled property, or a value that
@@ -32,31 +32,43 @@ Non-goals: type guards for `isEmpty`, `isType` and `hasPath` (PRED-DC-2); new he
 and parallel steps; the skill's advice for user interfaces. The last two are ideas from the same
 check and need their own decision.
 
-Known limits, each pinned in `predicates.type-test.ts`:
+Known limits in strict mode, each pinned in `predicates.type-test.ts`:
 
 - As the first step of a saved pipeline, `pipeSideEffect(when(isNil, stop), ...)`, a predicate says
-  nothing about the input, and the next step gets `unknown`. It was `any` before. Put a step with a
-  type in front, or annotate the predicate: `when((post: Post | null) => post === null, stop)`.
-- `when(isNil)(fn)`, one argument at a time, gives `unknown` for the same reason. It was `any` before.
+  nothing about the input. The next step gets `{}` after `isNil` and `unknown` after the others. It was
+  `any` before. Put a step with a type in front, or annotate the predicate:
+  `when((post: Post | null) => post === null, stop)`.
+- `when(isNil)(fn)`, one argument at a time, gives `{}` or `unknown` for the same reason. It was `any` before.
 - A helper that is saved without a value gives its callbacks no type either:
   `const format = ifElse(isNil, () => '-', (v) => v.toFixed())` does not compile any more. Write the type
   of the function, `const format: (v: number | null) => string = ...`, or annotate the predicate.
 - Outside of the helpers `isNil` narrows too. A value that cannot be `null` for TypeScript is `never` inside
   `if (isNil(value))`.
 - Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a callback
-  with the parameter type `NonNullable<T>` and a type guard of your own are not accepted. Both are
-  the same in 0.17.4.
-- In such a function TypeScript does not read `v['a']` when T is constrained by an index signature,
-  `T extends Record<string, number>`, and `null` was ruled out. It was `any` before. Annotate the
-  parameter: `(v: T) => v['a']`.
+  with the parameter type `NonNullable<T>` and a type guard that you write in place are not accepted. Both
+  are the same in 0.17.4.
+- In such a function a generic guard of your own, `<V>(value: V) => value is ...`, does not accept a
+  callback that returns the value in something else: `pipe(x, unless(isMissing, (v) => [v]), ...)`. This is
+  new. `isNil` is accepted. Annotate the parameter, `(v: T | null) => [v]`.
 - A guard of your own of the form `<T>(value: T | null | undefined) => value is T`: saved in `ifElse` with
   an annotated first callback, the last callback gets the whole value and not only `null`; and a value whose
   type is only `null` is not accepted.
-- With `strictFunctionTypes: false`, which `strict: false` includes, a helper that is saved without a value
-  does not take its type from the callback: `when(() => true, (v: Post) => v)` takes and returns `unknown`,
-  and `ifElse(isEmpty, (v: Post) => v, (v) => [v])` does not compile. TypeScript then accepts the callback for
-  an `unknown` value. Write the type of the function. In a pipe and with a value nothing is lost. Not pinned:
-  the tests are compiled in strict mode.
+
+- A callback that is itself `any` says nothing about the result, which then has the type of the value. This
+  is the rule of 0.17.4 for a predicate of your own.
+
+Known limits with `strictFunctionTypes: false`, which `strict: false` includes. Not pinned: the packed
+check compiles one file in this mode, and it holds only calls that must work.
+
+- A helper that is saved without a value does not take its type from the callback:
+  `when(() => true, (v: Post) => v)` takes and returns `unknown`, and `ifElse(isEmpty, (v: Post) => v, (v) => [v])`
+  does not compile. TypeScript then accepts the callback for an `unknown` value. Write the type of the
+  function.
+- A step of an async pipe that returns a Promise of another type than its value does not compile:
+  `pipeAsync(post, when(isNil, async () => 0), ...)`. Write the result, `async (): Promise<Post | number> => 0`.
+- A callback that does not fit the value was accepted here because of the `any`, and is reported now, as
+  0.17.4 reports it in strict mode. This includes a function with overloads, of which TypeScript reads
+  only the last one. Write `(v) => fn(v)`.
 
 ## Fix — declaration files of libraries (2026-12-23)
 

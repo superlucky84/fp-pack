@@ -8,6 +8,9 @@
 - `isNil` is a type guard. After `when(isNil, () => SideEffect.of(...))` the next step
   gets the value without `null` and `undefined`, without an annotation. This also works inside a
   function with a type parameter, in `if (isNil(value)) return;` and in `values.filter(isNil)`.
+- A step of an async pipe may return a value or a Promise of another type:
+  `pipeAsync(post, when(isNil, async () => 0), ...)`. A Promise inside a Promise is awaited in the type
+  too, as it is at runtime. Declaration files write these steps with the new type `PipeAsyncReturn`.
 - `when` and `unless` use what a type guard says about the value that they leave as it is:
   `when(isNil, () => 'anon')` on `string | null` is `string`, not `string | null`. The same goes for a
   predicate that TypeScript 5.5 and later read as a type guard, such as `(v) => v === 'draft'`.
@@ -23,12 +26,19 @@
     Nothing says what `v` is. Write `const format: (v: number | null) => string = ...`, or annotate the
     predicate: `ifElse((v: number | null) => v === null, ...)`;
   - the same for `when(isNil, fn)` as the first step of a saved pipeline, and for `when(isNil)(fn)`: the
-    next step gets `unknown`. Write `when((post: Post | null) => post === null, fn)`, or `when(isNil, fn)`;
+    next step gets `{}`, or `unknown` after another predicate. Write
+    `when((post: Post | null) => post === null, fn)`, or `when(isNil, fn)`;
+  - in a function with a type parameter, a generic type guard of your own with a callback that returns the
+    value in something else, `pipe(x, unless(isMissing, (v) => [v]), ...)`. `isNil` is accepted. Annotate the
+    parameter: `(v: T | null) => [v]`;
   - a value that cannot be `null` for TypeScript is `never` inside `if (isNil(value))`;
   - with `strict: false`, a saved helper whose only type is the annotation of its callback:
-    `when(() => true, (v: Post) => v)` gives `unknown`. Write the type of the function;
-  - `v['a']` after `when(isNil, ...)` in a function with `T extends Record<string, number>`. Annotate the
-    parameter: `(v: T) => v['a']`.
+    `when(() => true, (v: Post) => v)` gives `unknown`. Write the type of the function. A step of an async
+    pipe that returns a Promise of another type than its value needs its result type there:
+    `when(isNil, async (): Promise<Post | number> => 0)`.
+- Two results are wider than before. `when(isNil, (v) => (v ? v : 'z'), size)` for a `'s' | null` is `string`
+  and not `'s' | 'z' | null`. A callback of the type `(...args: any[]) => any` gives `any`, as every callback
+  that returns `any`.
 - `guard` can be saved with `isNil` and the like: `const orAnon = guard(complement(isNil), 'anon')` takes
   every value and returns its type or that of the default. So does `guard(complement(isNil))('anon')`.
 - A saved SideEffect pipeline can be called when its first step is a helper with a generic predicate

@@ -1,7 +1,8 @@
-import { complement, evolve, filter, guard, ifElse, isNil, pipe, pipeSideEffect, SideEffect, unless, when } from '../../index';
+import { complement, evolve, filter, guard, ifElse, isNil, pipe, pipeAsync, pipeSideEffect, SideEffect, unless, when } from '../../index';
 
 // PRED-05: also for a project without `strictNullChecks`, where `null` belongs to every type and isNil
-// names nothing that TypeScript can use. scripts/check-packed-pipe.mjs compiles this file that way.
+// names nothing that TypeScript can use. scripts/check-packed-pipe.mjs compiles this file that way, and
+// once more with `strict: false`.
 type Post = { id: string };
 type Typed<T, V> = 0 extends 1 & T ? never : [T] extends [V] ? T : never;
 declare const post: Post;
@@ -14,7 +15,14 @@ export const loose = [
   typed<string | number>()(pipe(post, ifElse(isNil, () => 0, (v) => v.id), (v) => v)),
   typed<Post>()(guard(complement(isNil), post)(post)),
   typed<Post[]>()(pipe([post], filter(complement(isNil)))),
+  typed<string>()(pipe((v: Post) => v, (v) => v.id)(post)),
   typed<boolean>()(evolve({ id: complement(isNil) })(post).id),
+];
+// An annotation after a generic async step: with `strictFunctionTypes` off it must not decide what that step returns.
+declare const load: <T>(value: T) => Promise<T>;
+export const looseAsync: Promise<string>[] = [
+  pipeAsync(post, load, (v: Post) => v.id),
+  (<T extends Post>(x: T) => pipeAsync(x, load, (v: Post) => v.id))(post),
 ];
 export const looseGeneric = {
   unless: <T extends Post>(x: T) => pipe(x, unless(isNil, (v) => v.id), (v) => v),
@@ -23,6 +31,7 @@ export const looseGeneric = {
   ifElse: <T extends Post>(x: T) => pipe(x, ifElse(isNil, () => 0, (v) => v.id), (v) => v),
   ifElseLast: <T extends Post>(x: T) => ifElse(isNil, (v) => [v], (v) => ({ v }), x),
   exit: <T extends Post>(x: T) => pipeSideEffect(x, when(isNil, stop), (v) => v.id),
+  exits: <T extends Post>(x: T) => pipeSideEffect(x, when(isNil, stop), when(isNil, stop), (v) => v.id),
   returned: <T,>(x: T, f: (v: T) => T): T => when(isNil, f)(x),
   compact: <T,>(xs: T[]): T[] => pipe(xs, filter(complement(isNil))),
 };

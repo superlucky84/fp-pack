@@ -150,7 +150,9 @@ declare their result, and `guard` one argument at a time.
   `when<Post | null, number>(complement(isNil), ...)`, with explicit type arguments; fixed.
 
 Exit: every generated call that 0.17.4 accepts is accepted, or its error is in the CHANGELOG or in the
-known limits; the parts of `release:check` pass.
+known limits; the parts of `release:check` pass. (Corrected in phase 7: the exit was not met. The generated
+calls had one helper in a pipe and no async callbacks, and a result that was no longer `any` counted as
+better, also when the callback returns `any`.)
 
 Evidence: 100,795 generated expressions compared with 0.17.4, among them 17,088 generic functions, 16,830
 calls with annotated callbacks and 11,700 with callbacks of type `any`. 383 do not compile any more:
@@ -167,11 +169,13 @@ phase), and 7 times `when(isNil, (v) => (v ? v : 'z'), value)`, where `'z'` is n
 helpers without a value lose something (known limits). In 1,716 calls every type that TypeScript itself
 gives to `isX(v) ? v : fn(v)` is accepted.
 
-40 deliberate changes to the new types each fail the type tests. 582 tests; the packed consumer on TS
+40 of 41 deliberate changes to the new types fail the type tests; the order of the type parameters of `ifElse`
+was not tested. 582 tests; the packed consumer on TS
 5.9.3, 6.0.3 and 7.0.2; docs lint and build; the 160 JavaScript files in `dist` are identical to the
 published 0.17.4. Type instantiations without the new tests: 485,596 in 0.17.4 and 489,398 now (+0.8%). A
 file with 300 pipes of twelve steps and 300 generic ones, all with these helpers, is checked in 7 to 8 s; 1.8 s
-in 0.17.4, where most of the types were `any`, and 4.4 s after phase 5. On TS 5.4, checked by hand, the new
+in 0.17.4, where most of the types were `any`, and 4.4 s after phase 5. With `declaration: true` it needed
+more than 5 GB of memory (added in phase 7). On TS 5.4, checked by hand, the new
 tests differ only for the two reasons of phase 4.
 
 Files:
@@ -193,11 +197,75 @@ Files:
 - `src/implement/object/evolve.ts` (modified)
 - `src/implement/control/predicates.loose.type-test.ts` (added)
 
+### PRED Phase 7 — Findings of the third review: done
+
+Refs: PRED-02, PRED-05, PRED-06, PRED-07, PRED-DC-7, PRED-DC-17, PRED-DC-18, PRED-DC-19, PRED-DC-20, PRED-DC-21
+
+Entry: the third review found that a second `isNil` step in a pipe of a generic function did not compile, and
+that written types grew with every step: 660,000 characters for four early exits, and an error for five.
+
+- [x] Comparisons of what the earlier ones left out: chains of helpers, all async pipes and `pipeWithDeps`,
+  callbacks that return `any`, and the types against the values at runtime. They found three more defects
+  that 0.17.4 does not have: the same rejected step in the SideEffect and async pipes and in
+  `pipeWithDeps`; async callbacks that return another type; and a wrong type after a callback that returns
+  `any`, such as `JSON.parse`. The last one is as old as the first commit, `f333028`.
+- [x] Failing first: 35 errors in the new tests with the code of phase 6.
+- [x] `isNil`, `when`, `unless`, `ifElse`, `Received`, `IsFn` and the async pipes.
+- [x] A limit for the written type of a pipe with several helpers; the loose test file is compiled with
+  `strict: false` as well.
+- [x] Statements of phase 6 and of the known limits that were wrong.
+
+Exit: every generated call that 0.17.4 accepts is accepted, or its error is in the CHANGELOG or in the
+known limits, also for chains, async pipes and callbacks that return `any`; no type excludes a value that the
+call returns at runtime; the parts of `release:check` pass.
+
+Evidence: 118,030 generated expressions compared with 0.17.4. 616 do not compile any more:
+
+- 377 of the 100,795 of phase 6, where it was 383: the six with `v['a']` compile again;
+- 96 chains with `guard(..., 0)`, whose default does not fit, and 13 async pipes with a step that does not
+  fit after `isEmpty`;
+- 130 with `when(isNil)(JSON.parse)(value)`, one argument at a time (known limit).
+
+The wider types are the 51 of phase 6 and 138 calls with a callback of the type `(...args: any[]) => any`.
+3,360 calls were compiled and run; 32 do not compile, also in 0.17.4, and no type excludes the result of the
+others. Without `strictNullChecks`, 39,131 expressions: 12 new errors, the same as in strict mode. With `strict: false` or `strictFunctionTypes: false`, 78,106: new errors that strict
+mode does not report are only the first two known limits of that mode.
+
+70 deliberate changes to the new types: 67 fail the type tests or the packed check, and 3 change no call. 582
+tests; the packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and build; the 160 JavaScript files in
+`dist` are identical to the published 0.17.4. Type instantiations without the new tests: 485,596 in 0.17.4 and
+488,948 now (+0.7%). The file with 600 pipes, now with `declaration: true`: 6.9 s and 0.4 GB, against 4.2 s
+and 0.2 GB in 0.17.4. Five early exits are written in 4,196 characters. On TS 5.4, checked by hand, the new
+tests differ only for the two reasons of phase 4.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `scripts/check-packed-pipe.mjs` (modified)
+- `scripts/generate-pipe-overloads.mjs` (modified)
+- `src/implement/async/pipeAsync.ts` (modified)
+- `src/implement/async/pipeAsyncSideEffect.ts` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+- `src/implement/composition/index.ts` (modified)
+- `src/implement/composition/pipeCheck.ts` (modified)
+- `src/implement/composition/pipeSideEffect.ts` (modified)
+- `src/implement/composition/pipeWithDeps.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicates.loose.type-test.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+- `src/implement/equality/isNil.ts` (modified)
+
 Handoff:
 
-- done: phases 1 to 6: code, tests, documents. Phase 5 is commit `c132c40`; phase 6 is `d39c0ca` and the
-  commit after it.
-- next: third review; pull request; then the version (PRED-DC-8) in a release branch.
+- done: phases 1 to 7: code, tests, documents. Phase 6 is `d39c0ca` and `5f9a5a7`; phase 7 is the commit after
+  them.
+- next: fourth review; pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Fix — declaration files of libraries (2026-12-23)

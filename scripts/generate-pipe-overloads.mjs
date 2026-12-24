@@ -22,17 +22,14 @@ function update(relative, begin, end, generate) {
 
 for (const name of ['pipe', 'pipeAsync', 'pipeSideEffect', 'pipeAsyncSideEffect']) {
   const async = name.includes('Async');
-  const effect = name.includes('SideEffect');
   update(`src/implement/${async ? 'async' : 'composition'}/${name}.ts`,
     `function ${name}<I>`, `function ${name}<Args extends`, () => {
       const lines = [`function ${name}<I>(first: I): Result<I, []>;`];
       for (let n = 1; n <= contextualSteps; n++) {
         const returns = Array.from({ length: n }, (_, i) => `R${i + 1}`);
         const steps = returns.map((r, i) => {
-          let input = i === 0 ? `First<'${name}', I>` : `Received<${returns[i - 1]}>`;
-          if (i > 0 && effect) input = `NonSideEffect<${async ? `Awaited<${returns[i - 1]}>` : returns[i - 1]}>`;
-          const fn = async ? `AsyncOrSync<${input}, ${r}>` : `(value: ${input}) => ${r}`;
-          return `s${i + 1}: ${fn}`;
+          const input = i === 0 ? `First<'${name}', I>` : `Received<${returns[i - 1]}${name === 'pipe' ? '' : `, '${name}'`}>`;
+          return `s${i + 1}: (value: ${input}) => ${async ? `AsyncReturn<${r}>` : r}`;
         });
         lines.push(`function ${name}<${inferred(['I', ...returns])}>(\n  ${['first: I', ...steps].join(',\n  ')}\n): Result<I, [${returns.join(', ')}]>;`);
       }
@@ -41,7 +38,7 @@ for (const name of ['pipe', 'pipeAsync', 'pipeSideEffect', 'pipeAsyncSideEffect'
 }
 
 update('src/implement/composition/pipeWithDeps.ts', '// BEGIN GENERATED SIGNATURES', '// END GENERATED SIGNATURES', () => {
-  const input = (i) => (i === 0 ? 'First<PipeOf<Mode>, I>' : `Received<NextValue<PipeOf<Mode>, R${i}>>`);
+  const input = (i) => (i === 0 ? 'First<PipeOf<Mode>, I>' : `Received<R${i}, PipeOf<Mode>>`);
   const lines = ['// BEGIN GENERATED SIGNATURES', 'export type PipeWithDeps<Mode extends PipeMode> = {', '  <I>(first: I): Result<Mode, I, [], []>;'];
   for (let n = 1; n <= contextualSteps; n++) {
     const returns = Array.from({ length: n }, (_, i) => `R${i + 1}`);

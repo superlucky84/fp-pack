@@ -82,6 +82,15 @@ export const conditional = <T extends HasId>(test: (a: T) => boolean) => ifElse(
 export const whenOf = <T extends HasId>(test: (a: T) => boolean) => when(test, (v: T) => v);
 export const present = <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, () => SideEffect.of(() => 'NO' as const)), (v) => [v]);
 export const idOrNull = <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v.id));
+// Written types must not repeat themselves at every step: scripts/check-packed-pipe.mjs allows these 6,000 characters.
+export const severalDefaults = <T extends HasId>(x: T | null, d: T) =>
+  pipe(x, when(isNil, () => d), when(isNil, () => 0), when(isNil, () => d), when(isNil, () => 0), when(isNil, () => d), when(isNil, () => 0), when(isNil, () => d), when(isNil, () => 0));
+export const severalKept = <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v), unless(isNil, (v) => v), unless(isNil, (v) => v), unless(isNil, (v) => v), unless(isNil, (v) => v.id));
+export const severalEither = <T extends HasId>(x: T | null) =>
+  pipe(x, ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v));
+const stop = () => SideEffect.of(() => 'NO' as const);
+export const severalExits = <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
+export const severalAsyncExits = <T extends HasId>(x: T | null) => pipeAsyncSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
 export const tapped = <T extends HasId>(f: (a: T) => void) => tap(f);
 export const streamed = <T extends HasId>(xs: Iterable<T>) => pipe(xs, streamMap((v: T) => v.id), toArray);
 export const streamFiltered = <T extends HasId>(xs: AsyncIterable<T>) => streamFilter((v: T) => v.id > 1, xs);

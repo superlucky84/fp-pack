@@ -16,8 +16,10 @@ import {
   map,
   partition,
   pipe,
+  pipeAsync,
   pipeAsyncSideEffect,
   pipeSideEffect,
+  pipeWithDeps,
   takeWhile,
   tap,
   unless,
@@ -271,6 +273,7 @@ export const explicit = {
   function: when<(() => number) | null, number>(isType('string'), () => 1),
   object: unless<object, number>(isType('string'), () => 1),
   unknown: when<unknown, number>(isNil, () => 1),
+  unknownIfElse: ifElse<unknown, number, any>(isNil, () => 1, () => 'a'),
 };
 export type Explicit = Expect<
   Equal<
@@ -283,6 +286,7 @@ export type Explicit = Expect<
       function: (value: (() => number) | null) => number | (() => number) | null;
       object: (value: object) => number | object;
       unknown: (value: unknown) => unknown;
+      unknownIfElse: (value: unknown) => any;
     }
   >
 >;
@@ -347,7 +351,7 @@ export type Inputs = Expect<
     typeof inputs,
     {
       any: any;
-      unknown: unknown;
+      unknown: {};
       onlyNull: string;
       neverNil: string;
       neverNilUnless: number;
@@ -419,6 +423,176 @@ export type GenericResults = Expect<
   >
 >;
 
+// More than one step with isNil, and a pipe that goes on with a value or an early exit.
+declare const odd: boolean;
+const several = {
+  defaults: <T extends HasId>(x: T | null, d: T) => pipe(x, when(isNil, () => d), when(isNil, () => d), (v) => v.id),
+  defaultsOther: <T extends HasId>(x: T | null | undefined) => pipe(x, when(isNil, () => 0), when(isNil, () => 'a'), (v) => v),
+  unless: <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v), unless(isNil, (v) => v.id), (v) => v),
+  ifElse: <T extends HasId>(x: T | null, d: T) => pipe(x, ifElse(isNil, () => d, (v) => v), when(isNil, () => d), (v) => v.id),
+  exits: <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), when(isNil, notFound), when(isNil, notFound), (v) => v.id),
+  exitThenEmpty: <T extends HasId>(x: T) => pipeSideEffect(x, (v) => (odd ? notFound() : v), when(isEmpty, notFound), (v) => v),
+  exitThenUnless: <T extends HasId>(x: T) => pipeSideEffect(x, (v) => (odd ? notFound() : v), unless(isNil, (v) => v.id), (v) => v),
+  exitThenTap: <T extends HasId>(x: T) => pipeSideEffect(x, (v) => (odd ? notFound() : v), tap((v) => v.id), (v) => v.id),
+  asyncExits: <T extends HasId>(x: T | null) => pipeAsyncSideEffect(x, when(isNil, async () => notFound()), when(isNil, notFound), (v) => v.id),
+  asyncExitThenEmpty: <T extends HasId>(x: T) => pipeAsyncSideEffect(x, async (v) => (odd ? notFound() : v), when(isEmpty, notFound), (v) => v.id),
+  asyncDefaults: <T extends HasId>(x: T | null) => pipeAsync(x, when(isNil, async () => 0), when(isNil, async () => 0), (v) => v),
+  asyncThenEmpty: <T extends HasId>(x: T) => pipeAsync(x, async (v) => v, when(isEmpty, () => 0), (v) => v),
+  deps: <T extends HasId>(x: T | null) => pipeWithDeps(pipe)(x, when(isNil, () => 0), when(isNil, () => 0), (v) => v)({}),
+  depsAsync: <T extends HasId>(x: T) => pipeWithDeps(pipeAsync)(x, async (v) => v, when(isEmpty, () => 0), (v) => v),
+  depsExit: <T extends HasId>(x: T) => pipeWithDeps(pipeSideEffect)(x, (v) => (odd ? notFound() : v), when(isEmpty, notFound), (v) => v.id),
+};
+export const severalResults = {
+  defaults: several.defaults(maybeItem, { id: 1 }),
+  defaultsOther: several.defaultsOther(maybeItem),
+  unless: several.unless(maybeItem),
+  ifElse: several.ifElse(maybeItem, { id: 1 }),
+  exits: several.exits(maybeItem),
+  exitThenEmpty: several.exitThenEmpty({ id: 1 } as Item),
+  exitThenUnless: several.exitThenUnless({ id: 1 } as Item),
+  exitThenTap: several.exitThenTap({ id: 1 } as Item),
+  asyncExits: several.asyncExits(maybeItem),
+  asyncExitThenEmpty: several.asyncExitThenEmpty({ id: 1 } as Item),
+  asyncDefaults: several.asyncDefaults(maybeItem),
+  asyncThenEmpty: several.asyncThenEmpty({ id: 1 } as Item),
+  deps: several.deps(maybeItem),
+  depsAsync: several.depsAsync({ id: 1 } as Item)({}),
+  depsExit: several.depsExit({ id: 1 } as Item)({}),
+};
+export type SeveralResults = Expect<
+  Equal<
+    typeof severalResults,
+    {
+      defaults: number;
+      defaultsOther: string | number | Item;
+      unless: number | null;
+      ifElse: number;
+      exits: number | SideEffect<number>;
+      exitThenEmpty: Item | SideEffect<number>;
+      exitThenUnless: number | SideEffect<number>;
+      exitThenTap: number | SideEffect<number>;
+      asyncExits: Promise<number | SideEffect<number>>;
+      asyncExitThenEmpty: Promise<number | SideEffect<number>>;
+      asyncDefaults: Promise<number | Item>;
+      asyncThenEmpty: Promise<number | Item>;
+      deps: number | Item;
+      depsAsync: Promise<number | Item>;
+      depsExit: number | SideEffect<number>;
+    }
+  >
+>;
+
+// PRED-02: a callback of a helper may return a Promise of another type than the value.
+export const asyncCallbacks = {
+  default: pipeAsync(maybePost, when(isNil, async () => 0), (v) => v),
+  exit: pipeAsyncSideEffect(maybePost, when(isNil, async () => notFound()), (v) => v.id),
+  either: pipeAsync(maybePost, ifElse(isNil, () => 0, async (v) => v.id), (v) => v),
+  notAGuard: pipeAsync(posts, when(isEmpty, async () => 'none'), (v) => v),
+};
+export type AsyncCallbacks = Expect<
+  Equal<
+    typeof asyncCallbacks,
+    {
+      default: Promise<number | Post>;
+      exit: Promise<string | SideEffect<number>>;
+      either: Promise<string | number>;
+      notAGuard: Promise<string | Post[]>;
+    }
+  >
+>;
+
+// PRED-05: a guard of your own for one of null and undefined leaves the other one in the value.
+declare const isNullOf: <V>(value: V) => value is V & null;
+declare const isUndefinedOf: <V>(value: V) => value is Extract<V, undefined>;
+declare const isNullOfAny: (value: unknown) => value is null;
+const oneOfBoth = {
+  null: <T extends HasId>(x: T | null | undefined) => pipe(x, when(isNullOf, () => 'n'), (v) => v),
+  undefined: <T extends HasId>(x: T | null | undefined) => pipe(x, when(isUndefinedOf, () => 'u'), (v) => v),
+  unknown: <T extends HasId>(x: T | null | undefined) => when(isNullOfAny, () => 'n', x),
+  ifElse: <T extends HasId>(x: T | null | undefined) => pipe(x, ifElse(isNullOf, () => 'n', (v) => v), (v) => v),
+  both: <T extends HasId>(x: T | null | undefined) => pipe(x, when(isNil, () => 'b'), (v) => v),
+  undefinedOfNull: <T extends HasId>(x: T | null) => pipe(x, when(isUndefinedOf, () => 'u'), (v) => v),
+  nullOfUndefined: <T extends HasId>(x: T | undefined) => pipe(x, when(isNullOf, () => 'n'), (v) => v),
+  unlessUnknown: <T extends HasId>(x: T | null | undefined) => unless(isNullOfAny, (v) => [v], x),
+  unlessUndefinedOfNull: <T extends HasId>(x: T | null) => pipe(x, unless(isUndefinedOf, () => 'o'), (v) => v),
+  unlessValueOfNull: <T extends HasId>(x: T | null) => unless(isUndefinedOf, (v) => ({ v }), x),
+  unlessValueOfUndefined: <T extends HasId>(x: T | undefined) => unless(isNullOf, (v) => ({ v }), x),
+  unlessNullable: <T extends HasId | null>(x: T) => unless(isUndefinedOf, (v) => ({ v }), x),
+  unlessOptional: <T extends HasId | undefined>(x: T) => unless(isNullOf, (v) => ({ v }), x),
+  ifElseNullable: <T extends HasId | null>(x: T) => ifElse(isUndefinedOf, () => 'u', (v) => ({ v }), x),
+  ifElseUnknown: <T extends HasId>(x: T | null | undefined) => ifElse(isNullOfAny, () => 'n', (v) => [v], x),
+  ifElseOfNull: <T extends HasId>(x: T | null) => pipe(x, ifElse(isUndefinedOf, () => 'u', (v) => v), (v) => v),
+  ifElseOfUndefined: <T extends HasId>(x: T | undefined) => pipe(x, ifElse(isNullOf, () => 'n', (v) => v), (v) => v),
+};
+declare const anyItem: Item | null | undefined;
+declare const optionalItem: Item | undefined;
+export const oneOfBothResults = {
+  null: oneOfBoth.null(anyItem),
+  undefined: oneOfBoth.undefined(anyItem),
+  unknown: oneOfBoth.unknown(anyItem),
+  ifElse: oneOfBoth.ifElse(anyItem),
+  both: oneOfBoth.both(anyItem),
+  undefinedOfNull: oneOfBoth.undefinedOfNull(maybeItem),
+  nullOfUndefined: oneOfBoth.nullOfUndefined(optionalItem),
+  unlessUnknown: oneOfBoth.unlessUnknown(anyItem),
+  unlessUndefinedOfNull: oneOfBoth.unlessUndefinedOfNull(maybeItem),
+  unlessValueOfNull: oneOfBoth.unlessValueOfNull(maybeItem),
+  unlessValueOfUndefined: oneOfBoth.unlessValueOfUndefined(optionalItem),
+  unlessNullable: oneOfBoth.unlessNullable(maybeItem),
+  unlessOptional: oneOfBoth.unlessOptional(optionalItem),
+  ifElseNullable: oneOfBoth.ifElseNullable(maybeItem),
+  ifElseUnknown: oneOfBoth.ifElseUnknown(anyItem),
+  ifElseOfNull: oneOfBoth.ifElseOfNull(maybeItem),
+  ifElseOfUndefined: oneOfBoth.ifElseOfUndefined(optionalItem),
+};
+export type OneOfBothResults = Expect<
+  Equal<
+    typeof oneOfBothResults,
+    {
+      null: string | Item | undefined;
+      undefined: string | Item | null;
+      unknown: string | Item | undefined;
+      ifElse: string | Item | undefined;
+      both: string | Item;
+      undefinedOfNull: string | Item | null;
+      nullOfUndefined: string | Item | undefined;
+      unlessUnknown: (Item | undefined)[] | null;
+      unlessUndefinedOfNull: string;
+      unlessValueOfNull: { v: Item | null };
+      unlessValueOfUndefined: { v: Item | undefined };
+      unlessNullable: { v: Item | null };
+      unlessOptional: { v: Item | undefined };
+      ifElseNullable: string | { v: Item | null };
+      ifElseUnknown: string | (Item | undefined)[];
+      ifElseOfNull: string | Item | null;
+      ifElseOfUndefined: string | Item | undefined;
+    }
+  >
+>;
+
+// PRED-05: when the callback returns `any`, for example JSON.parse, so does the helper, as TypeScript does for
+// `isNil(v) ? v : JSON.parse(v)`. The type of the value would be wrong, and `v.user` would not compile.
+type IsAny<T> = 0 extends 1 & T ? true : false;
+type AllAny<R> = { [K in keyof R]: IsAny<Awaited<R[K]>> } extends { [K in keyof R]: true } ? true : false;
+export const parsed = {
+  unless: pipe(maybeName, unless(isNil, (v) => JSON.parse(v)), (v) => v?.user),
+  unlessReference: pipe(maybeName, unless(isNil, JSON.parse), (v) => v),
+  unlessValueLast: unless(isNil, (v) => JSON.parse(v), maybeName),
+  unlessSaved: unless(isNil, () => JSON.parse('{}'))(maybeName),
+  unlessNotAGuard: pipe('{}', unless(isEmpty, (v) => JSON.parse(v)), (v) => v.user),
+  when: pipe(maybeName, when(isNil, () => JSON.parse('{}')), (v) => v.user),
+  whenValueLast: when(isNil, () => JSON.parse('{}'), maybePost),
+  whenSaved: when(isNil, () => JSON.parse('{}'))(maybePost),
+  whenNotAGuard: pipe('{}', when((v) => v.length > 1, (v) => JSON.parse(v)), (v) => v.user),
+  whenNotAGuardValueLast: when((v: string) => v.length > 1, (v) => JSON.parse(v), '{}'),
+  ifElse: pipe(maybeName, ifElse(isNil, () => null, (v) => JSON.parse(v)), (v) => v.user),
+  effect: pipeSideEffect(maybeName, unless(isNil, (v) => JSON.parse(v)), (v) => v),
+  async: pipeAsync(maybeName, unless(isNil, async (v) => JSON.parse(v)), (v) => v?.user),
+  generic: (<T extends HasId>(x: T | null) => pipe(x, when(isNil, () => JSON.parse('{}')), (v) => v.user))(maybeItem),
+  genericUnless: (<T extends HasId>(x: T | null) => unless(isNil, (v) => JSON.parse(`${v.id}`), x))(maybeItem),
+};
+export type Parsed = Expect<Equal<AllAny<typeof parsed>, true>>;
+
 // The result is still a T for the function itself, so that it can say so: the types of 0.17.4 (PRED-05).
 export const returned = {
   unlessNil: <T,>(x: T | undefined, f: (v: T) => T): T | undefined => unless(isNil, (v) => f(v as T), x),
@@ -488,9 +662,16 @@ export type ConstrainedResults = Expect<
     }
   >
 >;
-// Known limit: TypeScript does not index `Exclude<T, null>` with a string, also not for a T with an index signature.
-// @ts-expect-error can't be used to index type
+// A T with an index signature keeps it.
 export const indexed = <T extends Record<string, number>>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), (v) => v['a']);
+export const indexedIfElse = <T extends Record<string, number>>(x: T | null) => pipe(x, ifElse(isNil, () => 0, (v) => v['a']), (v) => v);
+// A callback that returns a special case of what the guard names adds nothing to the type.
+type Draft = Item & { draft: true };
+declare const draft: Draft;
+declare const itemOrText: Item | string;
+declare const isItem: (value: Item | string) => value is Item;
+export const absorbed = { unless: unless(isItem, () => draft, itemOrText), when: when((v: Item | string): v is string => typeof v === 'string', () => draft, itemOrText) };
+export type Absorbed = Expect<Equal<typeof absorbed, { unless: Item; when: Item }>>;
 
 // A guard that can never be true for the value, and a generic guard of your own.
 declare const isWhatever: (value: unknown) => value is any;
@@ -547,7 +728,10 @@ export const firstSteps = {
   plain: pipe(when(isNil, () => 'x'), (v) => v)(maybePost),
 };
 export type FirstSteps = Expect<
-  Equal<typeof firstSteps, { effect: unknown; asyncEffect: Promise<unknown>; notAGuard: unknown; plain: unknown }>
+  Equal<
+    typeof firstSteps,
+    { effect: {} | SideEffect<number>; asyncEffect: Promise<{} | SideEffect<number>>; notAGuard: unknown; plain: {} | string }
+  >
 >;
 
 // Known limits, the same as in 0.17.4. In a function with a type parameter, a callback parameter or a
@@ -558,9 +742,13 @@ export const genericAnnotated = <T extends HasId>(x: T | null) =>
 export const genericOwnGuard = <T extends HasId>(x: T | null) =>
   // @ts-expect-error A type predicate's type must be assignable to its parameter's type
   pipe(x, when((v): v is null => v === null, () => 0), (v) => v);
+// New: with a generic guard of your own, a callback that returns the value in something else. isNil is accepted.
+export const genericGuardValue = <T extends HasId>(x: T | null) =>
+  // @ts-expect-error No overload matches this call
+  pipe(x, unless(isNullOf, (v) => [v]), (v) => v);
 // One argument at a time leaves no value to read the type from.
 export const oneByOne = pipe(maybePost, when(isNil)(() => 0), (v) => v);
-export type OneByOne = Expect<Equal<typeof oneByOne, unknown>>;
+export type OneByOne = Expect<Equal<typeof oneByOne, number | {}>>;
 // TypeScript 5.5 and later read `(v) => v === 's'` as a type guard, so the result is narrower here too.
 declare const size: Size;
 export const inferredGuard = pipe(size, when((v) => v === 's', () => 'm'), (v) => v);

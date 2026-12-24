@@ -28,17 +28,32 @@ type Narrowed<T, S> = [Matching<T, Named<S>>] extends [never]
   : [S] extends [T]
     ? Matching<T, Named<S>>
     : Overlap<T, Named<S>>;
+// Whether the value can be N, null or undefined. It is asked of the parameter of P, which has an answer at once,
+// also in a function with a type parameter. A method is compared in both directions: Rest does not hold N.
+type Can<P, N, Rest> = P extends (value: N) => unknown ? N : P extends { take(value: Rest): unknown }['take'] ? never : N;
+type Possible<P> = Can<P, null, {} | undefined> | Can<P, undefined, {} | null>;
 type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? Narrowed<T, S> : T;
 type Failed<T, P> = Names<P> extends [infer N]
-  ? Exclude<T, null | undefined> | (T & Exclude<null | undefined, N>)
+  ? (T & {}) | (T & Exclude<Possible<P>, N>)
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
 type Given<T, P> = [T][P extends any ? 0 : never];
-// The callback returns a T. Without a type guard that is all there is to say.
-type Same<T, P, R> = P extends Guard<any>
-  ? [R] extends [Passed<T, P>] ? Passed<T, P> : Passed<T, P> | R
-  : T;
+// Whether T is `any`. Answer is what the caller hopes for: for a type parameter it is `false` at once either way,
+// where a plain conditional type would stay in the written type and double it at every step. P is there to
+// wait: without it the answer would be given for the T of the signature, before a call says what T is.
+type IsAny<T, P, Answer> = (<G>() => G extends (P extends (value: never) => unknown ? { is: 0 extends 1 & T ? true : false } : never) ? 1 : 2) extends
+  (<G>() => G extends { is: Answer } ? 1 : 2) ? true : false;
+// The callback returns a T, or `any`: that is what the result is then, for example after JSON.parse. Without a
+// type guard T is all there is to say. With one, a callback that returns no more than the rest of the value
+// adds nothing.
+type Same<T, P, R> = IsAny<R, P, true> extends true
+  ? R
+  : P extends Guard<any>
+    ? IsAny<T, P, false> extends true
+      ? [R] extends [Passed<T, P>] ? Passed<T, P> : Passed<T, P> | R
+      : Passed<T, P> | R
+    : T;
 
 // Without a value to go by, the annotation of a callback says what T is. F, R and P have no
 // default, so that a call with explicit type arguments does not use this signature. A callback that is

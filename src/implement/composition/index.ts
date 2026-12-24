@@ -14,6 +14,7 @@ export type {
   TakesUnknown as PipeTakesUnknown,
 } from './savedPipeline';
 export type {
+  AsyncReturn as PipeAsyncReturn,
   CheckedArgs as PipeCheckedArgs,
   CheckedSteps as PipeCheckedSteps,
   First as PipeFirst,

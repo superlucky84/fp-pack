@@ -33,9 +33,10 @@
   in front leaves inline callbacks such as `tap(...)` typed as `unknown` (see the comment in
   `when.ts`). A signature with the guard as `S` works too, but not in a function with a type
   parameter, where `S extends T` cannot be checked. Validate PRED-02/PRED-07.
-- [x] **PRED-DC-7 — No new public types.** The helper types stay local to each file, so TypeScript
-  writes them out in declaration files and no name becomes permanent (DECL-DC-3). The price is the
-  same few lines in `when.ts`, `unless.ts` and `ifElse.ts`. Validate PRED-06.
+- [x] **PRED-DC-7 — No new public types for the helpers.** The helper types stay local to each file, so
+  TypeScript writes them out in declaration files and no name becomes permanent (DECL-DC-3). The price is
+  the same few lines in `when.ts`, `unless.ts` and `ifElse.ts`. The async pipes got one public name,
+  `PipeAsyncReturn` (PRED-DC-20), because it stands in their signatures. Validate PRED-06.
 - [x] **PRED-DC-9 — What a guard for `null` or `undefined` leaves is read from T, not from P.** In
   `<T extends Item>(x: T | null) => pipe(x, when(isNil, stop), ...)` P holds the T of the function, and
   TypeScript does not replace it for a caller. The result was then a type that nothing accepts, worse
@@ -43,8 +44,8 @@
   computed from T: `null`, `undefined`, both, or neither when the value can be none of them, as for a
   `T extends Item`. The first version knew only the guard for both; for a `T extends string` or
   `T extends Item | null` TypeScript names only `null`, and `unless(isNil, (v) => v.trim())` did not
-  compile. A generic guard of your own, `<T>(v: T) => v is NonNullable<T>`, is still read from P.
-  Validate PRED-07.
+  compile. A generic guard of your own, `<T>(v: T) => v is NonNullable<T>`, is still read from P. How the
+  rest is computed: PRED-DC-17. Validate PRED-07.
 - [x] **PRED-DC-10 — The check of the first step reads the input once.** `TakesUnknown` stayed
   unresolved for a generic function that another function returned, and the pipeline could not be
   called. 0.17.4 has this too, for a generic predicate of your own; with PRED-DC-1 the predicates of
@@ -88,6 +89,39 @@
   of a transformation from its parameter, and for `complement(isNil)` that is `never`. No value fits, so
   `evolve({ nick: complement(isNil) })` could not be called. The pipes, `curry` and the other
   functions that read a function type were compared too; none of them lost a call. Validate PRED-05.
+- [x] **PRED-DC-17 — The rest of the value is `T & {}`, and the other one of `null` and `undefined` only if the
+  value can be it.** `Exclude<T, null | undefined>` in every result made the written types longer with each
+  step: 184,000 characters after three early exits, and an error (TS7056) after five. `T & {}` is the same type,
+  is always a T, and TypeScript reads `v['a']` from it. When a guard names only one of the two, the other one
+  stays in the value. `Possible<P>` asks the parameter of the guard for it: a method type is compared in both
+  directions, so there is an answer at once, also for a type parameter. Two other ways were tried. Asking
+  whether the guard names exactly one of them is unsound: a guard of your own, `value is Extract<V, null>`,
+  lost the `undefined`. Leaving it out of the type unless T is known keeps the long types.
+  Validate PRED-06/PRED-07.
+- [x] **PRED-DC-18 — `isNil` takes `T | NoInfer<Nil<T>>`.** Without `NoInfer`, TypeScript took `Nil<T>` as a
+  candidate for T when a second helper with `isNil` followed in the same pipe of a generic function, and the
+  step was rejected. `NoInfer` needs TS 5.4; `curryN` uses it already. AX-DC-1 did not use it for `Received`,
+  and still does not: where nothing else gives the type, `Received` must read it from the annotation of the
+  next step, and dozens of type tests need that. Validate PRED-07.
+- [x] **PRED-DC-19 — A step reads what the step before it returned as one type.** `Received<R, P>` was
+  `Exclude<R, never>`, around a second type for what the pipe passes on. For a type parameter that is a union
+  of open conditional types, which TypeScript cannot compare with itself in the next step. Now it is
+  `[R] extends [any] ? NextValue<P, R> : never`: one name, which yields to every other candidate as before.
+  `IsFn` asks first whether the value can be `null` or `undefined`, because that has an answer for `T | null`.
+  Validate PRED-06/PRED-07.
+- [x] **PRED-DC-20 — A step of an async pipe returns one type, with the Promise in it.** With
+  `R | Promise<R>` a callback `async () => 0` in `when(isNil, ...)` had to return the type of the value.
+  `AsyncReturn<R>` is `R`, and the pipe awaits it where it reads it. With `strictFunctionTypes: false` an
+  annotation on the next step decides R as strongly as the returned value does, and
+  `pipeAsync(post, load, (v: Post) => ...)` failed; there it stays `R | Promise<R>`. A side effect: a Promise
+  inside a Promise is awaited in the type too, as at runtime. Validate PRED-02/PRED-05.
+- [x] **PRED-DC-21 — When a callback returns `any`, so do `when` and `unless`.** Phases 1 to 6 gave the type
+  of the value: `unless(isNil, (v) => JSON.parse(v))` was `null` for the next step, which is wrong and
+  rejects `(v) => v?.user`. Now it is `any`, as in `isNil(v) ? v : JSON.parse(v)`. `any` is found with an
+  identity check (`IsAny`), because a plain conditional type stays open for a type parameter and is written
+  twice at every step. A signature that leaves the case to the next one, as 0.17.4 did, was tried: 276 of
+  9,009 generated calls failed. One difference to 0.17.4 is left: a callback of the type
+  `(...args: any[]) => any` gave the type of the value there. Validate PRED-05.
 - [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
   on the `any` can get new compile errors.
 
@@ -319,8 +353,8 @@ types live in `src/implement/composition/pipeCheck.ts`.
 - [x] **AX-DC-1 — A step never decides what the step before it returns.** With
   `s1: (value: A) => R1, s2: (value: R1) => R2`, the parameter annotation of `s2` was an
   inference candidate for `R1`, so `s1` or the whole call was reported. Later steps now
-  take `Received<R1>` (`Exclude<R1, never>`), a conditional type that yields to every
-  other candidate. The SideEffect pipes already had this form. A plain `[R] extends
+  take `Received<R1>` (`Exclude<R1, never>`; since 2026-12-24 another form, PRED-DC-19), a conditional
+  type that yields to every other candidate. The SideEffect pipes already had this form. A plain `[R] extends
   [never]` conditional makes `pipe(n, anyFn, tap(...))` return `never`, so the form
   matters. The intrinsic `NoInfer` needs TS 5.4 and was not used. Validate AX-01/AX-05.
 - [x] **AX-DC-2 — A skipped first argument is not a mismatch.** TypeScript first infers

@@ -129,9 +129,10 @@ try {
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, exactOptionalPropertyTypes: true, types: [], noEmit: true },
     files: ['compare-calls.ts'],
   }));
-  // A project without `strictNullChecks`, where `null` belongs to every type.
-  writeFileSync(join(consumer, 'tsconfig.loose.json'), JSON.stringify({
-    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, strictNullChecks: false, types: [], noEmit: true },
+  // Projects without `strictNullChecks`, where `null` belongs to every type, and with `strict: false`.
+  const looseOptions = { nulls: { strict: true, strictNullChecks: false }, strict: { strict: false } };
+  for (const [name, options] of Object.entries(looseOptions)) writeFileSync(join(consumer, `tsconfig.loose-${name}.json`), JSON.stringify({
+    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', ...options, types: [], noEmit: true },
     files: [`usability-${usabilityFiles.findIndex(path => path.endsWith('predicates.loose.type-test.ts'))}.ts`],
   }));
   // Node's module rules read other files than bundlers do: extensions are required, and Node16
@@ -157,13 +158,15 @@ try {
     const written = readFileSync(join(consumer, `declarations/${inferred}.d.ts`), 'utf8');
     assert.ok(!written.includes('/*elided*/'), 'TypeScript cut a recursive type and wrote `any`; export the type');
     // A type that lost its name is written out in full, and reading that can take many seconds.
-    // `tools` holds the signatures of whole pipes.
+    // `tools` holds the signatures of whole pipes. The `several...` ones use a helper up to eight times in one
+    // pipe; a type that repeats itself at every step reaches their limit first.
     for (const declaration of written.split('export declare ')) {
       const [, name] = declaration.split(/\W/);
-      assert.ok(name === 'tools' || declaration.length < 20_000, `The written type of ${name} has ${declaration.length} characters`);
+      const limit = name.startsWith('several') ? 6_000 : 20_000;
+      assert.ok(name === 'tools' || declaration.length < limit, `The written type of ${name} has ${declaration.length} characters`);
     }
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.compare.json')]);
-    run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.loose.json')]);
+    for (const name of Object.keys(looseOptions)) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.loose-${name}.json`)]);
     for (const module of nodeModules) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.${module}.json`)]);
     console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer (Bundler, Node16, NodeNext) + declaration emit passed (${exampleCount} documentation examples)`);
   }

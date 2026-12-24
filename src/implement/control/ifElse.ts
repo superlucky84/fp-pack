@@ -16,9 +16,13 @@ type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
     ? P extends <V>(value: V) => boolean ? false : [never]
     : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
   : false;
+// Whether the value can be N, null or undefined. It is asked of the parameter of P, which has an answer at once,
+// also in a function with a type parameter. A method is compared in both directions: Rest does not hold N.
+type Can<P, N, Rest> = P extends (value: N) => unknown ? N : P extends { take(value: Rest): unknown }['take'] ? never : N;
+type Possible<P> = Can<P, null, {} | undefined> | Can<P, undefined, {} | null>;
 type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? S : T;
 type Failed<T, P> = Names<P> extends [infer N]
-  ? Exclude<T, null | undefined> | (T & Exclude<null | undefined, N>)
+  ? (T & {}) | (T & Exclude<Possible<P>, N>)
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.

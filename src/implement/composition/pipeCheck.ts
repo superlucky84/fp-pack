@@ -8,8 +8,11 @@ export type PipeName = 'pipe' | 'pipeAsync' | 'pipeSideEffect' | 'pipeAsyncSideE
 type AnyFn = (...args: any[]) => any;
 type Effect = SideEffect<any>;
 
+// A value that can be null or undefined is not a function. That is the first question, because it has an
+// answer at once for `T | null` with a type parameter T, and the written types stay short.
+type Nils = null extends 'none' ? {} : { n: null; u: undefined };
 /** `any` input is data, not a function-first step. */
-export type IsFn<I> = 0 extends 1 & I ? false : [I] extends [AnyFn] ? true : false;
+export type IsFn<I> = Nils extends { n: I } | { u: I } ? false : 0 extends 1 & I ? false : [I] extends [AnyFn] ? true : false;
 
 /**
  * Shown as the parameter type of the step that breaks a pipeline when the reason needs
@@ -147,9 +150,17 @@ export type First<P extends PipeName, I> = [Head<P, I>, never][IsNotInferred<I> 
 /**
  * The input of a later step. As a conditional type it only infers R when the step before
  * has no candidate, so a mismatch is reported on the step that does not accept its input
- * and not on the one before it.
+ * and not on the one before it. R is asked for as a whole, `[R]`: in a function with a type
+ * parameter the type of the step stays one name, which TypeScript can compare and write.
  */
-export type Received<R> = Exclude<R, never>;
+export type Received<R, P extends PipeName = 'pipe'> = [R] extends [any] ? NextValue<P, R> : never;
+
+/**
+ * What a step of an async pipe returns. R holds the Promise as well, so a step may return a value
+ * or a Promise of another type. With strictFunctionTypes off, an annotation on the next step
+ * decides R like a returned value does, so there the Promise stays apart.
+ */
+export type AsyncReturn<R> = ((value: 'a') => 0) extends ((value: string) => 0) ? R | Promise<R> : R;
 
 // Longer than the generated signatures: 32 steps after the first argument.
 type Tuple34<T> = [
