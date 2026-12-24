@@ -40,6 +40,9 @@ export type FirstInput<F> = F extends (value: infer A, ...rest: any[]) => any ? 
 // input itself would be resolved here, once for every input.
 type InputOf<F> = F extends (value: infer A, ...rest: any[]) => any ? { is: A } : never;
 type SameKeys<A> = { [K in keyof A]: A[K] };
+// Read from F in one step. SameKeys<FirstInput<F>> stays unresolved for a generic function that
+// another one returned, such as when(isNil, ...).
+type InputKeysOf<F> = F extends (value: infer A, ...rest: any[]) => any ? { is: SameKeys<A> } : never;
 // A method is compared in both directions, so that this matches every step, and splits its
 // input into the value and the SideEffect.
 type StepTaking<A> = { step(value: A, ...rest: any[]): any }['step'];
@@ -47,7 +50,7 @@ type ValueIn<F> = F extends StepTaking<infer A | SideEffect<infer _E>> ? A : nev
 type EffectIn<F> = F extends StepTaking<infer _A | SideEffect<infer E>> ? E : never;
 
 /** Whether the first step takes `unknown`, the only type that is not assignable to its SameKeys. */
-export type TakesUnknown<F> = InputOf<F> extends { is: SameKeys<FirstInput<F>> } ? false : true;
+export type TakesUnknown<F> = InputOf<F> extends InputKeysOf<F> ? false : true;
 
 /** The value that a saved pipeline takes. No step receives a SideEffect, also when the first step is declared to. */
 export type SavedInput<F> = InputOf<F> extends { is: ValueIn<F> } ? FirstInput<F> : ValueIn<F>;

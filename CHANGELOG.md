@@ -1,5 +1,52 @@
 # Changelog
 
+## Unreleased
+
+- `isNil`, `isEmpty`, `isType`, `hasPath` and `equals` keep the type of the value. Used in `when`,
+  `unless`, `ifElse`, `guard`, `cond`, `filter`, `find`, `partition`, `takeWhile` or `dropWhile`, they
+  turned it into `any`, and nothing after that step was checked.
+- `isNil` is a type guard. After `when(isNil, () => SideEffect.of(...))` the next step
+  gets the value without `null` and `undefined`, without an annotation. This also works inside a
+  function with a type parameter, in `if (isNil(value)) return;` and in `values.filter(isNil)`.
+- A step of an async pipe may return a value or a Promise of another type:
+  `pipeAsync(post, when(isNil, async () => 0), ...)`. A Promise inside a Promise is awaited in the type
+  too, as it is at runtime. Declaration files write these steps with the new type `PipeAsyncReturn`.
+- `when` and `unless` use what a type guard says about the value that they leave as it is:
+  `when(isNil, () => 'anon')` on `string | null` is `string`, not `string | null`. The same goes for a
+  predicate that TypeScript 5.5 and later read as a type guard, such as `(v) => v === 'draft'`.
+- A callback with an annotated parameter, `unless(isNil, (post: Post) => ...)`, no longer makes the
+  step reject `null`.
+- **You can get new compile errors** where the code relied on the `any`:
+  - a misspelled property, a value that can still be `null` after another predicate, or a comparison
+    with a value that is ruled out or that the type never has, `(v) => v === true` for a `Post | null` or
+    `v instanceof Error` for a `string`;
+  - the elements after `filter(complement(isNil))`, which can still be `null`: `complement` says nothing
+    about the type. Write `filter((v) => !isNil(v))`, or `filter((v): v is Post => !isNil(v))` before
+    TypeScript 5.5;
+  - a default value of `guard` that does not fit: `guard(isEmpty, 0, name)` for a `string`;
+  - a helper that is saved without a value, `const format = ifElse(isNil, () => '-', (v) => v.toFixed())`.
+    Nothing says what `v` is. Write `const format: (v: number | null) => string = ...`, or annotate the
+    predicate: `ifElse((v: number | null) => v === null, ...)`;
+  - the same for `when(isNil, fn)` as the first step of a saved pipeline, and for `when(isNil)(fn)`: the
+    next step gets `{}`, or `unknown` after another predicate. Write
+    `when((post: Post | null) => post === null, fn)`, or `when(isNil, fn)`;
+  - in a function with a type parameter, a generic type guard of your own with a callback that returns the
+    value in something else, `pipe(x, unless(isMissing, (v) => [v]), ...)`. `isNil` is accepted. Annotate the
+    parameter: `(v: T | null) => [v]`;
+  - in such a function, the awaited result of the synchronous `pipe` after a step that returns
+    `R | Promise<R>`. Use `pipeAsync`;
+  - a value that cannot be `null` for TypeScript is `never` inside `if (isNil(value))`;
+  - with `strict: false`, a saved helper whose only type is the annotation of its callback:
+    `when(() => true, (v: Post) => v)` gives `unknown`. Write the type of the function.
+- Two results are wider than before. `when(isNil, (v) => (v ? v : 'z'), size)` for a `'s' | null` is `string`
+  and not `'s' | 'z' | null`. A callback of the type `(...args: any[]) => any` gives `any`, as every callback
+  that returns `any`.
+- `guard` can be saved with `isNil` and the like: `const orAnon = guard(complement(isNil), 'anon')` takes
+  every value and returns its type or that of the default. So does `guard(complement(isNil))('anon')`.
+- A saved SideEffect pipeline can be called when its first step is a helper with a generic predicate
+  of your own.
+- The runtime code is unchanged.
+
 ## 0.17.4
 
 - Libraries that use fp-pack build with `declaration: true` again. Exporting a generic

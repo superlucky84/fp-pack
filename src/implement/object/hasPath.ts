@@ -1,7 +1,7 @@
 /**
  * hasPath - 깊은 경로 존재 확인
  */
-function hasPath(pathArray: string[]): (obj: any) => boolean {
+function hasPath(pathArray: string[]): <T>(obj: T) => boolean {
   return (obj: any) => {
     let current = obj;
     for (const key of pathArray) {

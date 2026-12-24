@@ -6,7 +6,10 @@ type Transformations<T, R> = {
 type Evolved<T, R> = {
   [K in keyof T]: K extends keyof R ? ({} extends Pick<R, K> ? T[K] | R[K] : R[K]) : T[K];
 };
-type Inputs<F> = { [K in keyof F]: F[K] extends (value: infer A) => unknown ? A : never };
+// `never`, or `null` without strictNullChecks, comes from a transformation that names no type, such as
+// complement(isNil). It takes every value.
+type Input<A> = [A] extends [never] ? unknown : [A, null] extends [null, 'none'] ? unknown : A;
+type Inputs<F> = { [K in keyof F]: F[K] extends (value: infer A) => unknown ? Input<A> : never };
 type Outputs<F> = { [K in keyof F]: F[K] extends (...args: never[]) => infer R ? R : never };
 
 type Evolve = {

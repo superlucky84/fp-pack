@@ -8,8 +8,11 @@ export type PipeName = 'pipe' | 'pipeAsync' | 'pipeSideEffect' | 'pipeAsyncSideE
 type AnyFn = (...args: any[]) => any;
 type Effect = SideEffect<any>;
 
+// A value that can be null or undefined is not a function. That is the first question, because it has an
+// answer at once for `T | null` with a type parameter T, and the written types stay short.
+type Nils = null extends 'none' ? {} : { n: null; u: undefined };
 /** `any` input is data, not a function-first step. */
-export type IsFn<I> = 0 extends 1 & I ? false : [I] extends [AnyFn] ? true : false;
+export type IsFn<I> = Nils extends { n: I } | { u: I } ? false : 0 extends 1 & I ? false : [I] extends [AnyFn] ? true : false;
 
 /**
  * Shown as the parameter type of the step that breaks a pipeline when the reason needs
@@ -112,15 +115,15 @@ type Check<
  * Inside `<T extends string>(x: T) => pipe(x, step)` this stays unresolved, and TypeScript
  * checks `step` against its constraint. Distributing over I makes that the constraint of T,
  * so valid steps compile and others do not. `All` keeps a union with only some functions data.
+ * A value that can be null or undefined is data, also when the rest of it is a function.
  */
-export type Head<P extends PipeName, I> = 0 extends 1 & I ? I : HeadOf<P, I, I>;
+export type Head<P extends PipeName, I> = Nils extends { n: I } | { u: I } ? DataOf<P, I> : 0 extends 1 & I ? I : HeadOf<P, I, I>;
+type DataOf<P extends PipeName, I> = P extends 'pipeSideEffect' | 'pipeAsyncSideEffect' ? Exclude<I, Effect> : I;
 type HeadOf<P extends PipeName, I, All> = I extends AnyFn
   ? [All] extends [AnyFn]
     ? FirstReturn<I, P>
     : I
-  : P extends 'pipeSideEffect' | 'pipeAsyncSideEffect'
-    ? Exclude<I, Effect>
-    : I;
+  : DataOf<P, I>;
 
 /**
  * Default of the first argument's type parameter: it has no candidate yet.
@@ -147,9 +150,18 @@ export type First<P extends PipeName, I> = [Head<P, I>, never][IsNotInferred<I> 
 /**
  * The input of a later step. As a conditional type it only infers R when the step before
  * has no candidate, so a mismatch is reported on the step that does not accept its input
- * and not on the one before it.
+ * and not on the one before it. R is asked for as a whole, `[R]`: in a function with a type
+ * parameter the type of the step stays one name, which TypeScript can compare and write.
  */
-export type Received<R> = Exclude<R, never>;
+export type Received<R, P extends PipeName = 'pipe'> = [R] extends [any] ? NextValue<P, R> : never;
+
+/**
+ * What a step of an async pipe returns: R, or a Promise of it when the type argument R is written at the
+ * call. TypeScript infers nothing through the index, so an inferred R holds the Promise as well, and a
+ * step may return a value or a Promise of another type. The key is a name that no object of a step has,
+ * and NoInfer closes the condition: a step can return `list[index]` of a generic index.
+ */
+export type AsyncReturn<R> = R | { 'Promise<R>': Promise<R> }[[NoInfer<R>] extends [any] ? 'Promise<R>' : never];
 
 // Longer than the generated signatures: 32 steps after the first argument.
 type Tuple34<T> = [

@@ -1,7 +1,7 @@
 import {
-  SideEffect, assoc, curry, curryN, flattenDeep, from, ifElse, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
+  SideEffect, assoc, complement, curry, curryN, equals, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
   pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
-  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, when,
+  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, unless, when,
 } from '../../index';
 import { filter as streamFilter, flattenDeep as streamFlattenDeep, map as streamMap, toArray, zip } from '../../stream/index';
 
@@ -80,6 +80,17 @@ export const curriedSix = <T,>(f: (a: T, b: 1, c: 2, d: 3, e: 4, g: 5) => T) => 
 export const curriedN = <T extends HasId>(f: (a: T, b: number) => T) => curryN(2, f);
 export const conditional = <T extends HasId>(test: (a: T) => boolean) => ifElse(test, (v: T) => v.id, () => null);
 export const whenOf = <T extends HasId>(test: (a: T) => boolean) => when(test, (v: T) => v);
+export const present = <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, () => SideEffect.of(() => 'NO' as const)), (v) => [v]);
+export const idOrNull = <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v.id));
+// Written types must not repeat themselves at every step: scripts/check-packed-pipe.mjs allows these 6,000 characters.
+export const severalDefaults = <T extends HasId>(x: T | null, d: T) =>
+  pipe(x, when(isNil, () => d), when(isNil, () => 0), when(isNil, () => d), when(isNil, () => 0), when(isNil, () => d), when(isNil, () => 0), when(isNil, () => d), when(isNil, () => 0));
+export const severalKept = <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v) => v), unless(isNil, (v) => v), unless(isNil, (v) => v), unless(isNil, (v) => v), unless(isNil, (v) => v.id));
+export const severalEither = <T extends HasId>(x: T | null) =>
+  pipe(x, ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v), ifElse(isNil, () => null, (v) => v));
+const stop = () => SideEffect.of(() => 'NO' as const);
+export const severalExits = <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
+export const severalAsyncExits = <T extends HasId>(x: T | null) => pipeAsyncSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
 export const tapped = <T extends HasId>(f: (a: T) => void) => tap(f);
 export const streamed = <T extends HasId>(xs: Iterable<T>) => pipe(xs, streamMap((v: T) => v.id), toArray);
 export const streamFiltered = <T extends HasId>(xs: AsyncIterable<T>) => streamFilter((v: T) => v.id > 1, xs);
@@ -90,6 +101,16 @@ export const zipped = <T, A extends Iterable<T>, B extends Iterable<T>>(a: A, b:
 // Without a type parameter of its own: helpers saved with their first argument, and the pipes themselves.
 export const withDefaults = mergeDeep({ retry: { times: 3 } });
 export const withName = merge({ name: 'fp-pack' });
+export const orAnonymous = when(isNil, () => 'anon');
+export const orNo = when(isEmpty, () => SideEffect.of(() => 'NO' as const));
+export const isOne = equals(1);
+export const guardedName = guard(complement(isNil), 'anon');
+export const guardedStep = guard(complement(isNil))('anon');
+export const trimmed = <T extends string>(x: T | null) => pipe(x, unless(isNil, (v) => v.trim()), (v) => v);
+export const compact = <T,>(xs: T[]) => pipe(xs, filter(complement(isNil)));
+export const neverNil = <T extends HasId>(x: T) => pipeSideEffect(x, when(isNil, () => SideEffect.of(() => 'NO' as const)), (v) => v.id);
+export const hasNick = evolve({ nick: complement(isNil) });
+export const onlyList = <T extends HasId>(x: T | string[]) => unless((v: unknown): v is unknown[] => Array.isArray(v), () => null, x);
 export const readName = path(['user', 'profile', 'names', 0, 'first']);
 export const setName = assocPath(['user', 'profile', 'names', 0, 'first'], 'fp-pack');
 export const sixNumbers = curry((a: number, b: number, c: number, d: number, e: number, f: number) => a + b + c + d + e + f);

@@ -1,5 +1,10 @@
 import curry from '../composition/curry';
 
+type Equals = {
+  (a: unknown): <T>(b: T) => boolean;
+  (a: unknown, b: unknown): boolean;
+};
+
 /** equals - 깊은 비교 */
 function equals(a: any, b: any): boolean {
   return deepEqual(a, b, new WeakMap());
@@ -84,4 +89,4 @@ function deepEqual(a: any, b: any, seen: WeakMap<object, object>): boolean {
   return true;
 }
 
-export default curry(equals);
+export default curry(equals) as Equals;

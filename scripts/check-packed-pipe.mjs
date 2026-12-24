@@ -49,6 +49,8 @@ try {
     'src/implement/composition/pipeResult.type-test.ts',
     'src/implement/composition/savedPipeline.type-test.ts',
     'src/stream/inference.type-test.ts',
+    'src/implement/control/predicates.type-test.ts',
+    'src/implement/control/predicates.loose.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
     const filename = `usability-${index}.ts`;
@@ -127,6 +129,12 @@ try {
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, exactOptionalPropertyTypes: true, types: [], noEmit: true },
     files: ['compare-calls.ts'],
   }));
+  // Projects without `strictNullChecks`, where `null` belongs to every type, and with `strict: false`.
+  const looseOptions = { nulls: { strict: true, strictNullChecks: false }, strict: { strict: false } };
+  for (const [name, options] of Object.entries(looseOptions)) writeFileSync(join(consumer, `tsconfig.loose-${name}.json`), JSON.stringify({
+    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', ...options, types: [], noEmit: true },
+    files: [`usability-${usabilityFiles.findIndex(path => path.endsWith('predicates.loose.type-test.ts'))}.ts`],
+  }));
   // Node's module rules read other files than bundlers do: extensions are required, and Node16
   // lets a file that uses `require` load only CommonJS declarations.
   const nodeFiles = Object.entries({ node: 'consumer', declarations: inferred }).flatMap(([name, source]) =>
@@ -150,12 +158,15 @@ try {
     const written = readFileSync(join(consumer, `declarations/${inferred}.d.ts`), 'utf8');
     assert.ok(!written.includes('/*elided*/'), 'TypeScript cut a recursive type and wrote `any`; export the type');
     // A type that lost its name is written out in full, and reading that can take many seconds.
-    // `tools` holds the signatures of whole pipes.
+    // `tools` holds the signatures of whole pipes. The `several...` ones use a helper up to eight times in one
+    // pipe; a type that repeats itself at every step reaches their limit first.
     for (const declaration of written.split('export declare ')) {
       const [, name] = declaration.split(/\W/);
-      assert.ok(name === 'tools' || declaration.length < 20_000, `The written type of ${name} has ${declaration.length} characters`);
+      const limit = name.startsWith('several') ? 6_000 : 20_000;
+      assert.ok(name === 'tools' || declaration.length < limit, `The written type of ${name} has ${declaration.length} characters`);
     }
     run(process.execPath, [compiler, '-p', join(consumer, 'tsconfig.compare.json')]);
+    for (const name of Object.keys(looseOptions)) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.loose-${name}.json`)]);
     for (const module of nodeModules) run(process.execPath, [compiler, '-p', join(consumer, `tsconfig.${module}.json`)]);
     console.log(`${run(process.execPath, [compiler, '--version']).trim()}: packed consumer (Bundler, Node16, NodeNext) + declaration emit passed (${exampleCount} documentation examples)`);
   }
