@@ -1,4 +1,5 @@
 import curry from '../composition/curry';
+import type { Kept } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
@@ -35,7 +36,7 @@ type Can<P, N, Rest> = P extends (value: N) => unknown ? N : P extends { take(va
 type Possible<P> = Can<P, null, {} | undefined> | Can<P, undefined, {} | null>;
 type Passed<T, P> = Names<P> extends [infer N]
   ? [{}] extends [N] ? Received<T & {}> : T & N
-  : P extends Guard<infer S> ? S : T;
+  : P extends Guard<infer S> ? Kept<T, S, P> : T;
 // Received keeps the rest one type in a function with a type parameter. Of a bare `T & {}` TypeScript reads
 // only the constraint of T, and `v[key]` with a `K extends keyof T` would not compile.
 type Failed<T, P> = Names<P> extends [infer N]

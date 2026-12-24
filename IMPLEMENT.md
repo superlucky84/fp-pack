@@ -27,6 +27,8 @@ Files:
 
 Refs: CPL-02, CPL-05, CPL-DC-4, CPL-DC-5, CPL-DC-7, CPL-DC-10, CPL-DC-11
 
+Entry: phase 1 passes the type tests.
+
 - [x] A third answer of `Names<P>`: everything but `null` and `undefined`.
 - [x] The same for the two ways to write such a guard yourself, also in a function with a type parameter for
   `value is NonNullable<T>`.
@@ -45,6 +47,8 @@ Files:
 
 Refs: CPL-01, CPL-02, CPL-04, CPL-05, CPL-DC-1, CPL-DC-3, CPL-DC-7, CPL-DC-8, CPL-DC-9, CPL-DC-10, CPL-DC-11
 
+Entry: phases 1 and 2 pass the type tests.
+
 - [x] Generated calls compared with 0.18.0. New sets: `complement` around 34 predicates, the same guards without
   `complement`, callbacks inside of another call, and results with a declared type.
 - [x] Real results compared with their types: 26 guards inside `complement`, in every helper.
@@ -59,7 +63,9 @@ Refs: CPL-01, CPL-02, CPL-04, CPL-05, CPL-DC-1, CPL-DC-3, CPL-DC-7, CPL-DC-8, CP
   - `unless(complement(isNil), ...)` was rejected when the result has a declared type (CPL-DC-10);
   - `unless(isDefined, (v) => String(v))` was rejected for a value that is never `undefined` (CPL-DC-11).
 
-Exit: every known limit is in REQUIREMENTS; no new error in the generated calls that is not a real mistake.
+Exit: every known limit is in REQUIREMENTS; no new error in the generated calls that is not a real mistake. The
+sets had no guard whose parameter is wider than the value and none with a parameter that can be left out: see
+phase 5.
 
 Evidence: 183,084 generated calls against 0.18.0 in strict mode: 10 new errors, all of them mistakes in the call
 (`when(isDefined, prop('id'))` for a number, or a condition that is always true), and a new `any` only for values of
@@ -79,6 +85,8 @@ Files:
 ### CPL Phase 4 — Integration test and documents: done
 
 Refs: CPL-05, CPL-06, CPL-MT-1, CPL-MT-2
+
+Entry: phase 3 is done.
 
 - [x] Declaration files that contain `complement` and its result, in the packed consumer.
 - [x] The page of `complement` in English and Korean, with an example that the packed check compiles; CHANGELOG;
@@ -105,10 +113,67 @@ Files:
 - `src/implement/composition/declarations.type-test.ts` (modified)
 - `src/implement/composition/declarations.use.type-test.ts` (modified)
 
+### CPL Phase 5 — Findings of the review: done
+
+Refs: CPL-05, CPL-06, CPL-07, CPL-DC-3, CPL-DC-12, CPL-DC-13, CPL-DC-14, CPL-MT-1
+
+Entry: a review of phases 1 to 4 (`b60e893`) found correct code of 0.18.0 that no longer compiled.
+
+- [x] Failing first: `complement.type-test.ts` has 7 errors with the code of `b60e893`.
+- [x] A guard whose parameter is wider than the value: `filter(complement(isText), values)` on a
+  `(string | number)[]` was a `(number | null)[]`. The same in `find`, `partition`, `when` and `ifElse`, and in a
+  pipe with the `filter`, `find` and `takeWhile` of a stream, which the review had not seen.
+- [x] A guard for `string` on a `'draft' | 5` gave `string`. Found while fixing the first one.
+- [x] A parameter that can be left out stayed so in 0.18.0 and was required now.
+- [x] CHANGELOG: the new errors that are most likely, `rest.push(null)` and `.includes('draft')`.
+- [x] An editor shows `(string | number)[]` and not `NonNullable<...>[]` after `filter(complement(isNil))`.
+- [x] Two suggestions of the review were not followed. The helper types of `when`, `unless` and `ifElse` stay
+  copied, as PRED-DC-7 decided. The message for a wrong argument, which starts with `never`, stays too: the other
+  form that was tried is three lines longer, and the second part of the message names the mistake.
+
+Exit: no new error in a call that makes sense, except for the known limit in a function with a type parameter.
+
+Evidence: 225,197 generated calls against 0.18.0 in strict mode. The sets of phase 3 give the same 10 new errors as
+before. Two new sets, 42,113 calls: guards that are wider than the value or can be called without an argument, and
+arrays and iterables of every form. Of their 449 new errors 428 are in a condition that is always true or always
+false for the value, decided by running the guard on sample values, or in an array that has no such element, and 21
+are the known limit in a function with a type parameter. A first version of the fix turned
+`filter(isString, either)` for a `string[] | number[]` into an `unknown[]`; the second new set was written for that.
+Real results: the checks of phase 3 pass again. Of 13,891 new ones 6 are outside of their type, as in 0.18.0: a
+guard for `object` on a `{}`. 70 deliberate changes: 69 noticed; the other one is that of phase 3.
+Without `strictNullChecks` the two new sets reject 36 calls more that find only a `null` or `undefined`, which that
+mode does not know, and 2 with a stream of one kind of array or another, a known limit. Without
+`strictFunctionTypes` the first new set rejects only conditions that are always false. vitest 585 passed; types, build, docs lint and docs build passed; the packed check passed on TS 5.9.3,
+6.0.3 and 7.0.2; no JavaScript file differs from the published 0.18.0. 5% more type
+instantiations than 0.18.0 in a file with 500 calls with such guards, and less than 1% in one with other calls.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/array/filter.ts` (modified)
+- `src/implement/array/find.ts` (modified)
+- `src/implement/array/partition.ts` (modified)
+- `src/implement/composition/complement.ts` (modified)
+- `src/implement/composition/complement.type-test.ts` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+- `src/implement/composition/index.ts` (modified)
+- `src/implement/composition/kept.ts` (added)
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+- `src/stream/filter.ts` (modified)
+- `src/stream/find.ts` (modified)
+- `src/stream/index.ts` (modified)
+- `src/stream/takeWhile.ts` (modified)
+
 Handoff:
 
-- done: phases 1 to 4: code, tests, documents.
-- next: a review if the owner wants one, a pull request, and the owner's decision on the version.
+- done: phases 1 to 5: code, tests, documents, review and the fixes for it.
+- next: a second review, a pull request, and the owner's decision on the version.
 - blocked: nothing. Open idea, not started: `guard`, `cond`, `takeWhile` and `dropWhile` do not read a type guard.
 
 ## Fix — predicates keep the type of the value (2026-12-23)

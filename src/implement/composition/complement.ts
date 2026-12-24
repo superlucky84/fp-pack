@@ -11,7 +11,7 @@ type IsNilGuard<P> = P extends (value: unknown) => boolean
       : P extends (value: 'a' | Nil) => value is Nil ? true : false
   : false;
 // Written here, because TypeScript loses the V of a generic type guard inside of a conditional type.
-type NotNil = <V>(value: V) => value is NonNullable<V>;
+type NotNil = <V>(value: V) => value is V & {};
 // S has an opposite if it takes whole members out of the union T and leaves others. The rest of a `User` that is
 // not an `Admin` has no type: `value is User` would leave `never` for the admins.
 type HasRest<T, S> = true extends IsAny<T>
@@ -24,7 +24,11 @@ type Opposite<P, Plain> = true extends IsAny<P>
   : true extends IsNilGuard<P>
     ? NotNil
     : P extends ((value: infer T, ...rest: infer A) => boolean) & ((value: any, ...rest: any[]) => value is infer S)
-      ? HasRest<T, S> extends true ? (value: T, ...rest: A) => value is Exclude<T, S> : Plain
+      ? HasRest<T, S> extends true
+        ? P extends () => unknown
+          ? (value?: T, ...rest: A) => value is Exclude<T, S>
+          : (value: T, ...rest: A) => value is Exclude<T, S>
+        : Plain
       : Plain;
 // `never` rejects a predicate without an opposite. P is `never` or `unknown` as long as TypeScript has not read
 // the predicate, and Function rejects an argument that is `unknown` itself.

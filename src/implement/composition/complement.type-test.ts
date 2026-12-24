@@ -1,7 +1,8 @@
-// What complement keeps of a type guard: CPL-01 to CPL-05 in REQUIREMENTS.md.
+// What complement keeps of a type guard: CPL-01 to CPL-05 and CPL-07 in REQUIREMENTS.md.
 import {
   complement, every, filter, find, guard, ifElse, isEmpty, isNil, map, partition, pipe, pipeAsync, pipeSideEffect, some, unless, when, SideEffect,
 } from '../../index';
+import * as stream from '../../stream/index';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 type Expect<T extends true> = T;
@@ -359,3 +360,137 @@ export const notAPredicate = complement(something);
 export const alsoNotAPredicate = complement('draft');
 // @ts-expect-error a callback inside of another call is checked
 export const wrongInside = pipe([posts], filter(complement(some((v) => v.dome))));
+
+// CPL-07: a guard can take more than the value. The type of the value decides what is left.
+declare const isText: (value: string | number | null) => value is string;
+declare const isNumeric: (value: string | number | null) => value is number | null;
+declare const isMaybeCircle: (value: Shape | null) => value is Circle;
+declare const isObject: (value: unknown) => value is object;
+declare const hasDone: (value: unknown) => value is { done: boolean };
+declare const mixed: (string | number)[];
+declare const literals: ('a' | 'b' | 5)[];
+declare const postsAndTexts: (Post | string)[];
+declare const ids: { id: string }[];
+declare const isLetterA: (value: string | null) => value is 'a' | null;
+declare const hasIdOrIsText: (value: unknown) => value is { id: string } | string;
+declare const squares: Square[];
+declare const either: string[] | number[];
+declare const textAndNumber: [string, number];
+declare const circlesAndIds: (Circle | { id: string; n: number })[];
+export const wide = {
+  filter: filter(complement(isText), mixed),
+  find: find(complement(isText), mixed),
+  partition: partition(complement(isText), mixed),
+  when: when(complement(isText), (v) => [v], mixed[0]),
+  unless: unless(complement(isText), (v) => [v], mixed[0]),
+  ifElse: ifElse(complement(isText), (v) => [v], (v) => ({ v }), mixed[0]),
+  every: every(complement(isText), mixed) ? mixed[0] : null,
+  object: when(complement(isMaybeCircle), (v) => v.side, shape),
+  // The guard says `string`. The value says which texts.
+  literals: filter(complement(isNumeric), literals),
+  literalsWhen: when(complement(isNumeric), (v) => [v], literals[0]),
+  // The same for a guard without complement.
+  own: filter(isNumeric, mixed),
+  ownWhen: when(isNumeric, (v) => [v], mixed[0]),
+  ownObject: filter(isObject, postsAndTexts),
+  ownRest: partition(isText, literals),
+  // Neither type contains the other.
+  ownOther: filter(hasDone, ids),
+  ownOtherText: filter(hasDone, [] as (string | { id: string })[]),
+  ownOtherUnion: filter(hasIdOrIsText, circlesAndIds),
+  // The guard is the narrower one.
+  ownNarrower: filter(isLetterA, [] as string[]),
+  // Nothing in common: the guard decides, as before.
+  ownNone: filter(isCircle, squares),
+  // An array of one type or of another, and a tuple.
+  eitherFilter: filter(isString, either),
+  eitherFind: find(isString, either),
+  eitherPartition: partition(isString, either),
+  tuple: partition(isText, textAndNumber),
+  // In a stream also inside of a pipe, where T is known from the value.
+  streamFilter: pipe(mixed, stream.filter(complement(isText)), stream.toArray),
+  streamFind: pipe(literals, stream.find(complement(isNumeric))),
+  streamTakeWhile: pipe(shapes, stream.takeWhile(complement(isMaybeCircle)), stream.toArray),
+};
+export type Wide = Expect<
+  Equal<
+    typeof wide,
+    {
+      filter: number[];
+      find: number | undefined;
+      partition: [number[], string[]];
+      when: string | number[];
+      unless: number | string[];
+      ifElse: number[] | { v: string };
+      every: number | null;
+      object: number | Circle;
+      literals: ('a' | 'b')[];
+      literalsWhen: 5 | ('a' | 'b')[];
+      own: number[];
+      ownWhen: string | number[];
+      ownObject: Post[];
+      ownRest: [('a' | 'b')[], 5[]];
+      ownOther: ({ id: string } & { done: boolean })[];
+      ownOtherText: ({ id: string } & { done: boolean })[];
+      ownOtherUnion: ({ id: string; n: number } | (Circle & { id: string }))[];
+      ownNarrower: 'a'[];
+      ownNone: Circle[];
+      eitherFilter: string[];
+      eitherFind: string | undefined;
+      eitherPartition: [string[], (string | number)[]];
+      tuple: [string[], number[]];
+      streamFilter: Promise<number[]>;
+      streamFind: 'a' | 'b' | undefined;
+      streamTakeWhile: Promise<Square[]>;
+    }
+  >
+>;
+// The results fit the type of the value.
+export const wideFilter: (string | number)[] = filter(complement(isText), mixed);
+export const wideIfElse: string | number = ifElse(complement(isText), (v) => v, (v) => v, mixed[0]);
+export const wideLiterals: ('a' | 'b' | 5)[] = filter(complement(isNumeric), literals);
+// In a function with a type parameter the guard decides, at once and for its callers.
+export const wideGeneric = {
+  filter: <T extends Shape>(xs: T[]) => filter(isCircle, xs),
+  partition: <T extends Shape>(xs: T[]) => partition(isCircle, xs),
+  list: <A extends Shape[]>(xs: A) => find(isMaybeCircle, xs),
+  present: <T,>(xs: (T | null)[]) => filter(complement(isNil), xs),
+  own: <T, S extends T>(xs: readonly T[], is: (value: T) => value is S): S[] => filter(is, xs),
+};
+export type WideGeneric = Expect<
+  Equal<
+    typeof wideGeneric,
+    {
+      filter: <T extends Shape>(xs: T[]) => Circle[];
+      partition: <T extends Shape>(xs: T[]) => [Circle[], Square[]];
+      list: <A extends Shape[]>(xs: A) => Circle | undefined;
+      present: <T>(xs: (T | null)[]) => ((T | null) & {})[];
+      own: <T, S extends T>(xs: readonly T[], is: (value: T) => value is S) => S[];
+    }
+  >
+>;
+// Known limit: there the member that the value cannot have stays in the type.
+export const wideGenericResult = <T extends string | number>(xs: T[]): (string | number)[] =>
+  // @ts-expect-error (number | null)[]
+  filter(complement(isText), xs);
+// Known limit of 0.18.0: so it does in a pipe, where T comes from the guard.
+export const wideInPipe = pipe(mixed, filter(complement(isText)));
+export type WideInPipe = Expect<Equal<typeof wideInPipe, (number | null)[]>>;
+// Known limit: and in a stream of one kind of array or another.
+export const wideEither = pipe(either, stream.takeWhile(complement(isText)), stream.toArray);
+export type WideEither = Expect<Equal<typeof wideEither, Promise<(number | null)[]>>>;
+
+// A parameter that can be left out can still be left out.
+declare const isUnset: (value?: string) => value is undefined;
+declare const isUnsetAt: (value?: string, index?: number) => value is undefined;
+export const optional = { guard: complement(isUnset), two: complement(isUnsetAt), called: complement(isUnset)() };
+export type Optional = Expect<
+  Equal<
+    typeof optional,
+    {
+      guard: (value?: string) => value is string;
+      two: (value?: string, index?: number) => value is string;
+      called: boolean;
+    }
+  >
+>;

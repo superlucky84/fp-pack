@@ -4,7 +4,7 @@ import curry from '../composition/curry';
 type Saved<T, D> = unknown extends T ? <V>(value: V) => V | D : (value: T) => T;
 
 type Guard = {
-  // For a predicate that names no type, such as complement(isNil), one argument at a time.
+  // For a predicate whose parameter names no type, such as complement(isNil), one argument at a time.
   (
     ...args: [predicate: (value: unknown) => boolean]
   ): <D>(defaultValue: D) => <T>(value: T) => T | D;
@@ -17,7 +17,7 @@ type Guard = {
   <T, U extends T>(
     ...args: [predicate: (value: T) => boolean, defaultValue: U, value: T]
   ): T;
-  // For a predicate that names no type, such as complement(isNil), saved without a value.
+  // For a predicate whose parameter names no type, such as complement(isNil), saved without a value.
   <D, T = unknown>(
     ...args: [predicate: (value: unknown) => boolean, defaultValue: unknown extends T ? D : never]
   ): Saved<T, D>;

@@ -1,4 +1,5 @@
 import curry from '../composition/curry';
+import type { Kept } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
@@ -36,7 +37,7 @@ type Possible<P> = Can<P, null, {} | undefined> | Can<P, undefined, {} | null>;
 // and `v[key]` with a `K extends keyof T` would not compile.
 type Passed<T, P> = Names<P> extends [infer N]
   ? [{}] extends [N] ? Received<T & {}> : T & N
-  : P extends Guard<infer S> ? S : T;
+  : P extends Guard<infer S> ? Kept<T, S, P> : T;
 type Failed<T, P> = Names<P> extends [infer N]
   ? [{}] extends [N] ? T & Possible<P> : (T & {}) | (T & Exclude<Possible<P>, N>)
   : P extends Guard<infer S> ? Exclude<T, S> : T;

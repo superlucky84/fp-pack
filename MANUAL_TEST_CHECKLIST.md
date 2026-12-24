@@ -4,7 +4,7 @@
 
 | ID | Check | Pass criterion |
 |---|---|---|
-| CPL-MT-1 | In an editor, hover the callback parameter after `filter(complement(isNil))` and in `when(complement(isNil), (v) => ...)`, and a saved `complement(isNil)` | `Post` without `null` or a helper type, and `<V>(value: V) => value is NonNullable<V>` |
+| CPL-MT-1 | In an editor, hover the callback parameter after `filter(complement(isNil))` and in `when(complement(isNil), (v) => ...)`, and a saved `complement(isNil)` | `Post` without `null` or a helper type, and `<V>(value: V) => value is V & {}` |
 | CPL-MT-2 | Read the section "Keep the Type" on the page of `complement`, English and Korean, on desktop and phone | The text reads naturally and the code is readable |
 
 ## Predicate checks — 2026-12-23

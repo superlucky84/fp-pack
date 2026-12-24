@@ -16,8 +16,9 @@ pipe(posts, filter(complement(isNil)), map((post) => post.title)); // 0.18.0: 'p
 | CPL-02 | `when`, `unless` and `ifElse` know both sides of `complement(isNil)`, as they do of `isNil`. The same for a guard of your own for a value that is there: `value is NonNullable<T>`, or `value is T` for a `T \| null \| undefined` | same file |
 | CPL-03 | The opposite of a guard that names whole members of a union names the other members: `complement(isCircle)` for a `Shape`, or `complement((v) => v === 'draft')` for a union of texts | same file |
 | CPL-04 | Where the rest has no type of its own, for example for the admins among all users, `complement` stays a plain predicate; a guard would give `never` on the other side. The same when nothing is left: `posts.filter(complement(isPost))` is still a `Post[]` | same file |
-| CPL-05 | Every other call keeps the type of 0.18.0: callbacks written in place, also inside of another call such as `complement(some((v) => v.done))`, several arguments, explicit type arguments, generic functions, without `strictNullChecks`. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.18.0; `predicates.loose.type-test.ts` |
+| CPL-05 | Every other call keeps the type of 0.18.0, except for CPL-07: callbacks written in place, also inside of another call such as `complement(some((v) => v.done))`, several arguments, explicit type arguments, generic functions, without `strictNullChecks`. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.18.0; `predicates.loose.type-test.ts` |
 | CPL-06 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
+| CPL-07 | A guard can take more than the value. The result is what the value and the guard have in common: for a `(string \| number)[]` and a guard with the parameter `string \| number \| null`, `filter(complement(isText), values)` is a `number[]`, without a `null` that is not there. For `filter`, `find`, `partition`, `when` and `ifElse` with the value as the last argument, and for the `filter`, `find` and `takeWhile` of a stream, also in a pipe. The same for a guard without `complement`. A parameter that can be left out can still be left out | `complement.type-test.ts` |
 
 Non-goals: `takeWhile`, `dropWhile`, `cond` and `guard` do not read a type guard at all, `isNil` included.
 `guard(complement(isNil), 'anon')` on a `string | null` is still `string | null`; `when(isNil, () => 'anon')`
@@ -32,6 +33,11 @@ Known limits, each pinned in `complement.type-test.ts`:
 - In a function with a type parameter, a guard of your own of the form `(value: T | null | undefined) => value is T`
   is not accepted with a callback that uses the value, `pipe(x, when(isDefined, (v) => v.id))`, as in 0.18.0.
   `complement(isNil)` and `value is NonNullable<T>` are.
+- CPL-07 has three exceptions. In a function with a type parameter, `<T extends string | number>(xs: T[]) =>
+  filter(complement(isText), xs)`, the member that the value cannot have stays in the result. So it does in a pipe,
+  where these helpers take the type of the value from the guard, and in a stream of a `string[] | number[]`. All are
+  as in 0.18.0 for a guard without `complement`. A guard whose parameter has the type of the value has no such
+  member.
 - With a guard `(value: T | undefined) => value is T`, a callback in `unless` that uses the `undefined` is not
   accepted in a pipe, as in 0.18.0. `unless(isSet, () => fallback)` is.
 

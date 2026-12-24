@@ -17,11 +17,12 @@
   written `User`, and `value is User` leaves `never` for the admins: `notAdmin(user) ? 0 : user.role` would
   stop compiling. `HasRest<T, S>` therefore asks whether S is made of whole members of T. The same for
   `any`, `unknown`, brands, and `(v: string) => v === 'draft'`. Validate CPL-03/CPL-04.
-- [x] **CPL-DC-3 — The opposite of `isNil` is `<V>(value: V) => value is NonNullable<V>`, whatever the value.**
+- [x] **CPL-DC-3 — The opposite of `isNil` is `<V>(value: V) => value is V & {}`, whatever the value.**
   It always names a V, so `<T>(xs: T[]): T[] => filter(complement(isNil))(xs)` compiles. `Exclude<V, null |
   undefined>` stays open for a type parameter, and 15 type tests failed with it. A guard like `isNil` is found by
   questions with fixed types (`IsNilGuard<P>`): it takes every value, and of `'a' | null | undefined` it names both
-  `null` and `undefined` and nothing else. Validate CPL-01/CPL-04.
+  `null` and `undefined` and nothing else. `V & {}` is what `NonNullable<V>` stands for. With the name an editor
+  shows `NonNullable<string | number | null>[]` for a `(string | number)[]`. Validate CPL-01/CPL-04.
 - [x] **CPL-DC-4 — `Names<P>` can answer `[{}]`.** `when`, `unless` and `ifElse` know from PRED-DC-9 which of
   `null` and `undefined` a guard names. A guard for everything else is the third case: what it accepts is
   `T & {}`, and what is left is the part of `null | undefined` that the value can be (`Possible<P>`). Without
@@ -63,6 +64,30 @@
   was `never`, and `unless(isDefined, (v) => String(v))` was rejected for a `Post`. The question is asked of
   `T & Possible<P>`, the rest itself, and the answer is T, as for every other guard (`Rest<T, S>`). Validate
   CPL-02/CPL-05.
+- [x] **CPL-DC-12 — The value and the guard decide the result together (`Kept<T, S, Call>`).** Found in the
+  review: with a guard whose parameter is wider than the value, the opposite named members that the value cannot
+  have, and correct code of 0.18.0 stopped compiling. `Kept` is S as long as S is a part of T, and otherwise what T
+  and S have in common, member by member. If they have nothing in common it stays S, as before.
+  - It is asked in the helpers and not in `complement`, which does not know the value. A result of `complement`
+    that waits for the value, `<V extends T>(value: V) => value is Exclude<V, S>`, was tried first. `when`, `unless`
+    and values of type `any` lost their types with it.
+  - So a guard without `complement` gets the better type too: `filter(isObject, postsAndTexts)` is a `Post[]`
+    and no longer an `object[]`.
+  - In a function with a type parameter the answer must be there at once (CPL-DC-5). It is S there. `Call` is a
+    type parameter of the signature that keeps the question open until there is a call.
+  - The array functions read the array as a whole (`A`). With its elements only, `readonly E[]`, a
+    `string[] | number[]` has no single E, and `filter(isString, either)` became an `unknown[]`.
+  - Only leaving out the members of S that T cannot have was not enough: of `'draft' | 5` and a guard for
+    `string` it left `string`, and not `'draft'`.
+
+  Validate CPL-07.
+- [x] **CPL-DC-13 — A guard that can be called without an argument keeps that.** `Opposite` writes the parameter
+  as `value?: T` if P can be called with none. Validate CPL-07.
+- [x] **CPL-DC-14 — `Kept` is public, as `GuardKept`.** It stands in the signatures of eight functions, and a saved
+  `stream.filter(guard)` has it in its type. PRED-DC-7 keeps helper types local so that no name becomes
+  permanent (DECL-DC-3). That still holds for the questions in `when`, `unless` and `ifElse`, which stay copied. For
+  this one it would mean eight copies and a long written type, so it follows `PipeAsyncReturn` (PRED-DC-20). Types
+  only: `composition/kept.ts` is not in the built JavaScript. Validate CPL-05/CPL-06.
 
 ## Predicate types design — 2026-12-23
 
