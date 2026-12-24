@@ -122,6 +122,13 @@
   twice at every step. A signature that leaves the case to the next one, as 0.17.4 did, was tried: 276 of
   9,009 generated calls failed. One difference to 0.17.4 is left: a callback of the type
   `(...args: any[]) => any` gave the type of the value there. Validate PRED-05.
+- [x] **PRED-DC-22 — In a generic function a callback gets the rest of the value as `Received<...>`.** Of
+  `First<"pipe", T | null> & {}` TypeScript reads only the constraint of T, so `v[key]` with a
+  `K extends keyof T` did not compile in `unless` and `ifElse`; 0.17.4 accepted it. `Received` is public
+  already, so it is written as one name; a local type for the same purpose was written out twice at every
+  step. For the same reason `Head` asks first whether the first value can be `null` or `undefined`: it is data
+  then, and a `T extends (n: number) => string` can be called. A `T` that can be a function and not `null`
+  stays the first step. Validate PRED-07.
 - [ ] **PRED-DC-8 — Version: TBD, owner's decision at release.** Proposal: 0.18.0, because code that relied
   on the `any` can get new compile errors.
 

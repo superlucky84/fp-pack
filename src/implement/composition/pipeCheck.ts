@@ -115,15 +115,15 @@ type Check<
  * Inside `<T extends string>(x: T) => pipe(x, step)` this stays unresolved, and TypeScript
  * checks `step` against its constraint. Distributing over I makes that the constraint of T,
  * so valid steps compile and others do not. `All` keeps a union with only some functions data.
+ * A value that can be null or undefined is data, also when the rest of it is a function.
  */
-export type Head<P extends PipeName, I> = 0 extends 1 & I ? I : HeadOf<P, I, I>;
+export type Head<P extends PipeName, I> = Nils extends { n: I } | { u: I } ? DataOf<P, I> : 0 extends 1 & I ? I : HeadOf<P, I, I>;
+type DataOf<P extends PipeName, I> = P extends 'pipeSideEffect' | 'pipeAsyncSideEffect' ? Exclude<I, Effect> : I;
 type HeadOf<P extends PipeName, I, All> = I extends AnyFn
   ? [All] extends [AnyFn]
     ? FirstReturn<I, P>
     : I
-  : P extends 'pipeSideEffect' | 'pipeAsyncSideEffect'
-    ? Exclude<I, Effect>
-    : I;
+  : DataOf<P, I>;
 
 /**
  * Default of the first argument's type parameter: it has no candidate yet.

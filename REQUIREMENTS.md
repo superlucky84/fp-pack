@@ -22,7 +22,7 @@ infers its type from the predicate gets `any` from it, and so does every later s
 | PRED-04 | The predicates stay usable outside a pipe, also with `any`, `unknown` and values that are never empty | same file; `any` is the risk, see PRED-DC-3 |
 | PRED-05 | Calls keep the types of 0.17.4, except where they were `any` or can now be narrower, also in generic functions with a declared result and without `strictNullChecks`. When a callback returns `any`, so does the helper. The runtime code is unchanged | existing type tests unchanged; generated calls and the built JavaScript compared with 0.17.4; `predicates.loose.type-test.ts` |
 | PRED-06 | Works in the installed package on TS 5.9, 6.0 and 7.0, also through written declaration files, whose types do not repeat themselves at every step | `check-packed-pipe.mjs`: 6,000 characters for a pipe that uses a helper five to eight times |
-| PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used. In all pipes, also with several of these helpers in one pipe | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
+| PRED-07 | The same inside a function with a type parameter, and for its callers: `load(item)` has a type that can be used. In all pipes, also with several of these helpers in one pipe, and a callback can do with the value what it can do with a `T` | `predicates.type-test.ts`; `check-packed-pipe.mjs` |
 | PRED-08 | A predicate helper as the first step of a saved pipeline can still be called | `predicates.type-test.ts` |
 
 New compile errors are expected in code that used the `any`: a misspelled property, or a value that
@@ -44,9 +44,8 @@ Known limits in strict mode, each pinned in `predicates.type-test.ts`:
   of the function, `const format: (v: number | null) => string = ...`, or annotate the predicate.
 - Outside of the helpers `isNil` narrows too. A value that cannot be `null` for TypeScript is `never` inside
   `if (isNil(value))`.
-- Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a callback
-  with the parameter type `NonNullable<T>` and a type guard that you write in place are not accepted. Both
-  are the same in 0.17.4.
+- Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a type guard that
+  you write in place, `(v): v is null => ...`, is not accepted. This is the same in 0.17.4.
 - In such a function a generic guard of your own, `<V>(value: V) => value is ...`, does not accept a
   callback that returns the value in something else: `pipe(x, unless(isMissing, (v) => [v]), ...)`. This is
   new. `isNil` is accepted. Annotate the parameter, `(v: T | null) => [v]`.
@@ -69,6 +68,12 @@ check compiles one file in this mode, and it holds only calls that must work.
 - A callback that does not fit the value was accepted here because of the `any`, and is reported now, as
   0.17.4 reports it in strict mode. This includes a function with overloads, of which TypeScript reads
   only the last one. Write `(v) => fn(v)`.
+
+Known limits without `strictNullChecks`, in a function with a type parameter. Not pinned for the same reason:
+
+- A value that is a function, `<T extends (n: number) => string>(x: T | null)`, cannot be called after a helper
+  in a pipe. Without `null` in its type the pipe takes it for its first step. Use the helper with the value.
+- A pipe inside the step after two or more helpers does not know its value. Annotate it: `(v: T) => pipe(v, ...)`.
 
 ## Fix — declaration files of libraries (2026-12-23)
 

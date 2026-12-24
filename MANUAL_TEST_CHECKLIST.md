@@ -8,9 +8,9 @@
 | PRED-MT-2 | Build a project that uses these predicates with 0.17.4 and then with this branch | Every new error is a real mistake or listed in the CHANGELOG |
 
 Checked on 2026-12-24 with the language service of TS 5.9.3, not in an editor. PRED-MT-1: both show
-`Post`. Only inside a function with a type parameter the hover is longer: `First<"pipe", T | null> & {}` in
-the callback, and `Received<SideEffect<number> | (First<"pipeSideEffect", T | null> & {}), "pipeSideEffect">` in
-the next step. PRED-MT-2 is open: the code in this repository that uses fp-pack does not use these
+`Post`. Only inside a function with a type parameter the hover is longer:
+`Received<First<"pipe", T | null> & {}, "pipe">` in the callback, and
+`Received<SideEffect<number> | (First<"pipeSideEffect", T | null> & {}), "pipeSideEffect">` in the next step. PRED-MT-2 is open: the code in this repository that uses fp-pack does not use these
 predicates.
 
 ## Declaration file checks — 2026-12-23

@@ -1,4 +1,5 @@
 import curry from '../composition/curry';
+import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
 // One overload family serves type guards and plain predicates. Separate guard
@@ -21,8 +22,10 @@ type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
 type Can<P, N, Rest> = P extends (value: N) => unknown ? N : P extends { take(value: Rest): unknown }['take'] ? never : N;
 type Possible<P> = Can<P, null, {} | undefined> | Can<P, undefined, {} | null>;
 type Passed<T, P> = Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? S : T;
+// Received keeps the rest one type in a function with a type parameter. Of a bare `T & {}` TypeScript reads
+// only the constraint of T, and `v[key]` with a `K extends keyof T` would not compile.
 type Failed<T, P> = Names<P> extends [infer N]
-  ? (T & {}) | (T & Exclude<Possible<P>, N>)
+  ? Received<(T & {}) | (T & Exclude<Possible<P>, N>)>
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.

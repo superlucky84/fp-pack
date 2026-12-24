@@ -617,6 +617,47 @@ export const returned = {
   },
 };
 
+// PRED-07: such a callback can do with the value what it can do with a T, for example read it by a key of T
+// or call it.
+export const usedAsT = {
+  key: <T extends HasId, K extends keyof T>(x: T | null, k: K) => pipe(x, unless(isNil, (v) => v[k]), (v) => v),
+  keyIfElse: <T extends HasId, K extends keyof T>(x: T | null, k: K) => pipe(x, ifElse(isNil, () => null, (v) => v[k]), (v) => v),
+  keyAfterStep: <T extends HasId, K extends keyof T>(x: T | null, k: K) => pipe(x, when(isNil, () => null), unless(isNil, (v) => v[k]), (v) => v),
+  keyAfterDefault: <T extends HasId, K extends keyof T>(x: T | null, k: K, d: T) => pipe(x, when(isNil, () => d), when(isEmpty, () => d), (v) => v[k]),
+  keyAsync: <T extends HasId, K extends keyof T>(x: T | null, k: K) => pipeAsync(x, unless(isNil, (v) => v[k]), (v) => v),
+  keys: <T extends object>(x: T | null) => pipe(x, unless(isNil, (v) => (Object.keys(v) as (keyof T)[]).map((k) => v[k])), (v) => v),
+  annotated: <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v: NonNullable<T>) => v.id), (v) => v),
+  asT: <T extends HasId>(x: T | null, f: (v: T) => string) => pipe(x, unless(isNil, (v) => f(v)), (v) => v),
+  call: <T extends (n: number) => string>(x: T | null) => pipe(x, unless(isNil, (v) => v(1)), (v) => v),
+  callAfterExit: <T extends (n: number) => string>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), (v) => v(1)),
+};
+declare const maybeCall: ((n: number) => 'a') | null;
+export const usedAsTResults = {
+  key: usedAsT.key(maybeItem, 'name'),
+  keyIfElse: usedAsT.keyIfElse(maybeItem, 'id'),
+  keyAfterStep: usedAsT.keyAfterStep(maybeItem, 'id'),
+  keyAfterDefault: usedAsT.keyAfterDefault(maybeItem, 'id', { id: 1 }),
+  keyAsync: usedAsT.keyAsync(maybeItem, 'id'),
+  annotated: usedAsT.annotated(maybeItem),
+  call: usedAsT.call(maybeCall),
+  callAfterExit: usedAsT.callAfterExit(maybeCall),
+};
+export type UsedAsTResults = Expect<
+  Equal<
+    typeof usedAsTResults,
+    {
+      key: string | null | undefined;
+      keyIfElse: number | null;
+      keyAfterStep: number | null;
+      keyAfterDefault: number;
+      keyAsync: Promise<number | null>;
+      annotated: number | null;
+      call: string | null;
+      callAfterExit: string | SideEffect<number>;
+    }
+  >
+>;
+
 // The type parameter can be anything, also a string or a value that is never null.
 const constrained = {
   text: <T extends string>(x: T | null) => pipe(x, unless(isNil, (v) => v.trim()), (v) => v),
@@ -734,11 +775,8 @@ export type FirstSteps = Expect<
   >
 >;
 
-// Known limits, the same as in 0.17.4. In a function with a type parameter, a callback parameter or a
-// type guard of your own must not name the part of the value without null.
-export const genericAnnotated = <T extends HasId>(x: T | null) =>
-  // @ts-expect-error No overload matches this call
-  pipe(x, unless(isNil, (v: NonNullable<T>) => v.id), (v) => v);
+// Known limit, the same as in 0.17.4. In a function with a type parameter, a type guard that is written in
+// place must not name the part of the value without null.
 export const genericOwnGuard = <T extends HasId>(x: T | null) =>
   // @ts-expect-error A type predicate's type must be assignable to its parameter's type
   pipe(x, when((v): v is null => v === null, () => 0), (v) => v);
