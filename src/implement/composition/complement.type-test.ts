@@ -375,6 +375,9 @@ declare const isLetterA: (value: string | null) => value is 'a' | null;
 declare const hasIdOrIsText: (value: unknown) => value is { id: string } | string;
 declare const squares: Square[];
 declare const either: string[] | number[];
+type Page = { url: string };
+declare const postsAndPages: (Post | Page)[];
+declare const isMaybePost: (value: Post | Page | null) => value is Post;
 declare const textAndNumber: [string, number];
 declare const circlesAndIds: (Circle | { id: string; n: number })[];
 export const wide = {
@@ -386,6 +389,7 @@ export const wide = {
   ifElse: ifElse(complement(isText), (v) => [v], (v) => ({ v }), mixed[0]),
   every: every(complement(isText), mixed) ? mixed[0] : null,
   object: when(complement(isMaybeCircle), (v) => v.side, shape),
+  members: filter(complement(isMaybePost), postsAndPages),
   // The guard says `string`. The value says which texts.
   literals: filter(complement(isNumeric), literals),
   literalsWhen: when(complement(isNumeric), (v) => [v], literals[0]),
@@ -424,6 +428,7 @@ export type Wide = Expect<
       ifElse: number[] | { v: string };
       every: number | null;
       object: number | Circle;
+      members: Page[];
       literals: ('a' | 'b')[];
       literalsWhen: 5 | ('a' | 'b')[];
       own: number[];

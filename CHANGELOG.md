@@ -27,6 +27,8 @@
     `never` on the other side, as with `isNil`;
   - a callback that does not fit the value without `null`: `when(isPresent, prop('id'))` on a `string | null`, or a
     check that is always true now, `(fn) => (fn ? fn : other)` for a function;
+  - a callback or a later step that uses the type of the guard where the value has a narrower one: with a guard
+    `value is unknown[]`, `when(isList, (list) => list.concat([1]), value)` on a `string | string[]`;
   - a condition that is never true for the value, for example `filter(complement(isText), texts)` on a `string[]`,
     where the result was declared as a `string[]`. Without `strictNullChecks` this includes a condition that only a
     `null` meets;

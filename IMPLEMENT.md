@@ -131,6 +131,10 @@ Entry: a review of phases 1 to 4 (`b60e893`) found correct code of 0.18.0 that n
   copied, as PRED-DC-7 decided. The message for a wrong argument, which starts with `never`, stays too: the other
   form that was tried is three lines longer, and the second part of the message names the mistake.
 
+- [x] Second review: of a `(Post | Page)[]` and a guard for a `Post` that also takes `null`, an editor showed
+  `(Page | (Post & Page))[]` and now shows `Page[]`. CHANGELOG: the new errors with a guard that is used without
+  `complement`.
+
 Exit: no new error in a call that makes sense, except for the known limit in a function with a type parameter.
 
 Evidence: 225,197 generated calls against 0.18.0 in strict mode. The sets of phase 3 give the same 10 new errors as
@@ -139,8 +143,9 @@ arrays and iterables of every form. Of their 449 new errors 428 are in a conditi
 false for the value, decided by running the guard on sample values, or in an array that has no such element, and 21
 are the known limit in a function with a type parameter. A first version of the fix turned
 `filter(isString, either)` for a `string[] | number[]` into an `unknown[]`; the second new set was written for that.
+After the change of the second review the seven sets that it can affect, 135,291 calls, were run again: the same result.
 Real results: the checks of phase 3 pass again. Of 13,891 new ones 6 are outside of their type, as in 0.18.0: a
-guard for `object` on a `{}`. 70 deliberate changes: 69 noticed; the other one is that of phase 3.
+guard for `object` on a `{}`. 71 deliberate changes: 70 noticed; the other one is that of phase 3.
 Without `strictNullChecks` the two new sets reject 36 calls more that find only a `null` or `undefined`, which that
 mode does not know, and 2 with a stream of one kind of array or another, a known limit. Without
 `strictFunctionTypes` the first new set rejects only conditions that are always false. vitest 585 passed; types, build, docs lint and docs build passed; the packed check passed on TS 5.9.3,
@@ -172,8 +177,8 @@ Files:
 
 Handoff:
 
-- done: phases 1 to 5: code, tests, documents, review and the fixes for it.
-- next: a second review, a pull request, and the owner's decision on the version.
+- done: phases 1 to 5: code, tests, documents, two reviews and the fixes for them.
+- next: a pull request, and the owner's decision on the version.
 - blocked: nothing. Open idea, not started: `guard`, `cond`, `takeWhile` and `dropWhile` do not read a type guard.
 
 ## Fix — predicates keep the type of the value (2026-12-23)

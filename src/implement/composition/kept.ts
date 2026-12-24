@@ -1,8 +1,9 @@
 type Primitive = string | number | bigint | boolean | symbol | null | undefined;
-// What a value can be that is one of T and one of S, member by member, as TypeScript narrows.
-type Overlap<T, S> = T extends S
+// What a value can be that is one of T and one of S, member by member. `T & S` only for an S that no member of T
+// holds: of a `Post | Page` and a guard for `Page | null` it leaves `Page`, and not `Page | (Post & Page)`.
+type Overlap<T, S, All = T> = T extends S
   ? T
-  : S extends T ? S : T extends Primitive ? never : S extends Primitive ? never : T & S;
+  : S extends T ? S : T extends Primitive ? never : S extends Primitive | All ? never : T & S;
 type IsMore<T, S> = [S] extends [T] ? false : [Overlap<T, S>] extends [never] ? false : true;
 
 /**

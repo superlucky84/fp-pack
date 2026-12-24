@@ -79,6 +79,8 @@
     `string[] | number[]` has no single E, and `filter(isString, either)` became an `unknown[]`.
   - Only leaving out the members of S that T cannot have was not enough: of `'draft' | 5` and a guard for
     `string` it left `string`, and not `'draft'`.
+  - `T & S` is for two types of which neither holds the other, a `Post` and `{ done: boolean }`. It is left out if a
+    member of T already holds S: `Page`, and not `Page | (Post & Page)`.
 
   Validate CPL-07.
 - [x] **CPL-DC-13 — A guard that can be called without an argument keeps that.** `Opposite` writes the parameter
