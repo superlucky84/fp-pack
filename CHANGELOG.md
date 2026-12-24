@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0
 
 - `complement` keeps a type guard. After `filter(complement(isNil))` the elements are no longer `null` or
   `undefined` for TypeScript, without an annotation. The same goes for `find`, `partition` and

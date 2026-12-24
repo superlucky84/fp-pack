@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.19.0](#upgrading-to-0190)
 - [Upgrading to 0.18.0](#upgrading-to-0180)
 - [Upgrading to 0.17.2](#upgrading-to-0172)
 - [Upgrading to 0.17.0](#upgrading-to-0170)
@@ -425,6 +426,37 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.19.0
+
+0.19.0 changes only types. `complement` keeps a type guard, so `filter(complement(isNil))` removes
+`null` and `undefined` from the type too:
+
+<!-- inference-usability: complement keeps the type guard -->
+
+```typescript
+import { pipe, filter, map, complement, isNil } from 'fp-pack';
+
+declare const posts: ({ title: string } | null)[];
+
+const titles = pipe(
+  posts,
+  filter(complement(isNil)),
+  map((post) => post.title) // post: { title: string }, before: { title: string } | null
+); // string[]
+```
+
+A narrower type can stop code from compiling:
+
+- An array gets the removed value back, as in `rest.push(null)` after
+  `const rest = posts.filter(complement(isNil))`. Declare it with the wider type:
+  `const rest: (Post | null)[] = posts.filter(complement(isNil))`.
+- A filtered array is searched for a value that it cannot have, as in `.includes('draft')` after
+  `filter(complement((status) => status === 'draft'))`. The result is always `false`.
+- A type guard of your own gives the type of your value and not the wider one that it names:
+  `filter(isObject, values)` on a `(Post | string)[]` is a `Post[]`, not an `object[]`.
+
+See the [0.19.0 notes](CHANGELOG.md#0190) for the full list.
 
 ## Upgrading to 0.18.0
 

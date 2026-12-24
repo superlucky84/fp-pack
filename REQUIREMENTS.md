@@ -1,6 +1,6 @@
 # REQUIREMENTS — Inference Usability
 
-## Active feature — `complement` keeps a type guard (2026-12-24)
+## Feature — `complement` keeps a type guard (2026-12-24)
 
 0.18.0 made `isNil` a type guard, but its opposite was still a plain predicate. The natural way to drop
 missing elements did not help the next step:
@@ -216,6 +216,15 @@ home page open with a real workflow and its typed failures, next to three altern
 | CMP-05 | The library and its workspace do not depend on neverthrow or Effect | `pnpm-lock.yaml` unchanged |
 
 Scope: README, home page and the example folder. The library is unchanged.
+
+## Active release — 0.19.0 (2026-12-24)
+
+Owner decision: release the type guard of `complement` as a minor version, because a narrower type can stop code
+from compiling. The README gets upgrade notes.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-13 | Version 0.19.0 in package.json and CHANGELOG, and upgrade notes in the README; the JavaScript files in the package are those of 0.18.0 | release:check, which compiles the README example; comparison of the two packages |
 
 ## Release — 0.18.0 (2026-12-24)
 
