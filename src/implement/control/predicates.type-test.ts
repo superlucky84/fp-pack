@@ -80,7 +80,7 @@ export type Helpers = Expect<
       unless: number | Post[];
       ifElse: number | Post[];
       ifElseGuard: string | number;
-      cond: number | Post | null | undefined;
+      cond: number | Post | undefined;
       filter: Post[][];
       filterGuard: null[];
       filterNot: Post[];
@@ -924,18 +924,18 @@ export type Guards = Expect<
   Equal<
     typeof guards,
     {
-      pipe: string | null;
+      pipe: string;
       pipeEmpty: Post[];
-      valueLast: string | null;
-      saved: string | null;
+      valueLast: string;
+      saved: string;
       savedEmpty: number[];
       savedType: string | number;
       savedPath: { a: number } | { b: number };
       savedEquals: number;
-      oneByOne: string | null;
+      oneByOne: string;
       oneByOneOther: string | number;
-      oneByOnePipe: string | null;
-      own: string | null;
+      oneByOnePipe: string;
+      own: string;
     }
   >
 >;

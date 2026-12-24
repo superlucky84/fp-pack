@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## `guard` and `cond` checks — 2026-12-24
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| GC-MT-1 | In an editor, hover the callback parameters in `pipe(post, cond([[isNil, () => 'none'], [() => true, (p) => p.title]]))` and the result of `guard(complement(isNil), 'anon')` in a pipe | `p` is a `Post`, the result is `string`, without a helper type |
+| GC-MT-2 | Read the new sections on the pages of `guard` and `cond`, English and Korean, on desktop and phone | The text reads naturally and the code is readable |
+
 ## `complement` checks — 2026-12-24
 
 | ID | Check | Pass criterion |
@@ -59,6 +66,9 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 |---|---|---|
 | REL-MT-16 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.19.0 with provenance; tag `fp-pack@0.19.0` exists |
 | REL-MT-17 | In a new project install 0.19.0 and hover `post` in the README example "Upgrading to 0.19.0" | `{ title: string }`, without `null` |
+
+REL-MT-16 passed on 2026-12-24: npm shows 0.19.0 with provenance, its files are those of the package that was
+checked before the release, and the tag and the GitHub release exist.
 
 ## Release 0.18.0 checks — 2026-12-24
 

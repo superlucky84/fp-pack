@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+- `guard` uses what a type guard says: `guard(complement(isNil), 'anonymous')` on a `string | null` is a `string`,
+  and was a `string | null` before. The same for a guard of your own and for a condition that TypeScript reads as
+  one, `guard((v) => v !== null, 'anonymous')`.
+- `cond` does the same for each branch. The callback gets what the guard of its branch accepts, and the branches
+  after it, conditions and callbacks, get what is left:
+  `cond([[isNil, () => 'none'], [() => true, (post) => post.title]])` on a `Post | null` needs no check of `post`
+  any more. This works for the first sixteen branches; the ones after them share what the sixteenth leaves. The
+  result still contains `undefined`.
+- A `cond` that is saved in a variable and starts with a condition for any value, such as `isNil`, can be called
+  with values of different types. Most of these lists were rejected before.
+- **You can get new compile errors** where a type is narrower now:
+  - a comparison in a later branch of `cond` with a member that an earlier branch took:
+    `[(v) => v === 'draft', ...], [(v) => v === 'draft' || v === 'live', ...]`. The second branch never gets a
+    `'draft'`, so take that comparison out;
+  - a result of `guard` that gets the removed value back: `let name = pipe(nickname, guard(complement(isNil), 'a'))`
+    and then `name = null`. Declare the wider type, `let name: string | null = ...`;
+  - without `strictNullChecks`, the callback of an `isNil` branch that uses its value as if it were there. With
+    `strictNullChecks` this was an error before;
+  - a `cond` that is saved in a variable, has a first condition for `unknown` and generic functions such as
+    `identity` as callbacks: the result is `unknown` now. Before, it was that or the type of the value, depending on
+    the code in front of it. Write the list where it is used, or annotate the first condition.
+- Not read as a guard: `complement(isNil)` written inside of the list of `cond`. The branch gets the whole value, as
+  before. Put `isNil` first, or save it: `const notNil = complement(isNil)`.
+- The runtime code is unchanged.
+
 ## 0.19.0
 
 - `complement` keeps a type guard. After `filter(complement(isNil))` the elements are no longer `null` or
