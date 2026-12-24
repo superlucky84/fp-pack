@@ -276,8 +276,8 @@ Files:
 Handoff:
 
 - done: phases 1 to 7: code, tests, documents. Phase 6 is `d39c0ca` and `5f9a5a7`; phase 7 is `47fcd7a`,
-  `3b51bee` and the commit after them.
-- next: fourth review; pull request; then the version (PRED-DC-8) in a release branch.
+  `3b51bee` and `66f60f2`. The fourth review found nothing critical.
+- next: merge the pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 
 ## Fix — declaration files of libraries (2026-12-23)
