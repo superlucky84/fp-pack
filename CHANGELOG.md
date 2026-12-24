@@ -31,11 +31,11 @@
   - in a function with a type parameter, a generic type guard of your own with a callback that returns the
     value in something else, `pipe(x, unless(isMissing, (v) => [v]), ...)`. `isNil` is accepted. Annotate the
     parameter: `(v: T | null) => [v]`;
+  - in such a function, the awaited result of the synchronous `pipe` after a step that returns
+    `R | Promise<R>`. Use `pipeAsync`;
   - a value that cannot be `null` for TypeScript is `never` inside `if (isNil(value))`;
   - with `strict: false`, a saved helper whose only type is the annotation of its callback:
-    `when(() => true, (v: Post) => v)` gives `unknown`. Write the type of the function. A step of an async
-    pipe that returns a Promise of another type than its value needs its result type there:
-    `when(isNil, async (): Promise<Post | number> => 0)`.
+    `when(() => true, (v: Post) => v)` gives `unknown`. Write the type of the function.
 - Two results are wider than before. `when(isNil, (v) => (v ? v : 'z'), size)` for a `'s' | null` is `string`
   and not `'s' | 'z' | null`. A callback of the type `(...args: any[]) => any` gives `any`, as every callback
   that returns `any`.

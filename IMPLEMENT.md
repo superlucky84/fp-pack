@@ -207,11 +207,13 @@ that written types grew with every step: 660,000 characters for four early exits
 - [x] Comparisons of what the earlier ones left out: chains of helpers, all async pipes and `pipeWithDeps`,
   callbacks that return `any`, what a callback can do with a generic value (against the same code without a
   helper), and the types against the values at runtime. They found four more defects that 0.17.4 does not
-  have: the same rejected step in the SideEffect and async pipes and in
-  `pipeWithDeps`; async callbacks that return another type; `v[key]` with a key of T, and a call of a T that
-  is a function; and a wrong type after a callback that returns `any`, such as `JSON.parse`. The last one is as
-  old as the first commit, `f333028`.
-- [x] Failing first: 43 errors in the new tests with the code of phase 6.
+  have: the same rejected step in the SideEffect and async pipes and in `pipeWithDeps`; async callbacks that
+  return another type; `v[key]` with a key of T, and a call of a T that is a function; and a wrong type after
+  a callback that returns `any`, such as `JSON.parse`. The last one is as old as the first commit, `f333028`.
+- [x] A comparison of type arguments and results that are written at a pipe. The first commit of this phase
+  rejected `pipeAsync<number, Post>(1, load)`; no earlier comparison and no test had a type argument at an
+  async pipe with a step that returns a Promise.
+- [x] Failing first: 48 errors in the new tests with the code of phase 6.
 - [x] `isNil`, `when`, `unless`, `ifElse`, `Received`, `Head`, `IsFn` and the async pipes.
 - [x] A limit for the written type of a pipe with several helpers; the loose test file is compiled with
   `strict: false` as well.
@@ -221,26 +223,30 @@ Exit: every generated call that 0.17.4 accepts is accepted, or its error is in t
 known limits, also for chains, async pipes and callbacks that return `any`; no type excludes a value that the
 call returns at runtime; the parts of `release:check` pass.
 
-Evidence: 121,969 generated expressions compared with 0.17.4. 616 do not compile any more:
+Evidence: 129,277 generated expressions compared with 0.17.4. 705 do not compile any more:
 
 - 377 of the 100,795 of phase 6, where it was 383: the six with `v['a']` compile again;
 - 96 chains with `guard(..., 0)`, whose default does not fit, and 13 async pipes with a step that does not
   fit after `isEmpty`;
-- 130 with `when(isNil)(JSON.parse)(value)`, one argument at a time (known limit).
+- 130 with `when(isNil)(JSON.parse)(value)`, one argument at a time (known limit);
+- 87 generic functions whose written result leaves out what `when(isNil, () => null)` returns: the `null`,
+  the Promise of a synchronous pipe, or the SideEffect that a type parameter can be; and 2 with an awaited
+  synchronous `pipe` (known limit). They are among 7,308 calls with type arguments, written results and
+  every kind of asynchronous step.
 
 None of them is among the 3,939 generic functions that use the value in a callback. Those that TypeScript
 accepts without a helper are all accepted.
 
 The wider types are the 51 of phase 6 and 138 calls with a callback of the type `(...args: any[]) => any`.
 3,360 calls were compiled and run; 32 do not compile, also in 0.17.4, and no type excludes the result of the
-others. Without `strictNullChecks`, 43,070 expressions: 12 new errors that strict mode has too, and 33 with the
-two known limits of that mode. With `strict: false` or `strictFunctionTypes: false`, 85,984: new errors that
+others. Without `strictNullChecks`, 50,378 expressions: 14 new errors that strict mode has too, and 33 with the
+two known limits of that mode. With `strict: false` or `strictFunctionTypes: false`, 100,600: new errors that
 strict mode does not report are only the known limits of these modes.
 
-73 deliberate changes to the new types: 70 fail the type tests or the packed check, and 3 change no call. 582
+76 deliberate changes to the new types: 73 fail the type tests or the packed check, and 3 change no call. 582
 tests; the packed consumer on TS 5.9.3, 6.0.3 and 7.0.2; docs lint and build; the 160 JavaScript files in
 `dist` are identical to the published 0.17.4. Type instantiations without the new tests: 485,596 in 0.17.4 and
-495,507 now (+2.0%). The file with 600 pipes, now with `declaration: true`: 7.0 s and 0.4 GB, against 4.2 s
+507,064 now (+4.4%). The file with 600 pipes, now with `declaration: true`: 7.9 s and 0.4 GB, against 4.2 s
 and 0.2 GB in 0.17.4. Five early exits are written in 4,196 characters. On TS 5.4, checked by hand, the new
 tests differ only for the two reasons of phase 4.
 
@@ -269,8 +275,8 @@ Files:
 
 Handoff:
 
-- done: phases 1 to 7: code, tests, documents. Phase 6 is `d39c0ca` and `5f9a5a7`; phase 7 is `47fcd7a` and the
-  commit after it.
+- done: phases 1 to 7: code, tests, documents. Phase 6 is `d39c0ca` and `5f9a5a7`; phase 7 is `47fcd7a`,
+  `3b51bee` and the commit after them.
 - next: fourth review; pull request; then the version (PRED-DC-8) in a release branch.
 - blocked: PRED-MT-2 needs a project that uses these predicates.
 

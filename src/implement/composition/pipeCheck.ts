@@ -156,11 +156,12 @@ export type First<P extends PipeName, I> = [Head<P, I>, never][IsNotInferred<I> 
 export type Received<R, P extends PipeName = 'pipe'> = [R] extends [any] ? NextValue<P, R> : never;
 
 /**
- * What a step of an async pipe returns. R holds the Promise as well, so a step may return a value
- * or a Promise of another type. With strictFunctionTypes off, an annotation on the next step
- * decides R like a returned value does, so there the Promise stays apart.
+ * What a step of an async pipe returns: R, or a Promise of it when the type argument R is written at the
+ * call. TypeScript infers nothing through the index, so an inferred R holds the Promise as well, and a
+ * step may return a value or a Promise of another type. The key is a name that no object of a step has,
+ * and NoInfer closes the condition: a step can return `list[index]` of a generic index.
  */
-export type AsyncReturn<R> = ((value: 'a') => 0) extends ((value: string) => 0) ? R | Promise<R> : R;
+export type AsyncReturn<R> = R | { 'Promise<R>': Promise<R> }[[NoInfer<R>] extends [any] ? 'Promise<R>' : never];
 
 // Longer than the generated signatures: 32 steps after the first argument.
 type Tuple34<T> = [

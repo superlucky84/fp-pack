@@ -46,6 +46,9 @@ Known limits in strict mode, each pinned in `predicates.type-test.ts`:
   `if (isNil(value))`.
 - Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a type guard that
   you write in place, `(v): v is null => ...`, is not accepted. This is the same in 0.17.4.
+- In such a function `pipe`, the synchronous one, with a step that returns `R | Promise<R>` and another step
+  after it is not an `R` when it is awaited: `async <R>(step: (id: number) => R | Promise<R>): Promise<R> =>
+  pipe(1, step, (v) => v)`. This is new. Use `pipeAsync`.
 - In such a function a generic guard of your own, `<V>(value: V) => value is ...`, does not accept a
   callback that returns the value in something else: `pipe(x, unless(isMissing, (v) => [v]), ...)`. This is
   new. `isNil` is accepted. Annotate the parameter, `(v: T | null) => [v]`.
@@ -63,8 +66,6 @@ check compiles one file in this mode, and it holds only calls that must work.
   `when(() => true, (v: Post) => v)` takes and returns `unknown`, and `ifElse(isEmpty, (v: Post) => v, (v) => [v])`
   does not compile. TypeScript then accepts the callback for an `unknown` value. Write the type of the
   function.
-- A step of an async pipe that returns a Promise of another type than its value does not compile:
-  `pipeAsync(post, when(isNil, async () => 0), ...)`. Write the result, `async (): Promise<Post | number> => 0`.
 - A callback that does not fit the value was accepted here because of the `any`, and is reported now, as
   0.17.4 reports it in strict mode. This includes a function with overloads, of which TypeScript reads
   only the last one. Write `(v) => fn(v)`.

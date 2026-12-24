@@ -111,10 +111,13 @@
   Validate PRED-06/PRED-07.
 - [x] **PRED-DC-20 — A step of an async pipe returns one type, with the Promise in it.** With
   `R | Promise<R>` a callback `async () => 0` in `when(isNil, ...)` had to return the type of the value.
-  `AsyncReturn<R>` is `R`, and the pipe awaits it where it reads it. With `strictFunctionTypes: false` an
-  annotation on the next step decides R as strongly as the returned value does, and
-  `pipeAsync(post, load, (v: Post) => ...)` failed; there it stays `R | Promise<R>`. A side effect: a Promise
-  inside a Promise is awaited in the type too, as at runtime. Validate PRED-02/PRED-05.
+  `AsyncReturn<R>` infers R alone, and the pipe awaits it where it reads it. The Promise is still accepted,
+  because `pipeAsync<number, Post>(1, load)` names the value and not the Promise; 0.17.4 accepted that. It
+  stands behind an index that TypeScript does not infer through. Tried and left: `R` alone rejects such type
+  arguments, and with `strictFunctionTypes: false` the annotation of the next step; `NoInfer<Promise<R>>`
+  gives `never` after a step of type `any`; an index into a tuple, without `NoInfer` in the condition, loses
+  a step that returns `list[index]`. A side effect: a Promise inside a Promise is awaited in the type too, as
+  at runtime. Validate PRED-02/PRED-05.
 - [x] **PRED-DC-21 — When a callback returns `any`, so do `when` and `unless`.** Phases 1 to 6 gave the type
   of the value: `unless(isNil, (v) => JSON.parse(v))` was `null` for the next step, which is wrong and
   rejects `(v) => v?.user`. Now it is `any`, as in `isNil(v) ? v : JSON.parse(v)`. `any` is found with an

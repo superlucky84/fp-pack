@@ -23,7 +23,12 @@ declare const load: <T>(value: T) => Promise<T>;
 export const looseAsync: Promise<string>[] = [
   pipeAsync(post, load, (v: Post) => v.id),
   (<T extends Post>(x: T) => pipeAsync(x, load, (v: Post) => v.id))(post),
+  pipeAsync<Post, Post, string>(post, load, (v) => v.id),
 ];
+// A Promise of another type than the value.
+export const looseOtherPromise: Promise<string | number> = pipeAsync(post, when((v: Post) => v.id === '', async () => 0), (v) =>
+  typeof v === 'number' ? v : v.id
+);
 export const looseGeneric = {
   unless: <T extends Post>(x: T) => pipe(x, unless(isNil, (v) => v.id), (v) => v),
   unlessLast: <T extends Post>(x: T) => unless(isNil, (v) => v.id, x),

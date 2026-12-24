@@ -501,6 +501,41 @@ export type AsyncCallbacks = Expect<
   >
 >;
 
+// PRED-05: a type argument of an async pipe names the value, also when the step returns a Promise of it.
+declare const itemById: (id: number) => Promise<Item>;
+export const asyncTypeArguments = {
+  one: pipeAsync<number, string>(1, async (v) => `${v}`),
+  two: pipeAsync<number, Item, number>(1, itemById, (v) => v.id),
+  both: pipeAsync<number, number, string>(1, async (v) => v + 1, async (v) => `${v}`),
+  value: pipeAsync<number, number, string>(1, (v) => v + 1, (v) => `${v}`),
+  promise: pipeAsync<number, Promise<Item>, number>(1, itemById, (v) => v.id),
+  effect: pipeAsyncSideEffect<number, Item, number>(1, itemById, (v) => v.id),
+  wider: pipeAsync<number, Item | null, number>(1, itemById, (v) => v?.id ?? 0),
+  generic: (<R>(step: (v: number) => Promise<R>) => pipeAsync<number, R, R>(1, step, (v) => v))(itemById),
+};
+export type AsyncTypeArguments = Expect<
+  Equal<
+    typeof asyncTypeArguments,
+    {
+      one: Promise<string>;
+      two: Promise<number>;
+      both: Promise<string>;
+      value: Promise<string>;
+      promise: Promise<number>;
+      effect: Promise<number>;
+      wider: Promise<number>;
+      generic: Promise<Item>;
+    }
+  >
+>;
+// @ts-expect-error the step returns a Promise of an Item, and not of a string
+pipeAsync<number, string>(1, itemById);
+// Known limit: a synchronous pipe in an async function, with a step of a generic type that may return a Promise.
+export const maybeAsync = async <R>(step: (v: number) => R | Promise<R>): Promise<R> => pipeAsync(1, step, (v) => v);
+export const maybeSync = async <R>(step: (v: number) => R | Promise<R>): Promise<R> =>
+  // @ts-expect-error use pipeAsync, as above
+  pipe(1, step, (v) => v);
+
 // PRED-05: a guard of your own for one of null and undefined leaves the other one in the value.
 declare const isNullOf: <V>(value: V) => value is V & null;
 declare const isUndefinedOf: <V>(value: V) => value is Extract<V, undefined>;
@@ -629,6 +664,8 @@ export const usedAsT = {
   annotated: <T extends HasId>(x: T | null) => pipe(x, unless(isNil, (v: NonNullable<T>) => v.id), (v) => v),
   asT: <T extends HasId>(x: T | null, f: (v: T) => string) => pipe(x, unless(isNil, (v) => f(v)), (v) => v),
   call: <T extends (n: number) => string>(x: T | null) => pipe(x, unless(isNil, (v) => v(1)), (v) => v),
+  asIndex: <T extends number>(x: T | null, names: string[]) => pipeAsync(x, unless(isNil, (v) => names[v]), (v) => v),
+  asIndexOfPromises: <T extends number>(x: T, names: Promise<string>[]) => pipeAsync({ x }, ({ x }) => (x ? names[x]! : 1), (v) => v),
   callAfterExit: <T extends (n: number) => string>(x: T | null) => pipeSideEffect(x, when(isNil, notFound), (v) => v(1)),
 };
 declare const maybeCall: ((n: number) => 'a') | null;
@@ -640,6 +677,8 @@ export const usedAsTResults = {
   keyAsync: usedAsT.keyAsync(maybeItem, 'id'),
   annotated: usedAsT.annotated(maybeItem),
   call: usedAsT.call(maybeCall),
+  asIndex: usedAsT.asIndex(1 as number | null, ['a']),
+  asIndexOfPromises: usedAsT.asIndexOfPromises(1 as number, []),
   callAfterExit: usedAsT.callAfterExit(maybeCall),
 };
 export type UsedAsTResults = Expect<
@@ -653,6 +692,8 @@ export type UsedAsTResults = Expect<
       keyAsync: Promise<number | null>;
       annotated: number | null;
       call: string | null;
+      asIndex: Promise<string | null>;
+      asIndexOfPromises: Promise<string | 1>;
       callAfterExit: string | SideEffect<number>;
     }
   >
