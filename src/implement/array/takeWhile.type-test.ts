@@ -166,3 +166,50 @@ export type Narrowed = Expect<Equal<typeof narrowed, {
 // @ts-expect-error The inner element is a number.
 narrowed.arrays[0][0].titel;
 export const onlyText = <T,>(xs: T[]): T[] => filter(isText, xs);
+
+// A prefix and a suffix can hold at the same time, e.g. 'az'.
+type StartsA = `a${string}`;
+type EndsZ = `${string}z`;
+const words: StartsA[] = ['az'];
+const endsZ = (s: string): s is EndsZ => s.endsWith('z');
+const matchingWords = filter(endsZ, words);
+const firstWord = pipe(words, find(endsZ));
+const wordGroups = partition(endsZ, words);
+const prefixWords = takeWhile(endsZ, words);
+export type WordMatches = [
+  Expect<Equal<typeof matchingWords, (StartsA & EndsZ)[]>>,
+  Expect<Equal<typeof firstWord, (StartsA & EndsZ) | undefined>>,
+  Expect<Equal<typeof wordGroups[0], (StartsA & EndsZ)[]>>,
+  Expect<Equal<typeof prefixWords, (StartsA & EndsZ)[]>>,
+];
+// @ts-expect-error 'az' is a possible result.
+export const numericWords: number[] = matchingWords;
+
+// A string can implement a structural type without being an object.
+const objectsOnly = (v: unknown): v is object =>
+  v !== null && (typeof v === 'object' || typeof v === 'function');
+type Sized = { length: number };
+const sized: (Sized | null)[] = ['foo', null];
+const others = partition(objectsOnly, sized)[1];
+export type SizedRest = Expect<Equal<typeof others, (Sized | null)[]>>;
+// @ts-expect-error 'foo' is still in the remainder.
+export const nullsOnly: null[] = others;
+
+export const arrayMembers = <T,>(xs: T[]): T[] => filter(Array.isArray, xs);
+export const arrayPrefix = <T,>(xs: T[]): T[] => pipe(xs, takeWhile(Array.isArray));
+
+// A guard can refine an existing property on a primitive.
+const hasLengthThree = (v: unknown): v is { length: 3 } =>
+  (v as { length?: unknown } | null)?.length === 3;
+const shortWords = filter(hasLengthThree, ['foo', 'hi']);
+export type ShortWords = Expect<Equal<typeof shortWords, (string & { length: 3 })[]>>;
+// @ts-expect-error The match 'foo' cannot be used as a number.
+export const numericShortWords: number[] = shortWords;
+type BrandedId = string & { readonly __brand: 'Id' };
+declare const idsOrNull: (BrandedId | null)[];
+const idRest = partition(objectsOnly, idsOrNull)[1];
+const shortRest = partition(objectsOnly, shortWords)[1];
+export type PrimitiveRests = [
+  Expect<Equal<typeof idRest, (BrandedId | null)[]>>,
+  Expect<Equal<typeof shortRest, typeof shortWords>>,
+];
