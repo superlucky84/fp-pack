@@ -14,6 +14,9 @@
 - [x] **TW-DC-4 — New errors are accepted.** They are the ones of `filter`: an array that is joined with the whole list, is
   searched for one of its elements or gets back what the guard took out, a guard that is never true for the value, and
   in a function with a type parameter a guard for another type under a declared `T[]`. Validate TW-04.
+- [x] **TW-DC-5 — A dead link gets a page if the function exists.** `takeWhile`, `dropWhile`, `flatten` and `zipWith` of
+  arrays get one. fp-pack has no `slice`, `findIndex`, or `reject` and `partition` for streams: those cards show a
+  function that it has. `pipeAsync` had a wrong address. Validate TW-06.
 
 ## Predicates from other calls in `when`, `unless` and `ifElse` — 2026-12-25
 

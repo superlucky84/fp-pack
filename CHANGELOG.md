@@ -16,6 +16,8 @@
   - in a function with a type parameter, `<T>(xs: T[]): T[] => takeWhile(isText, xs)`, for the same reason.
 - `takeWhile(Array.isArray, values)` gives `any[][]`, as `values.filter(Array.isArray)` does.
 - The runtime code is unchanged.
+- Documentation: pages for `takeWhile`, `dropWhile`, `flatten` and `zipWith` of arrays, in English and Korean. Links
+  that opened the home page because their page or function does not exist are fixed.
 
 ## 0.21.0
 

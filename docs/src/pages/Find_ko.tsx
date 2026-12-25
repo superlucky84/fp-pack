@@ -164,18 +164,18 @@ getUpperName(missing); // null`}
       </a>
 
       <a
-        href="/array/findIndex"
+        href="/array/partition"
         onClick={(e: Event) => {
           e.preventDefault();
-          navigateTo('/array/findIndex');
+          navigateTo('/array/partition');
         }}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
-          findIndex →
+          partition →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          값 대신 인덱스 가져오기.
+          일치하는 요소와 나머지로 나누기.
         </p>
       </a>
     </div>

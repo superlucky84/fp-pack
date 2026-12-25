@@ -161,6 +161,8 @@ import { Lte } from '@/pages/Lte';
 import { Lte_ko } from '@/pages/Lte_ko';
 import { Drop } from '@/pages/Drop';
 import { Drop_ko } from '@/pages/Drop_ko';
+import { DropWhile } from '@/pages/DropWhile';
+import { DropWhile_ko } from '@/pages/DropWhile_ko';
 import { Every } from '@/pages/Every';
 import { Every_ko } from '@/pages/Every_ko';
 import { Ceil } from '@/pages/Ceil';
@@ -179,6 +181,8 @@ import { Find } from '@/pages/Find';
 import { Find_ko } from '@/pages/Find_ko';
 import { FlatMap } from '@/pages/FlatMap';
 import { FlatMap_ko } from '@/pages/FlatMap_ko';
+import { Flatten } from '@/pages/Flatten';
+import { Flatten_ko } from '@/pages/Flatten_ko';
 import { GroupBy } from '@/pages/GroupBy';
 import { GroupBy_ko } from '@/pages/GroupBy_ko';
 import { Reduce } from '@/pages/Reduce';
@@ -191,6 +195,8 @@ import { SortBy } from '@/pages/SortBy';
 import { SortBy_ko } from '@/pages/SortBy_ko';
 import { Take } from '@/pages/Take';
 import { Take_ko } from '@/pages/Take_ko';
+import { TakeWhile } from '@/pages/TakeWhile';
+import { TakeWhile_ko } from '@/pages/TakeWhile_ko';
 import { Head } from '@/pages/Head';
 import { Head_ko } from '@/pages/Head_ko';
 import { Tail } from '@/pages/Tail';
@@ -215,6 +221,8 @@ import { ZipIndex } from '@/pages/ZipIndex';
 import { ZipIndex_ko } from '@/pages/ZipIndex_ko';
 import { Zip } from '@/pages/Zip';
 import { Zip_ko } from '@/pages/Zip_ko';
+import { ZipWith } from '@/pages/ZipWith';
+import { ZipWith_ko } from '@/pages/ZipWith_ko';
 import { Maybe } from '@/pages/Maybe';
 import { Maybe_ko } from '@/pages/Maybe_ko';
 import { Fold } from '@/pages/Fold';
@@ -518,6 +526,8 @@ const routes: Record<string, PageComponent> = {
   '/ko/array/chunk': Chunk_ko,
   '/array/drop': Drop,
   '/ko/array/drop': Drop_ko,
+  '/array/dropWhile': DropWhile,
+  '/ko/array/dropWhile': DropWhile_ko,
   '/array/every': Every,
   '/ko/array/every': Every_ko,
   '/array/map': Map,
@@ -528,6 +538,8 @@ const routes: Record<string, PageComponent> = {
   '/ko/array/find': Find_ko,
   '/array/flatMap': FlatMap,
   '/ko/array/flatMap': FlatMap_ko,
+  '/array/flatten': Flatten,
+  '/ko/array/flatten': Flatten_ko,
   '/array/groupBy': GroupBy,
   '/ko/array/groupBy': GroupBy_ko,
   '/array/reduce': Reduce,
@@ -540,6 +552,8 @@ const routes: Record<string, PageComponent> = {
   '/ko/array/sortBy': SortBy_ko,
   '/array/take': Take,
   '/ko/array/take': Take_ko,
+  '/array/takeWhile': TakeWhile,
+  '/ko/array/takeWhile': TakeWhile_ko,
   '/array/head': Head,
   '/ko/array/head': Head_ko,
   '/array/tail': Tail,
@@ -562,6 +576,8 @@ const routes: Record<string, PageComponent> = {
   '/ko/array/unzip': Unzip_ko,
   '/array/zip': Zip,
   '/ko/array/zip': Zip_ko,
+  '/array/zipWith': ZipWith,
+  '/ko/array/zipWith': ZipWith_ko,
   '/array/zipIndex': ZipIndex,
   '/ko/array/zipIndex': ZipIndex_ko,
   '/string/endsWith': EndsWith,

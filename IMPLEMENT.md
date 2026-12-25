@@ -94,9 +94,57 @@ Files:
 - `IMPLEMENT.md` (modified)
 - `src/implement/array/takeWhile.type-test.ts` (modified)
 
+### TW Phase 5 — Documentation pages and dead links: done
+
+Refs: TW-06, TW-DC-5
+
+Entry: the pages of `take` and `drop` link to a page for `takeWhile` that does not exist. The site shows the home page
+for an unknown address, so nothing reported it.
+
+- [x] Every link of the site compared with its routes: 14 addresses without a page, in English and Korean pages.
+- [x] Pages for `takeWhile`, `dropWhile`, `flatten` and `zipWith` of arrays, with their entries in the sidebar and the
+  search. The entries for streams with the same name say `(stream)` now, as the others do.
+- [x] Cards for functions that do not exist: `slice` is `head` now, `findIndex` is `partition`, and on the page of
+  `filter` for streams `reject` and `partition` are `takeWhile` and `dropWhile`.
+- [x] `/composition/pipeAsync` is `/async/pipeAsync`.
+
+Exit: no link leads to an address without a page, and `release:check` passes.
+
+Evidence: in a browser, all 150 cards of the 34 changed or linking pages open the page that they name, in the same
+language. The 38 values in the examples of the new pages are what the code gives.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `docs/src/components/Layout.tsx` (modified)
+- `docs/src/components/Sidebar.tsx` (modified)
+- `docs/src/data/apiData.ts` (modified)
+- `docs/src/pages/Debounce.tsx` (modified)
+- `docs/src/pages/Debounce_ko.tsx` (modified)
+- `docs/src/pages/Delay.tsx` (modified)
+- `docs/src/pages/Delay_ko.tsx` (modified)
+- `docs/src/pages/DropWhile.tsx` (added)
+- `docs/src/pages/DropWhile_ko.tsx` (added)
+- `docs/src/pages/Find.tsx` (modified)
+- `docs/src/pages/Find_ko.tsx` (modified)
+- `docs/src/pages/Flatten.tsx` (added)
+- `docs/src/pages/Flatten_ko.tsx` (added)
+- `docs/src/pages/Retry.tsx` (modified)
+- `docs/src/pages/Retry_ko.tsx` (modified)
+- `docs/src/pages/StreamFilter.tsx` (modified)
+- `docs/src/pages/StreamFilter_ko.tsx` (modified)
+- `docs/src/pages/Take.tsx` (modified)
+- `docs/src/pages/TakeWhile.tsx` (added)
+- `docs/src/pages/TakeWhile_ko.tsx` (added)
+- `docs/src/pages/Take_ko.tsx` (modified)
+- `docs/src/pages/ZipWith.tsx` (added)
+- `docs/src/pages/ZipWith_ko.tsx` (added)
+
 Handoff:
 
-- done: phases 1 to 4: code, tests, documents, a review and the fixes for it.
+- done: phases 1 to 5: code, tests, documents, a review with the fixes for it, and the documentation pages.
 - next: merge, then the owner's decision on the version and TW-MT-1.
 - blocked: nothing. Open, not started:
   - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of

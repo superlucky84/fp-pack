@@ -579,10 +579,10 @@ try {
       </a>
 
       <a
-        href="/composition/pipeAsync"
+        href="/async/pipeAsync"
         onClick={(e: Event) => {
           e.preventDefault();
-          navigateTo('/composition/pipeAsync');
+          navigateTo('/async/pipeAsync');
         }}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >

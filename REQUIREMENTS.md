@@ -19,6 +19,7 @@ pipe(posts, takeWhile(isPost)); // 0.21.0: unknown[]
 | TW-03 | A predicate that is no guard, and explicit type arguments, give what they gave in 0.21.0. The runtime code is unchanged | same file; generated calls and the built JavaScript compared with 0.21.0 |
 | TW-04 | Where a type is narrower now, a wrong use is an error. Every new error is one that `filter` has too | same file; generated calls |
 | TW-05 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
+| TW-06 | The documentation has a page for `takeWhile` of arrays, in English and Korean, and no link in it leads to a page that does not exist | every link compared with the routes; the cards of the changed pages clicked in a browser |
 
 Non-goals: `dropWhile`. What it leaves can contain every element again, so a guard says nothing about the result.
 
