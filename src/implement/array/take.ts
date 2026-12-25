@@ -1,7 +1,8 @@
 import curry from '../composition/curry';
 
 type Take = {
-  (n: number): <T>(arr: readonly T[]) => T[];
+  (n: number): <T, A extends readonly T[] = readonly T[]>(arr: A) => A[number][];
+  <A extends readonly unknown[], _Explicit>(n: number, arr: A): A[number][];
   <T>(...args: [n: number, arr: readonly T[]]): T[];
 };
 

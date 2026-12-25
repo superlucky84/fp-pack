@@ -1,6 +1,10 @@
 import curry from '../composition/curry';
 
+// A[number] also works for a union of arrays. Leave explicit <T, R>
+// and callbacks with a narrower annotation to the original signatures.
 type Map = {
+  <A extends readonly unknown[], R, _Explicit>(fn: (value: A[number]) => R): (arr: A) => R[];
+  <A extends readonly unknown[], R, _Explicit>(fn: (value: A[number]) => R, arr: A): R[];
   <T, R>(...args: [fn: (value: T) => R]): (arr: readonly T[]) => R[];
   <T, R>(...args: [fn: (value: T) => R, arr: readonly T[]]): R[];
 };

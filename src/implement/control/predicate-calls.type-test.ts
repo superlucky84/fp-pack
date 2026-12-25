@@ -1,6 +1,6 @@
 import {
   complement, compose, cond, every, evolve, filter, guard, identity, ifElse, isNil, join, map, mapValues, pipe, pipeAsync, pipeSideEffect,
-  SideEffect, some, sortBy, tap, trim, unless, when,
+  SideEffect, some, sortBy, take, tap, trim, unless, when,
 } from '../../index';
 
 // PC-01 to PC-04: when, unless and ifElse take the type of the value from the place of the call. So a predicate from
@@ -249,11 +249,32 @@ export const composeEnd = compose(join(','), ifElse(some((p) => p.done === true)
 export const evolvedInPipe = pipe({ posts }, evolve({ posts: when(some((p) => p.done === true), () => 1) }));
 // @ts-expect-error 'p' is of type 'unknown'
 export const evolvedPlain = pipe({ posts }, evolve({ posts: filter((p) => p.done === true) }));
-// In a generic function `map` does not take one of two kinds of arrays. Before, that was so for a plain predicate;
-// with some(...) both kinds were `unknown[]`.
-// @ts-expect-error No overload matches this call
+// #36. Infer the whole list before reading its element type.
+declare const lists: string[] | number[];
+declare const nullable: (number | null)[];
+export const arrayChoices = {
+  mapped: pipe(lists, map((x) => [x])),
+  direct: map((x) => [x], lists),
+  filtered: pipe(lists, filter((x) => x !== '')),
+  narrowed: pipe(lists, filter((x) => typeof x === 'string')),
+  taken: pipe(lists, take(1)),
+  directTake: take(1, lists),
+  explicit: take(1)<string>(['a']),
+  afterUnless: pipe(nullable, unless(some((x) => x === null), map((x) => String(x))), map((x) => [x])),
+};
+export type ArrayChoices = Expect<Equal<typeof arrayChoices, {
+  mapped: (string | number)[][];
+  direct: (string | number)[][];
+  filtered: (string | number)[];
+  narrowed: string[];
+  taken: (string | number)[];
+  directTake: (string | number)[];
+  explicit: string[];
+  afterUnless: (string | number | null)[][];
+}>>;
+// @ts-expect-error The list may contain numbers.
+export const notOnlyText = pipe(lists, map((x) => x.toUpperCase()));
 export const unionOfArrays = <T,>(xs: T[]) => pipe(xs, unless((v) => v.length > 1, map((y) => [y])), map((y) => [y]));
-// @ts-expect-error No overload matches this call
 export const unionOfArraysMade = <T,>(xs: T[]) => pipe(xs, unless(some((y) => y === null), map((y) => [y])), map((y) => [y]));
 // In a branch that no value reaches the value keeps its type. Before, the guard said what the value is here: a string.
 // @ts-expect-error Argument of type '(str: string) => string' is not assignable
