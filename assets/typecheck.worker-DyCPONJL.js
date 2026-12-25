@@ -5363,19 +5363,179 @@ function tap0(fn: () => void): () => void {
 }
 
 export default tap0;
-`,e4e=`/**
+`,e4e=`import type { Received } from '../composition/pipeCheck';
+
+type Predicate<T> = (value: T) => boolean;
+type Guard<S> = (value: any) => value is S;
+type Is<A, B> = (<G>() => G extends A ? 1 : 2) extends (<G>() => G extends B ? 1 : 2) ? true : false;
+// In a function with a type parameter a question about it must have its answer at once: the type of the result could
+// not be used there otherwise. X waits for the call, and its answer is not \`true\` for a type parameter.
+type Yes<X> = Is<X, { is: true }>;
+// What a guard for null or undefined names, or a guard for all but these, such as complement(isNil): {}. Asked with
+// fixed types, because the S of a generic guard cannot be read from P. \`false\` for every other guard, and without
+// strictNullChecks, where null belongs to every type.
+type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
+  ? P extends Guard<'none'>
+    ? P extends <V>(value: V) => boolean ? Others<P> : [never]
+    : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
+  : Others<P>;
+// A guard for \`any\` says yes to everything: 'a' | 'b' takes it out. {} | null is for a guard such as
+// <V>(value: V | undefined) => value is V. The last question is for a guard that has the type of the value already.
+type Others<P> = P extends Guard<{}>
+  ? P extends (value: 'a' | 'b') => value is 'a' ? false
+    : P extends (value: 'a' | null | undefined) => value is 'a' ? [{}]
+    : P extends (value: 'a' | undefined) => value is 'a' ? [{} | null]
+    : P extends (value: 'a' | null) => value is 'a' ? [{} | undefined]
+    : P extends ((value: infer A) => unknown) | Guard<infer S> | Function
+      ? Is<A & {}, S> extends true ? [{}] : false
+      : false
+  : false;
+// The part of T that a guard for S accepts, as TypeScript narrows. A guard can name more than T: Array.isArray
+// names any[], and \`any\` or Record<string, unknown> must not replace the type of the value. If no member of T
+// matches, each may still be S, for example a branded string.
+type Named<S> = S extends readonly (infer E)[] ? (0 extends 1 & E ? readonly unknown[] : S) : S;
+type Primitive = string | number | bigint | boolean | symbol | null | undefined;
+type Matching<T, S> = T extends S ? T : S extends T ? S : never;
+type Overlap<T, S, All = T> = T extends S
+  ? T
+  : S extends T ? S : T extends Primitive ? never : S extends Primitive | All ? never : T & S;
+type Narrowed<T, S> = [Matching<T, S>] extends [never]
+  ? T & S
+  : [S] extends [T] ? Matching<T, S> : Overlap<T, S>;
+// Whether P, or T, is known: \`false\` if it holds the type parameter of a function around the call.
+type Closed<P> = Yes<P extends unknown ? { is: P extends Guard<infer S> ? (0 extends 1 & S ? false : true) : true } : never>;
+type Known<T, P> = Yes<P extends unknown ? { is: 0 extends 1 & T ? false : true } : never>;
+// Whether T is \`any\`. Answer is what the caller hopes for: for a type parameter it is \`false\` either way.
+type IsAny<T, P, Answer> = (<G>() => G extends (P extends (value: never) => unknown ? { is: 0 extends 1 & T ? true : false } : never) ? 1 : 2) extends
+  (<G>() => G extends { is: Answer } ? 1 : 2) ? true : false;
+type Both<T, S, P> = Known<T, P> extends true ? Narrowed<T, Named<S>> : IsAny<T, P, true> extends true ? S : T & S;
+// A branch that no value reaches, as far as the types say, keeps T. The types can be wrong: a last branch after a
+// guard for every member is there for the values that they do not know.
+type Or<T, X, P> = Known<T, P> extends true ? ([X] extends [never] ? T : X) : X;
+// What a guard for S leaves of T. {}, all that is left of an unknown value after isNil, stays: TypeScript says that
+// it is an object, but it holds strings and numbers too.
+type Left<T, S> = T extends S ? ([string | number] extends [T] ? T : never) : T;
+// The value after a predicate that says yes, and after one that says no. In a function with a type parameter the
+// rest of a guard of your own stays T. Received: for a branch such as (v) => pipe(v, ...) in an exported function
+// with a type parameter, TypeScript cannot write the declaration file when v is a bare \`T & {}\` (TS5088).
+type Passed<T, P> = P extends Guard<infer S>
+  ? Closed<P> extends true
+    ? Names<P> extends [infer N]
+      ? Or<T, T & N, P>
+      : Or<T, Both<T, S, P>, P>
+    : T & S
+  : T;
+type Failed<T, P> = P extends Guard<infer S>
+  ? Closed<P> extends true
+    ? Names<P> extends [infer N]
+      ? Or<T, [{}] extends [N] ? T & Exclude<null | undefined, N> : Received<(T & {}) | (T & Exclude<null | undefined, N>)>, P>
+      : Known<T, P> extends true ? Or<T, Left<T, S>, P> : T
+    : T
+  : T;
+// Not an inference site: a callback such as (v: Post) => ... does not decide T. Both answers are 0, so that the type is
+// T, but TypeScript asks only when it knows P or P is open (see below).
+type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
+// Without a value to go by, the annotation of the first predicate says what T is. A generic one, such as isNil, \`any\`
+// and no parameter say nothing. T is \`never\` then, Unsaid rejects the list, and the next signature takes it. A
+// function is generic if it is not the same as one with its parameter written out.
+type Annotated<P> = P extends (...values: infer A) => infer B
+  ? A extends [] ? never : P extends Guard<infer S>
+    ? [S] extends [A[0]] ? Alike<P, A[0], (value: A[0]) => value is S> : never
+    : Alike<P, A[0], (...values: A) => B>
+  : never;
+type Alike<P, A, F> = Is<P, F> extends true ? (IsAny<A, P, true> extends true ? never : A) : never;
+type Unsaid<T, P> = Is<P extends unknown ? { is: T } : never, { is: never }>;
+// Open predicates: for a callback or a predicate that a call makes, such as map((p) => p.title) or some((p) => ...),
+// TypeScript asks what the list wants before it has read the predicates. An unknown P is \`never\` then. Such a
+// predicate takes nothing from T, and each type here has an answer without P. Start is T for that moment: the
+// default of T does not exist yet.
+type Start<T, P> = Unsaid<T, P> extends true ? Annotated<P> : T;
+type Taken<T, P> = [P] extends [never] ? T : Passed<T, P>;
+type Rest<T, P> = [P] extends [never] ? T : Failed<T, P>;
+type RestOf<T, Ps> = Ps extends readonly [infer P, ...infer More] ? RestOf<Rest<T, P>, More> : T;
+type Branch<T, P, R, S = Start<T, P>> = readonly [
+  predicate: [P] extends [never] ? Predicate<Given<T, P>> : P,
+  handler: ((value: Given<Taken<S, P>, P>) => R) & (Unsaid<S, P> extends true ? never : unknown),
+];
+type Plain<T, U, R> = readonly [predicate: Predicate<U>, handler: (value: T) => R];
+type Tail<T, R> = Plain<T, T, R>;
+// What a later predicate has to be, for the callbacks. \`length\` is there for a generic guard such as isNil: TypeScript
+// fills in its type parameter where a plain function type is asked for, and then it cannot be read any more.
+type Check<T> = { (value: T): boolean; readonly length: number };
+type Next<T, P1, P, R> = readonly [
+  predicate: ([P] extends [never] ? unknown : P) & Check<Given<T, P1>>,
+  handler: (value: Given<Taken<T, P>, P1>) => R,
+];
+// The branches behind the first. T is what the branches before leave. Next has a name of its own: written out here it
+// costs TypeScript a third more.
+type Later<T, P1, Ps, Rs> = Ps extends readonly [infer P, ...infer MoreP]
+  ? Rs extends readonly [infer R, ...infer MoreR]
+    ? [Next<T, P1, P, R>, ...Later<Rest<T, P>, P1, MoreP, MoreR>]
+    : []
+  : [];
+
+// The results of the branches after the sixteenth. Without such a branch More is its constraint. This is not
+// \`unknown\`: a literal in a list with a declared result would become a string. For the same reason R17 is there, and
+// a default type would take the type from the callbacks.
+type Anything = {} | null | undefined;
+type Results<More> = Is<More, readonly Anything[]> extends true ? never : More extends readonly unknown[] ? More[number] : never;
+// The first branch, the first two, and so on up to all of L with Rest behind it.
+type Beginnings<L extends readonly unknown[], Rest extends readonly unknown[] = []> =
+  | readonly [...L, ...Rest]
+  | (L extends readonly [...infer Shorter, unknown] ? (Shorter extends [] ? never : Beginnings<Shorter>) : never);
+
+/**
  * cond - 다중 조건 분기 (switch 대체)
+ *
+ * Every branch gets what the predicates before it leave of T. From the seventeenth branch on all get what the sixteenth
+ * leaves.
+ * One signature for all lengths and not one for each: TypeScript would give the callbacks of a longer list their
+ * types in the shortest one. A list of lengths and not optional branches: these would let \`undefined\` in.
  */
+function cond<
+  P1 extends Predicate<T>, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, R1,
+  More extends readonly Anything[],
+  T = Annotated<P1>, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never,
+  R10 = never, R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never, R17 = never
+>(
+  conditions: Beginnings<[
+    Branch<T, P1, R1>,
+    ...Later<
+      Rest<Start<T, P1>, P1>, P1,
+      [P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16],
+      [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16]
+    >
+  ], {
+    [K in keyof More]: Tail<
+      RestOf<T, [P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16]>, More[K] | R17
+    >;
+  }>
+): (value: T) =>
+  R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 | R15 | R16 | R17 | Results<More> | undefined;
+// A list in place where nothing says what T is: the result is a function with a type parameter, \`<T>(value: T) => ...\`,
+// and the callbacks get T. Only the first predicate decides: one for \`unknown\` further down would make T \`unknown\`.
+// _Third is there for two explicit type arguments, <T, R>, which mean the signatures below.
+function cond<
+  T, R1, _Third, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never,
+  R10 = never, R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never
+>(
+  conditions: Beginnings<[
+    Plain<T, T, R1>, Plain<T, NoInfer<T>, R2>, Plain<T, NoInfer<T>, R3>, Plain<T, NoInfer<T>, R4>,
+    Plain<T, NoInfer<T>, R5>, Plain<T, NoInfer<T>, R6>, Plain<T, NoInfer<T>, R7>, Plain<T, NoInfer<T>, R8>,
+    Plain<T, NoInfer<T>, R9>, Plain<T, NoInfer<T>, R10>, Plain<T, NoInfer<T>, R11>, Plain<T, NoInfer<T>, R12>,
+    Plain<T, NoInfer<T>, R13>, Plain<T, NoInfer<T>, R14>, Plain<T, NoInfer<T>, R15>, Plain<T, NoInfer<T>, R16>
+  ]>
+): (value: T) =>
+  R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 | R15 | R16 | undefined;
+// Conditions that are not written in place, and explicit type arguments.
 function cond<T, R>(
   conditions: ReadonlyArray<readonly [(value: T) => boolean, (value: T) => R]>
 ): (value: T) => R | undefined;
 function cond<T, R extends readonly unknown[]>(
   conditions: readonly [...{ [K in keyof R]: readonly [(value: T) => boolean, (value: T) => R[K]] }]
 ): (value: T) => R[number] | undefined;
-function cond<T, R>(
-  conditions: ReadonlyArray<readonly [(value: T) => boolean, (value: T) => R]>
-): (value: T) => R | undefined {
-  return (value: T) => {
+function cond(conditions: ReadonlyArray<any>): (value: any) => any {
+  return (value) => {
     for (const [predicate, handler] of conditions) {
       if (predicate(value)) {
         return handler(value);
@@ -5388,27 +5548,98 @@ function cond<T, R>(
 export default cond;
 `,n4e=`import curry from '../composition/curry';
 
-// T is known when the place of the call names it, as a pipe does. The default must fit T then.
-type Saved<T, D> = unknown extends T ? <V>(value: V) => V | D : (value: T) => T;
+type Predicate<T> = (value: T) => boolean;
+type Guard<S> = (value: any) => value is S;
+type Is<A, B> = (<G>() => G extends A ? 1 : 2) extends (<G>() => G extends B ? 1 : 2) ? true : false;
+// In a function with a type parameter a question about it must have its answer at once: the type of the result could
+// not be used there otherwise. X waits for the call, and its answer is not \`true\` for a type parameter.
+type Yes<X> = Is<X, { is: true }>;
+// What a guard for null or undefined names, or a guard for all but these, such as complement(isNil): {}. Asked with
+// fixed types, because the S of a generic guard cannot be read from P. \`false\` for every other guard, and without
+// strictNullChecks, where null belongs to every type.
+type Names<P> = null extends 'none' ? false : P extends Guard<null | undefined>
+  ? P extends Guard<'none'>
+    ? P extends <V>(value: V) => boolean ? Others<P> : [never]
+    : P extends Guard<null> ? [null] : P extends Guard<undefined> ? [undefined] : [null | undefined]
+  : Others<P>;
+// A guard for \`any\` says yes to everything: 'a' | 'b' takes it out. {} | null is for a guard such as
+// <V>(value: V | undefined) => value is V. The last question is for a guard that has the type of the value already.
+type Others<P> = P extends Guard<{}>
+  ? P extends (value: 'a' | 'b') => value is 'a' ? false
+    : P extends (value: 'a' | null | undefined) => value is 'a' ? [{}]
+    : P extends (value: 'a' | undefined) => value is 'a' ? [{} | null]
+    : P extends (value: 'a' | null) => value is 'a' ? [{} | undefined]
+    : P extends ((value: infer A) => unknown) | Guard<infer S> | Function
+      ? Is<A & {}, S> extends true ? [{}] : false
+      : false
+  : false;
+// The part of T that a guard for S accepts, as TypeScript narrows. A guard can name more than T: Array.isArray
+// names any[], and \`any\` or Record<string, unknown> must not replace the type of the value. If no member of T
+// matches, each may still be S, for example a branded string.
+type Named<S> = S extends readonly (infer E)[] ? (0 extends 1 & E ? readonly unknown[] : S) : S;
+type Primitive = string | number | bigint | boolean | symbol | null | undefined;
+type Matching<T, S> = T extends S ? T : S extends T ? S : never;
+type Overlap<T, S, All = T> = T extends S
+  ? T
+  : S extends T ? S : T extends Primitive ? never : S extends Primitive | All ? never : T & S;
+type Narrowed<T, S> = [Matching<T, S>] extends [never]
+  ? T & S
+  : [S] extends [T] ? Matching<T, S> : Overlap<T, S>;
+// Whether P, or T, is known: \`false\` if it holds the type parameter of a function around the call.
+type Closed<P> = Yes<P extends unknown ? { is: P extends Guard<infer S> ? (0 extends 1 & S ? false : true) : true } : never>;
+type Known<T, P> = Yes<P extends unknown ? { is: 0 extends 1 & T ? false : true } : never>;
+// Whether T is \`any\`. Answer is what the caller hopes for: for a type parameter it is \`false\` either way.
+type IsAny<T, P, Answer> = (<G>() => G extends (P extends (value: never) => unknown ? { is: 0 extends 1 & T ? true : false } : never) ? 1 : 2) extends
+  (<G>() => G extends { is: Answer } ? 1 : 2) ? true : false;
+type Both<T, S, P> = Known<T, P> extends true ? Narrowed<T, Named<S>> : IsAny<T, P, true> extends true ? S : T & S;
+// The value after a predicate that says yes.
+type Passed<T, P> = Closed<P> extends true
+  ? Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? Both<T, S, P> : T
+  : P extends Guard<infer S> ? T & S : T;
+// The default as a member of T: \`{ id: 'x' }\` for a \`{ id: string; done?: boolean }\` may be asked for \`done\`.
+// A list is that list of T, for the reason below.
+type Fitting<T, D> = D extends unknown ? Filled<D, T extends unknown ? (D extends T ? T : never) : never> : never;
+type Filled<D, M> = [M] extends [never] ? D
+  : M extends D ? M
+  : D extends readonly unknown[] ? (M extends readonly unknown[] ? M : D)
+  : keyof M extends keyof D ? D : D & Pick<M, Exclude<keyof M, keyof D>>;
+// The value or the default. The one that fits the other adds nothing: TypeScript would keep both, and helpers such as
+// map cannot read \`Shape[] | Circle[]\`. Without a type guard, or with a default of type \`any\`, T is all there is to say.
+type Valid<T, P, D> = IsAny<D, P, true> extends true ? T : P extends Guard<any>
+  ? IsAny<T, P, false> extends true ? Either<Passed<T, P>, D, Fitting<T, D>> : Passed<T, P> | D
+  : T;
+type Either<V, D, F> = [D] extends [V] ? V : Exclude<V, F> | F;
+// Not an inference site: \`const orAnon: (name: string | null) => string = guard(...)\` must not take T from the result.
+// Both answers are 0, so that the type is T, but TypeScript asks only when it knows P.
+type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
+// In compose(trim, guard(complement(isNil), 'x')) only trim says something of the value: guard has to give a string. W is
+// that type, \`unknown\` elsewhere. The answer is V, but TypeScript looks for W in both before it knows P.
+type Wanted<V, P, W> = [P] extends [never] ? W : V;
+// For a predicate that a call makes, such as some((p) => ...), TypeScript asks what guard wants before it knows P, and P
+// is \`never\` then. The function inside gets the type of the value. T is \`never\` too where its default has to say it.
+type Asked<T, P, W> = [P] extends [never] ? Predicate<Given<[T] extends [never] ? W : T, P>> : P;
+// T is unknown when neither the place of the call nor the predicate names it, as in a saved
+// guard(complement(isNil), 'anon'). The type of the value comes with the value then.
+type Unnamed<T, P> = Yes<P extends unknown ? { is: unknown extends T ? (0 extends 1 & T ? false : true) : false } : never>;
+type Later<P, D> = Names<P> extends [infer N]
+  ? <V>(value: V) => (V & N) | D
+  : P extends Guard<infer S> ? <V>(value: V) => (V & Named<S>) | D : <V>(value: V) => V | D;
+type Saved<T, P, D, W> = Unnamed<T, P> extends true ? Later<P, D> : (value: T) => Wanted<Valid<Given<T, P>, P, D>, P, W>;
+// Without a value to go by, the annotation of the predicate says what T is, and then W. \`any\`, as in Array.isArray,
+// and \`unknown\` say nothing.
+type Annotated<P, W> = P extends (value: infer A) => unknown
+  ? Yes<P extends unknown ? { is: unknown extends A ? true : false } : never> extends true ? W : A
+  : W;
 
-type Guard = {
-  // For a predicate whose parameter names no type, such as complement(isNil), one argument at a time.
-  (
-    ...args: [predicate: (value: unknown) => boolean]
-  ): <D>(defaultValue: D) => <T>(value: T) => T | D;
-  <T, U extends T>(
-    ...args: [predicate: (value: T) => boolean]
-  ): (defaultValue: U) => (value: T) => T;
-  <T, U extends T>(
-    ...args: [predicate: (value: T) => boolean, defaultValue: U]
-  ): (value: T) => T;
-  <T, U extends T>(
-    ...args: [predicate: (value: T) => boolean, defaultValue: U, value: T]
-  ): T;
-  // For a predicate whose parameter names no type, such as complement(isNil), saved without a value.
-  <D, T = unknown>(
-    ...args: [predicate: (value: unknown) => boolean, defaultValue: unknown extends T ? D : never]
-  ): Saved<T, D>;
+// The last three signatures are those of earlier versions. They serve two explicit type arguments, <T, U>, for which
+// W without a default is there, and calls that the first three reject: guard((n: number) => n > 0, 0, 5), where T is not 5.
+type GuardFn = {
+  <P extends Predicate<T>, _Second, W, T = Annotated<P, W>>(...args: [predicate: Asked<T, P, W>]): <U extends T>(defaultValue: U) => Saved<T, P, U, W>;
+  <P extends Predicate<T>, U extends T, W, T = Annotated<P, W>>(...args: [predicate: Asked<T, P, W>, defaultValue: U]): Saved<T, P, U, W>;
+  <P extends Predicate<T>, U extends T, T>(...args: [predicate: Asked<T, P, T>, defaultValue: U, value: T]): Valid<T, P, U>;
+  <T, U extends T>(...args: [predicate: (value: T) => boolean]): (defaultValue: U) => (value: T) => T;
+  <T, U extends T>(...args: [predicate: (value: T) => boolean, defaultValue: U]): (value: T) => T;
+  <T, U extends T>(...args: [predicate: (value: T) => boolean, defaultValue: U, value: T]): T;
 };
 
 /**
@@ -5422,7 +5653,7 @@ function guard<T, U extends T>(
   return predicate(value) ? value : defaultValue;
 }
 
-const curriedGuard = curry(guard) as Guard;
+const curriedGuard = curry(guard) as GuardFn;
 export default curriedGuard;
 `,t4e=`import curry from '../composition/curry';
 import type { Kept } from '../composition/kept';
@@ -76121,4 +76352,4 @@ Additional information: BADCLIENT: Bad error code, ${T} not found in range ${l}.
 `+T.stack)}finally{this.performanceData=h}}parseMessage(n){return JSON.parse(n)}toStringMessage(n){return n}getFormatOptions(n){return this.projectService.getFormatCodeOptions(n)}getPreferences(n){return this.projectService.getPreferences(n)}getHostFormatOptions(){return this.projectService.getHostFormatCodeOptions()}getHostPreferences(){return this.projectService.getHostPreferences()}};function kNe(e){const n=e.diagnosticsDuration&&ro(e.diagnosticsDuration,([r,i])=>({...i,file:r}));return{...e,diagnosticsDuration:n}}function Ph(e,n){return{start:n.positionToLineOffset(e.start),end:n.positionToLineOffset($s(e))}}function gpe(e,n,r){const i=Ph(e,r),o=n&&Ph(n,r);return o?{...i,contextStart:o.start,contextEnd:o.end}:i}function ron(e,n){return{start:wNe(n,e.span.start),end:wNe(n,$s(e.span)),newText:e.newText}}function wNe(e,n){return dpe(e)?oon(e.getLineAndCharacterOfPosition(n)):e.positionToLineOffset(n)}function ion(e,n){const r=e.ranges.map(i=>({start:n.positionToLineOffset(i.start),end:n.positionToLineOffset(i.start+i.length)}));return e.wordPattern?{ranges:r,wordPattern:e.wordPattern}:{ranges:r}}function oon(e){return{line:e.line+1,offset:e.character+1}}function aon(e){I.assert(e.textChanges.length===1);const n=Aa(e.textChanges);return I.assert(n.span.start===0&&n.span.length===0),{fileName:e.fileName,textChanges:[{start:{line:0,offset:0},end:{line:0,offset:0},newText:n.newText}]}}function ype(e,n,r,i){const o=son(e,n,i),{line:s,character:l}=DI(iA(o),r);return{line:s+1,offset:l+1}}function son(e,n,r){for(const{fileName:i,textChanges:o}of r)if(i===n)for(let s=o.length-1;s>=0;s--){const{newText:l,span:{start:u,length:d}}=o[s];e=e.slice(0,u)+l+e.slice(u+d)}return e}function LNe(e,{fileName:n,textSpan:r,contextSpan:i,isWriteAccess:o,isDefinition:s},{disableLineTextInReferences:l}){const u=I.checkDefined(e.getScriptInfo(n)),d=gpe(r,i,u),_=l?void 0:lon(u,d);return{file:n,...d,lineText:_,isWriteAccess:o,isDefinition:s}}function lon(e,n){const r=e.lineToTextSpan(n.start.line-1);return e.getSnapshot().getText(r.start,$s(r)).replace(/\r|\n/g,"")}function con(e){return e===void 0||e&&typeof e=="object"&&typeof e.exportName=="string"&&(e.fileName===void 0||typeof e.fileName=="string")&&(e.ambientModuleName===void 0||typeof e.ambientModuleName=="string"&&(e.isPackageJsonImport===void 0||typeof e.isPackageJsonImport=="boolean"))}var fx=4,vpe=(e=>(e[e.PreStart=0]="PreStart",e[e.Start=1]="Start",e[e.Entire=2]="Entire",e[e.Mid=3]="Mid",e[e.End=4]="End",e[e.PostEnd=5]="PostEnd",e))(vpe||{}),don=class{constructor(){this.goSubtree=!0,this.lineIndex=new qL,this.endBranch=[],this.state=2,this.initialText="",this.trailingText="",this.lineIndex.root=new mx,this.startPath=[this.lineIndex.root],this.stack=[this.lineIndex.root]}get done(){return!1}insertLines(e,n){n&&(this.trailingText=""),e?e=this.initialText+e+this.trailingText:e=this.initialText+this.trailingText;const i=qL.linesFromText(e).lines;i.length>1&&i[i.length-1]===""&&i.pop();let o,s;for(let u=this.endBranch.length-1;u>=0;u--)this.endBranch[u].updateCounts(),this.endBranch[u].charCount()===0&&(s=this.endBranch[u],u>0?o=this.endBranch[u-1]:o=this.branchNode);s&&o.remove(s);const l=this.startPath[this.startPath.length-1];if(i.length>0)if(l.text=i[0],i.length>1){let u=new Array(i.length-1),d=l;for(let g=1;g<i.length;g++)u[g-1]=new J3(i[g]);let _=this.startPath.length-2;for(;_>=0;){const g=this.startPath[_];u=g.insertAt(d,u),_--,d=g}let h=u.length;for(;h>0;){const g=new mx;g.add(this.lineIndex.root),u=g.insertAt(this.lineIndex.root,u),h=u.length,this.lineIndex.root=g}this.lineIndex.root.updateCounts()}else for(let u=this.startPath.length-2;u>=0;u--)this.startPath[u].updateCounts();else{this.startPath[this.startPath.length-2].remove(l);for(let d=this.startPath.length-2;d>=0;d--)this.startPath[d].updateCounts()}return this.lineIndex}post(e,n,r){r===this.lineCollectionAtBranch&&(this.state=4),this.stack.pop()}pre(e,n,r,i,o){const s=this.stack[this.stack.length-1];this.state===2&&o===1&&(this.state=1,this.branchNode=s,this.lineCollectionAtBranch=r);let l;function u(d){return d.isLeaf()?new J3(""):new mx}switch(o){case 0:this.goSubtree=!1,this.state!==4&&s.add(r);break;case 1:this.state===4?this.goSubtree=!1:(l=u(r),s.add(l),this.startPath.push(l));break;case 2:this.state!==4?(l=u(r),s.add(l),this.startPath.push(l)):r.isLeaf()||(l=u(r),s.add(l),this.endBranch.push(l));break;case 3:this.goSubtree=!1;break;case 4:this.state!==4?this.goSubtree=!1:r.isLeaf()||(l=u(r),s.add(l),this.endBranch.push(l));break;case 5:this.goSubtree=!1,this.state!==1&&s.add(r);break}this.goSubtree&&this.stack.push(l)}leaf(e,n,r){this.state===1?this.initialText=r.text.substring(0,e):this.state===2?(this.initialText=r.text.substring(0,e),this.trailingText=r.text.substring(e+n)):this.trailingText=r.text.substring(e+n)}},uon=class{constructor(e,n,r){this.pos=e,this.deleteLen=n,this.insertedText=r}getTextChangeRange(){return ak(Yc(this.pos,this.deleteLen),this.insertedText?this.insertedText.length:0)}},VK=class q0{constructor(){this.changes=[],this.versions=new Array(q0.maxVersions),this.minVersion=0,this.currentVersion=0}versionToIndex(n){if(!(n<this.minVersion||n>this.currentVersion))return n%q0.maxVersions}currentVersionToIndex(){return this.currentVersion%q0.maxVersions}edit(n,r,i){this.changes.push(new uon(n,r,i)),(this.changes.length>q0.changeNumberThreshold||r>q0.changeLengthThreshold||i&&i.length>q0.changeLengthThreshold)&&this.getSnapshot()}getSnapshot(){return this._getSnapshot()}_getSnapshot(){let n=this.versions[this.currentVersionToIndex()];if(this.changes.length>0){let r=n.index;for(const i of this.changes)r=r.edit(i.pos,i.deleteLen,i.insertedText);n=new ONe(this.currentVersion+1,this,r,this.changes),this.currentVersion=n.version,this.versions[this.currentVersionToIndex()]=n,this.changes=[],this.currentVersion-this.minVersion>=q0.maxVersions&&(this.minVersion=this.currentVersion-q0.maxVersions+1)}return n}getSnapshotVersion(){return this._getSnapshot().version}getAbsolutePositionAndLineText(n){return this._getSnapshot().index.lineNumberToInfo(n)}lineOffsetToPosition(n,r){return this._getSnapshot().index.absolutePositionOfStartOfLine(n)+(r-1)}positionToLineOffset(n){return this._getSnapshot().index.positionToLineOffset(n)}lineToTextSpan(n){const r=this._getSnapshot().index,{lineText:i,absolutePosition:o}=r.lineNumberToInfo(n+1),s=i!==void 0?i.length:r.absolutePositionOfStartOfLine(n+2)-o;return Yc(o,s)}getTextChangesBetweenVersions(n,r){if(n<r)if(n>=this.minVersion){const i=[];for(let o=n+1;o<=r;o++){const s=this.versions[this.versionToIndex(o)];for(const l of s.changesSincePreviousVersion)i.push(l.getTextChangeRange())}return tQ(i)}else return;else return bW}getLineCount(){return this._getSnapshot().index.getLineCount()}static fromString(n){const r=new q0,i=new ONe(0,r,new qL);r.versions[r.currentVersion]=i;const o=qL.linesFromText(n);return i.index.load(o.lines),r}};VK.changeNumberThreshold=8,VK.changeLengthThreshold=256,VK.maxVersions=8;var jK=VK,ONe=class OFe{constructor(n,r,i,o=yc){this.version=n,this.cache=r,this.index=i,this.changesSincePreviousVersion=o}getText(n,r){return this.index.getText(n,r-n)}getLength(){return this.index.getLength()}getChangeRange(n){if(n instanceof OFe&&this.cache===n.cache)return this.version<=n.version?bW:this.cache.getTextChangesBetweenVersions(n.version,this.version)}},qL=class d_e{constructor(){this.checkEdits=!1}absolutePositionOfStartOfLine(n){return this.lineNumberToInfo(n).absolutePosition}positionToLineOffset(n){const{oneBasedLine:r,zeroBasedColumn:i}=this.root.charOffsetToLineInfo(1,n);return{line:r,offset:i+1}}positionToColumnAndLineText(n){return this.root.charOffsetToLineInfo(1,n)}getLineCount(){return this.root.lineCount()}lineNumberToInfo(n){const r=this.getLineCount();if(n<=r){const{position:i,leaf:o}=this.root.lineNumberToInfo(n,0);return{absolutePosition:i,lineText:o&&o.text}}else return{absolutePosition:this.root.charCount(),lineText:void 0}}load(n){if(n.length>0){const r=[];for(let i=0;i<n.length;i++)r[i]=new J3(n[i]);this.root=d_e.buildTreeFromBottom(r)}else this.root=new mx}walk(n,r,i){this.root.walk(n,r,i)}getText(n,r){let i="";return r>0&&n<this.root.charCount()&&this.walk(n,r,{goSubtree:!0,done:!1,leaf:(o,s,l)=>{i=i.concat(l.text.substring(o,o+s))}}),i}getLength(){return this.root.charCount()}every(n,r,i){i||(i=this.root.charCount());const o={goSubtree:!0,done:!1,leaf(s,l,u){n(u,s,l)||(this.done=!0)}};return this.walk(r,i-r,o),!o.done}edit(n,r,i){if(this.root.charCount()===0)return I.assert(r===0),i!==void 0?(this.load(d_e.linesFromText(i).lines),this):void 0;{let o;if(this.checkEdits){const u=this.getText(0,this.root.charCount());o=u.slice(0,n)+i+u.slice(n+r)}const s=new don;let l=!1;if(n>=this.root.charCount()){n=this.root.charCount()-1;const u=this.getText(n,1);i?i=u+i:i=u,r=0,l=!0}else if(r>0){const u=n+r,{zeroBasedColumn:d,lineText:_}=this.positionToColumnAndLineText(u);d===0&&(r+=_.length,i=i?i+_:_)}if(this.root.walk(n,r,s),s.insertLines(i,l),this.checkEdits){const u=s.lineIndex.getText(0,s.lineIndex.getLength());I.assert(o===u,"buffer edit mismatch")}return s.lineIndex}}static buildTreeFromBottom(n){if(n.length<fx)return new mx(n);const r=new Array(Math.ceil(n.length/fx));let i=0;for(let o=0;o<r.length;o++){const s=Math.min(i+fx,n.length);r[o]=new mx(n.slice(i,s)),i=s}return this.buildTreeFromBottom(r)}static linesFromText(n){const r=iA(n);if(r.length===0)return{lines:[],lineMap:r};const i=new Array(r.length),o=r.length-1;for(let l=0;l<o;l++)i[l]=n.substring(r[l],r[l+1]);const s=n.substring(r[o]);return s.length>0?i[o]=s:i.pop(),{lines:i,lineMap:r}}},mx=class u_e{constructor(n=[]){this.children=n,this.totalChars=0,this.totalLines=0,n.length&&this.updateCounts()}isLeaf(){return!1}updateCounts(){this.totalChars=0,this.totalLines=0;for(const n of this.children)this.totalChars+=n.charCount(),this.totalLines+=n.lineCount()}execWalk(n,r,i,o,s){return i.pre&&i.pre(n,r,this.children[o],this,s),i.goSubtree?(this.children[o].walk(n,r,i),i.post&&i.post(n,r,this.children[o],this,s)):i.goSubtree=!0,i.done}skipChild(n,r,i,o,s){o.pre&&!o.done&&(o.pre(n,r,this.children[i],this,s),o.goSubtree=!0)}walk(n,r,i){if(this.children.length===0)return;let o=0,s=this.children[o].charCount(),l=n;for(;l>=s;)this.skipChild(l,r,o,i,0),l-=s,o++,s=this.children[o].charCount();if(l+r<=s){if(this.execWalk(l,r,i,o,2))return}else{if(this.execWalk(l,s-l,i,o,1))return;let u=r-(s-l);for(o++,s=this.children[o].charCount();u>s;){if(this.execWalk(0,s,i,o,3))return;u-=s,o++,s=this.children[o].charCount()}if(u>0&&this.execWalk(0,u,i,o,4))return}if(i.pre){const u=this.children.length;if(o<u-1)for(let d=o+1;d<u;d++)this.skipChild(0,0,d,i,5)}}charOffsetToLineInfo(n,r){if(this.children.length===0)return{oneBasedLine:n,zeroBasedColumn:r,lineText:void 0};for(const s of this.children){if(s.charCount()>r)return s.isLeaf()?{oneBasedLine:n,zeroBasedColumn:r,lineText:s.text}:s.charOffsetToLineInfo(n,r);r-=s.charCount(),n+=s.lineCount()}const i=this.lineCount();if(i===0)return{oneBasedLine:1,zeroBasedColumn:0,lineText:void 0};const o=I.checkDefined(this.lineNumberToInfo(i,0).leaf);return{oneBasedLine:i,zeroBasedColumn:o.charCount(),lineText:void 0}}lineNumberToInfo(n,r){for(const i of this.children){const o=i.lineCount();if(o>=n)return i.isLeaf()?{position:r,leaf:i}:i.lineNumberToInfo(n,r);n-=o,r+=i.charCount()}return{position:r,leaf:void 0}}splitAfter(n){let r;const i=this.children.length;n++;const o=n;if(n<i){for(r=new u_e;n<i;)r.add(this.children[n]),n++;r.updateCounts()}return this.children.length=o,r}remove(n){const r=this.findChildIndex(n),i=this.children.length;if(r<i-1)for(let o=r;o<i-1;o++)this.children[o]=this.children[o+1];this.children.pop()}findChildIndex(n){const r=this.children.indexOf(n);return I.assert(r!==-1),r}insertAt(n,r){let i=this.findChildIndex(n);const o=this.children.length,s=r.length;if(o<fx&&i===o-1&&s===1)return this.add(r[0]),this.updateCounts(),[];{const l=this.splitAfter(i);let u=0;for(i++;i<fx&&u<s;)this.children[i]=r[u],i++,u++;let d=[],_=0;if(u<s){_=Math.ceil((s-u)/fx),d=new Array(_);let h=0;for(let R=0;R<_;R++)d[R]=new u_e;let g=d[0];for(;u<s;)g.add(r[u]),u++,g.children.length===fx&&(h++,g=d[h]);for(let R=d.length-1;R>=0;R--)d[R].children.length===0&&d.pop()}l&&d.push(l),this.updateCounts();for(let h=0;h<_;h++)d[h].updateCounts();return d}}add(n){this.children.push(n),I.assert(this.children.length<=fx)}charCount(){return this.totalChars}lineCount(){return this.totalLines}},J3=class{constructor(e){this.text=e}isLeaf(){return!0}walk(e,n,r){r.leaf(e,n,this)}charCount(){return this.text.length}lineCount(){return 1}},WNe=class WFe{constructor(n,r,i,o,s,l){this.telemetryEnabled=n,this.logger=r,this.host=i,this.globalTypingsCacheLocation=o,this.event=s,this.maxActiveRequestCount=l,this.activeRequestCount=0,this.requestQueue=UN(),this.requestMap=new Map,this.requestedRegistry=!1,this.packageInstallId=0}isKnownTypesPackageName(n){var r;return tb.validatePackageName(n)!==tb.NameValidationResult.Ok?!1:(this.requestedRegistry||(this.requestedRegistry=!0,this.installer.send({kind:"typesRegistry"})),!!((r=this.typesRegistryCache)!=null&&r.has(n)))}installPackage(n){this.packageInstallId++;const r={kind:"installPackage",...n,id:this.packageInstallId},i=new Promise((o,s)=>{(this.packageInstalledPromise??(this.packageInstalledPromise=new Map)).set(this.packageInstallId,{resolve:o,reject:s})});return this.installer.send(r),i}attach(n){this.projectService=n,this.installer=this.createInstallerProcess()}onProjectClosed(n){this.installer.send({projectName:n.getProjectName(),kind:"closeProject"})}enqueueInstallTypingsRequest(n,r,i){const o=Iue(n,r,i);this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Scheduling throttled operation:${RR(o)}`),this.activeRequestCount<this.maxActiveRequestCount?this.scheduleRequest(o):(this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Deferring request for: ${o.projectName}`),this.requestQueue.enqueue(o),this.requestMap.set(o.projectName,o))}handleMessage(n){var r,i;switch(this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Received response:${RR(n)}`),n.kind){case fU:this.typesRegistryCache=new Map(Object.entries(n.typesRegistry));break;case f6:{const o=(r=this.packageInstalledPromise)==null?void 0:r.get(n.id);I.assertIsDefined(o,"Should find the promise for package install"),(i=this.packageInstalledPromise)==null||i.delete(n.id),n.success?o.resolve({successMessage:n.message}):o.reject(n.message),this.projectService.updateTypingsForProject(n),this.event(n,"setTypings");break}case Noe:{const o={message:n.message};this.event(o,"typesInstallerInitializationFailed");break}case mU:{const o={eventId:n.eventId,packages:n.packagesToInstall};this.event(o,"beginInstallTypes");break}case hU:{if(this.telemetryEnabled){const l={telemetryEventName:"typingsInstalled",payload:{installedPackages:n.packagesToInstall.join(","),installSuccess:n.installSuccess,typingsInstallerVersion:n.typingsInstallerVersion}};this.event(l,"telemetry")}const o={eventId:n.eventId,packages:n.packagesToInstall,success:n.installSuccess};this.event(o,"endInstallTypes");break}case p6:{this.projectService.updateTypingsForProject(n);break}case u6:{for(this.activeRequestCount>0?this.activeRequestCount--:I.fail("TIAdapter:: Received too many responses");!this.requestQueue.isEmpty();){const o=this.requestQueue.dequeue();if(this.requestMap.get(o.projectName)===o){this.requestMap.delete(o.projectName),this.scheduleRequest(o);break}this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Skipping defunct request for: ${o.projectName}`)}this.projectService.updateTypingsForProject(n),this.event(n,"setTypings");break}case G2:this.projectService.watchTypingLocations(n);break}}scheduleRequest(n){this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Scheduling request for: ${n.projectName}`),this.activeRequestCount++,this.host.setTimeout(()=>{this.logger.hasLevel(3)&&this.logger.info(`TIAdapter:: Sending request:${RR(n)}`),this.installer.send(n)},WFe.requestDelayMillis,`${n.projectName}::${n.kind}`)}};WNe.requestDelayMillis=100;var FNe=WNe,zNe={};Kl(zNe,{ActionInvalidate:()=>p6,ActionPackageInstalled:()=>f6,ActionSet:()=>u6,ActionWatchTypingLocations:()=>G2,Arguments:()=>_U,AutoImportProviderProject:()=>Kue,AuxiliaryProject:()=>Hue,CharRangeSection:()=>vpe,CloseFileWatcherEvent:()=>MK,CommandNames:()=>ENe,ConfigFileDiagEvent:()=>IK,ConfiguredProject:()=>Jue,ConfiguredProjectLoadKind:()=>epe,CreateDirectoryWatcherEvent:()=>PK,CreateFileWatcherEvent:()=>CK,Errors:()=>Fg,EventBeginInstallTypes:()=>mU,EventEndInstallTypes:()=>hU,EventInitializationFailed:()=>Noe,EventTypesRegistry:()=>fU,ExternalProject:()=>bK,GcTimer:()=>kue,InferredProject:()=>Uue,LargeFileReferencedEvent:()=>AK,LineIndex:()=>qL,LineLeaf:()=>J3,LineNode:()=>mx,LogLevel:()=>Eue,Msg:()=>Aue,OpenFileInfoTelemetryEvent:()=>Xue,Project:()=>D1,ProjectInfoTelemetryEvent:()=>xK,ProjectKind:()=>HM,ProjectLanguageServiceStateEvent:()=>DK,ProjectLoadingFinishEvent:()=>EK,ProjectLoadingStartEvent:()=>SK,ProjectService:()=>cpe,ProjectsUpdatedInBackgroundEvent:()=>H3,ScriptInfo:()=>Wue,ScriptVersionCache:()=>jK,Session:()=>NNe,TextStorage:()=>Oue,ThrottledOperations:()=>Nue,TypingsInstallerAdapter:()=>FNe,allFilesAreJsOrDts:()=>Gue,allRootFilesAreJsOrDts:()=>Bue,asNormalizedPath:()=>YMe,convertCompilerOptions:()=>q3,convertFormatOptions:()=>ux,convertScriptKindName:()=>kK,convertTypeAcquisition:()=>$ue,convertUserPreferences:()=>Que,convertWatchOptions:()=>UL,countEachFileTypes:()=>BL,createInstallTypingsRequest:()=>Iue,createModuleSpecifierCache:()=>ppe,createNormalizedPathMap:()=>$Me,createPackageJsonCache:()=>fpe,createSortedArray:()=>Mue,emptyArray:()=>yc,findArgument:()=>$Te,formatDiagnosticToProtocol:()=>HL,formatMessage:()=>mpe,getBaseConfigFileName:()=>vK,getDetailWatchInfo:()=>WK,getLocationInNewDocument:()=>ype,hasArgument:()=>YTe,hasNoTypeScriptSource:()=>Vue,indent:()=>_M,isBackgroundProject:()=>VL,isConfigFile:()=>dpe,isConfiguredProject:()=>Oy,isDynamicFileName:()=>UM,isExternalProject:()=>GL,isInferredProject:()=>dx,isInferredProjectName:()=>Due,isProjectDeferredClose:()=>jL,makeAutoImportProviderProjectName:()=>Cue,makeAuxiliaryProjectName:()=>Pue,makeInferredProjectName:()=>xue,maxFileSize:()=>TK,maxProgramSizeForNonTsFiles:()=>RK,normalizedPathToPath:()=>cx,nowString:()=>QTe,nullCancellationToken:()=>RNe,nullTypingsInstaller:()=>K3,protocol:()=>wue,scriptInfoIsContainedByBackgroundProject:()=>Fue,scriptInfoIsContainedByDeferredClosedProject:()=>zue,stringifyIndented:()=>RR,toEvent:()=>hpe,toNormalizedPath:()=>es,tryConvertScriptKindName:()=>NK,typingsInstaller:()=>Sue,updateProjectIfDirty:()=>Kf}),typeof console<"u"&&(I.loggingHost={log(e,n){switch(e){case 1:return console.error(n);case 2:return console.warn(n);case 3:return console.log(n);case 4:return console.log(n)}}})})({get exports(){return S_},set exports(th){S_=th,qu.exports&&(qu.exports=th)}})})(m_e);var jze=m_e.exports,Fb=zze(jze);function Uze(qu){const Dp="/playground.ts",S_=new Map(Object.entries(qu)),th=new Map,Zx=new Set(["/"]);for(const Qp of S_.keys()){const Pf=Qp.split("/");for(let Gl=1;Gl<Pf.length;Gl++)Zx.add(Pf.slice(0,Gl).join("/")||"/")}const Kl={strict:!0,exactOptionalPropertyTypes:!0,noEmit:!0,skipLibCheck:!0,target:Fb.ScriptTarget.ES2022,module:Fb.ModuleKind.ESNext,moduleResolution:Fb.ModuleResolutionKind.Bundler,lib:["lib.es2022.d.ts","lib.dom.d.ts","lib.dom.iterable.d.ts"],types:[]},E7={fileExists:Qp=>S_.has(Qp),readFile:Qp=>S_.get(Qp),directoryExists:Qp=>Zx.has(Qp),getDirectories:()=>[],getSourceFile(Qp,Pf){const Gl=S_.get(Qp);if(Gl===void 0)return;const K0=th.get(Qp);if(K0)return K0;const Ke=Fb.createSourceFile(Qp,Gl,Pf,!0);return th.set(Qp,Ke),Ke},getDefaultLibFileName:()=>"/lib/lib.es2022.d.ts",getDefaultLibLocation:()=>"/lib",getCurrentDirectory:()=>"/",getCanonicalFileName:Qp=>Qp,useCaseSensitiveFileNames:()=>!0,getNewLine:()=>`
 `,writeFile:()=>{},resolveModuleNames:(Qp,Pf)=>Qp.map(Gl=>Gl==="fp-pack"||Gl==="fp-pack/stream"?{resolvedFileName:Gl==="fp-pack"?"/fp-pack/index.ts":"/fp-pack/stream/index.ts",extension:Fb.Extension.Ts}:Fb.resolveModuleName(Gl,Pf,Kl,E7).resolvedModule)};return Qp=>{if(Qp.length>3e4)throw new Error("Please keep the example under 30,000 characters.");S_.set(Dp,Qp),th.delete(Dp);const Pf=Fb.createProgram([Dp],Kl,E7),Gl=Pf.getSourceFile(Dp);if(!Gl)throw new Error("The TypeScript source could not be opened.");const K0=Pf.getTypeChecker(),Ke=[...Pf.getOptionsDiagnostics(),...Pf.getGlobalDiagnostics(),...Pf.getSyntacticDiagnostics(Gl),...Pf.getSemanticDiagnostics(Gl)].map(Dt=>{var zN;const it=(zN=Dt.file)==null?void 0:zN.getLineAndCharacterOfPosition(Dt.start??0);return{line:it?it.line+1:0,column:it?it.character+1:0,code:Dt.code,message:Fb.flattenDiagnosticMessageText(Dt.messageText,`
 `)}}),eC=[];for(const Dt of Gl.statements)if(Fb.isVariableStatement(Dt))for(const it of Dt.declarationList.declarations)Fb.isIdentifier(it.name)&&eC.push({name:it.name.text,type:K0.typeToString(K0.getTypeAtLocation(it.name),it,Fb.TypeFormatFlags.NoTruncation).slice(0,1200)});return{version:Fb.version,types:eC,diagnostics:Ke}}}const Hze=Object.assign({"../../../src/implement/array/append.ts":FFe,"../../../src/implement/array/chunk.ts":zFe,"../../../src/implement/array/concat.ts":BFe,"../../../src/implement/array/drop.ts":GFe,"../../../src/implement/array/dropWhile.ts":VFe,"../../../src/implement/array/every.ts":jFe,"../../../src/implement/array/filter.ts":UFe,"../../../src/implement/array/find.ts":HFe,"../../../src/implement/array/flatMap.ts":qFe,"../../../src/implement/array/flatten.ts":KFe,"../../../src/implement/array/flattenDeep.ts":JFe,"../../../src/implement/array/groupBy.ts":XFe,"../../../src/implement/array/head.ts":YFe,"../../../src/implement/array/index.ts":$Fe,"../../../src/implement/array/init.ts":QFe,"../../../src/implement/array/last.ts":ZFe,"../../../src/implement/array/map.ts":e8e,"../../../src/implement/array/partition.ts":n8e,"../../../src/implement/array/prepend.ts":t8e,"../../../src/implement/array/range.ts":r8e,"../../../src/implement/array/reduce.ts":i8e,"../../../src/implement/array/scan.ts":o8e,"../../../src/implement/array/some.ts":a8e,"../../../src/implement/array/sort.ts":s8e,"../../../src/implement/array/sortBy.ts":l8e,"../../../src/implement/array/tail.ts":c8e,"../../../src/implement/array/take.ts":d8e,"../../../src/implement/array/takeWhile.ts":u8e,"../../../src/implement/array/uniq.ts":p8e,"../../../src/implement/array/uniqBy.ts":f8e,"../../../src/implement/array/unzip.ts":m8e,"../../../src/implement/array/zip.ts":h8e,"../../../src/implement/array/zipIndex.ts":_8e,"../../../src/implement/array/zipWith.ts":g8e,"../../../src/implement/async/debounce.ts":y8e,"../../../src/implement/async/debounceLeading.ts":v8e,"../../../src/implement/async/debounceLeadingTrailing.ts":b8e,"../../../src/implement/async/delay.ts":R8e,"../../../src/implement/async/index.ts":T8e,"../../../src/implement/async/pipeAsync.ts":S8e,"../../../src/implement/async/pipeAsyncSideEffect.ts":E8e,"../../../src/implement/async/pipeAsyncSideEffectStrict.ts":A8e,"../../../src/implement/async/pipeAsyncStrict.ts":I8e,"../../../src/implement/async/retry.ts":D8e,"../../../src/implement/async/throttle.ts":x8e,"../../../src/implement/async/timeout.ts":C8e,"../../../src/implement/composition/complement.ts":P8e,"../../../src/implement/composition/compose.ts":M8e,"../../../src/implement/composition/constant.ts":N8e,"../../../src/implement/composition/curry.ts":k8e,"../../../src/implement/composition/curryN.ts":w8e,"../../../src/implement/composition/flip.ts":L8e,"../../../src/implement/composition/from.ts":O8e,"../../../src/implement/composition/identity.ts":W8e,"../../../src/implement/composition/index.ts":F8e,"../../../src/implement/composition/kept.ts":z8e,"../../../src/implement/composition/memoize.ts":B8e,"../../../src/implement/composition/once.ts":G8e,"../../../src/implement/composition/partial.ts":V8e,"../../../src/implement/composition/pipe.ts":j8e,"../../../src/implement/composition/pipeCheck.ts":U8e,"../../../src/implement/composition/pipeHint.ts":H8e,"../../../src/implement/composition/pipeSideEffect.ts":q8e,"../../../src/implement/composition/pipeSideEffectStrict.ts":K8e,"../../../src/implement/composition/pipeStrict.ts":J8e,"../../../src/implement/composition/pipeWithDeps.ts":X8e,"../../../src/implement/composition/savedPipeline.ts":Y8e,"../../../src/implement/composition/sideEffect.ts":$8e,"../../../src/implement/composition/tap.ts":Q8e,"../../../src/implement/composition/tap0.ts":Z8e,"../../../src/implement/control/cond.ts":e4e,"../../../src/implement/control/guard.ts":n4e,"../../../src/implement/control/ifElse.ts":t4e,"../../../src/implement/control/index.ts":r4e,"../../../src/implement/control/tryCatch.ts":i4e,"../../../src/implement/control/unless.ts":o4e,"../../../src/implement/control/when.ts":a4e,"../../../src/implement/debug/assert.ts":s4e,"../../../src/implement/debug/index.ts":l4e,"../../../src/implement/debug/invariant.ts":c4e,"../../../src/implement/debug/log.ts":d4e,"../../../src/implement/equality/clamp.ts":u4e,"../../../src/implement/equality/equals.ts":p4e,"../../../src/implement/equality/gt.ts":f4e,"../../../src/implement/equality/gte.ts":m4e,"../../../src/implement/equality/includes.ts":h4e,"../../../src/implement/equality/index.ts":_4e,"../../../src/implement/equality/isEmpty.ts":g4e,"../../../src/implement/equality/isNil.ts":y4e,"../../../src/implement/equality/isType.ts":v4e,"../../../src/implement/equality/lt.ts":b4e,"../../../src/implement/equality/lte.ts":R4e,"../../../src/implement/math/add.ts":T4e,"../../../src/implement/math/ceil.ts":S4e,"../../../src/implement/math/div.ts":E4e,"../../../src/implement/math/floor.ts":A4e,"../../../src/implement/math/index.ts":I4e,"../../../src/implement/math/max.ts":D4e,"../../../src/implement/math/mean.ts":x4e,"../../../src/implement/math/min.ts":C4e,"../../../src/implement/math/mul.ts":P4e,"../../../src/implement/math/randomInt.ts":M4e,"../../../src/implement/math/round.ts":N4e,"../../../src/implement/math/sub.ts":k4e,"../../../src/implement/math/sum.ts":w4e,"../../../src/implement/nullable/fold.ts":L4e,"../../../src/implement/nullable/getOrElse.ts":O4e,"../../../src/implement/nullable/index.ts":W4e,"../../../src/implement/nullable/mapMaybe.ts":F4e,"../../../src/implement/nullable/maybe.ts":z4e,"../../../src/implement/nullable/result.ts":B4e,"../../../src/implement/object/assoc.ts":G4e,"../../../src/implement/object/assocPath.ts":V4e,"../../../src/implement/object/dissoc.ts":j4e,"../../../src/implement/object/dissocPath.ts":U4e,"../../../src/implement/object/entries.ts":H4e,"../../../src/implement/object/evolve.ts":q4e,"../../../src/implement/object/has.ts":K4e,"../../../src/implement/object/hasPath.ts":J4e,"../../../src/implement/object/index.ts":X4e,"../../../src/implement/object/keys.ts":Y4e,"../../../src/implement/object/mapValues.ts":$4e,"../../../src/implement/object/merge.ts":Q4e,"../../../src/implement/object/merge.types.ts":Z4e,"../../../src/implement/object/mergeAll.ts":e6e,"../../../src/implement/object/mergeDeep.ts":n6e,"../../../src/implement/object/omit.ts":t6e,"../../../src/implement/object/path.ts":r6e,"../../../src/implement/object/path.types.ts":i6e,"../../../src/implement/object/pathKey.ts":o6e,"../../../src/implement/object/pathOr.ts":a6e,"../../../src/implement/object/pick.ts":s6e,"../../../src/implement/object/prop.ts":l6e,"../../../src/implement/object/propOr.ts":c6e,"../../../src/implement/object/propStrict.ts":d6e,"../../../src/implement/object/values.ts":u6e,"../../../src/implement/string/endsWith.ts":p6e,"../../../src/implement/string/index.ts":f6e,"../../../src/implement/string/join.ts":m6e,"../../../src/implement/string/match.ts":h6e,"../../../src/implement/string/replace.ts":_6e,"../../../src/implement/string/split.ts":g6e,"../../../src/implement/string/startsWith.ts":y6e,"../../../src/implement/string/toLower.ts":v6e,"../../../src/implement/string/toUpper.ts":b6e,"../../../src/implement/string/trim.ts":R6e,"../../../src/index.ts":T6e,"../../../src/stream/append.ts":S6e,"../../../src/stream/chunk.ts":E6e,"../../../src/stream/concat.ts":A6e,"../../../src/stream/drop.ts":I6e,"../../../src/stream/dropWhile.ts":D6e,"../../../src/stream/every.ts":x6e,"../../../src/stream/filter.ts":C6e,"../../../src/stream/find.ts":P6e,"../../../src/stream/flatMap.ts":M6e,"../../../src/stream/flatten.ts":N6e,"../../../src/stream/flattenDeep.ts":k6e,"../../../src/stream/index.ts":w6e,"../../../src/stream/map.ts":L6e,"../../../src/stream/prepend.ts":O6e,"../../../src/stream/range.ts":W6e,"../../../src/stream/reduce.ts":F6e,"../../../src/stream/scan.ts":z6e,"../../../src/stream/some.ts":B6e,"../../../src/stream/take.ts":G6e,"../../../src/stream/takeWhile.ts":V6e,"../../../src/stream/toArray.ts":j6e,"../../../src/stream/toAsync.ts":U6e,"../../../src/stream/utils.ts":H6e,"../../../src/stream/zip.ts":q6e,"../../../src/stream/zipWith.ts":K6e}),qze=Object.assign({"../../../node_modules/typescript/lib/lib.decorators.d.ts":J6e,"../../../node_modules/typescript/lib/lib.decorators.legacy.d.ts":X6e,"../../../node_modules/typescript/lib/lib.dom.asynciterable.d.ts":Y6e,"../../../node_modules/typescript/lib/lib.dom.d.ts":$6e,"../../../node_modules/typescript/lib/lib.dom.iterable.d.ts":Q6e,"../../../node_modules/typescript/lib/lib.es2015.collection.d.ts":Z6e,"../../../node_modules/typescript/lib/lib.es2015.core.d.ts":e3e,"../../../node_modules/typescript/lib/lib.es2015.d.ts":n3e,"../../../node_modules/typescript/lib/lib.es2015.generator.d.ts":t3e,"../../../node_modules/typescript/lib/lib.es2015.iterable.d.ts":r3e,"../../../node_modules/typescript/lib/lib.es2015.promise.d.ts":i3e,"../../../node_modules/typescript/lib/lib.es2015.proxy.d.ts":o3e,"../../../node_modules/typescript/lib/lib.es2015.reflect.d.ts":a3e,"../../../node_modules/typescript/lib/lib.es2015.symbol.d.ts":s3e,"../../../node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts":l3e,"../../../node_modules/typescript/lib/lib.es2016.array.include.d.ts":c3e,"../../../node_modules/typescript/lib/lib.es2016.d.ts":d3e,"../../../node_modules/typescript/lib/lib.es2016.full.d.ts":u3e,"../../../node_modules/typescript/lib/lib.es2016.intl.d.ts":p3e,"../../../node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts":f3e,"../../../node_modules/typescript/lib/lib.es2017.d.ts":m3e,"../../../node_modules/typescript/lib/lib.es2017.date.d.ts":h3e,"../../../node_modules/typescript/lib/lib.es2017.full.d.ts":_3e,"../../../node_modules/typescript/lib/lib.es2017.intl.d.ts":g3e,"../../../node_modules/typescript/lib/lib.es2017.object.d.ts":y3e,"../../../node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts":v3e,"../../../node_modules/typescript/lib/lib.es2017.string.d.ts":b3e,"../../../node_modules/typescript/lib/lib.es2017.typedarrays.d.ts":R3e,"../../../node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts":T3e,"../../../node_modules/typescript/lib/lib.es2018.asynciterable.d.ts":S3e,"../../../node_modules/typescript/lib/lib.es2018.d.ts":E3e,"../../../node_modules/typescript/lib/lib.es2018.full.d.ts":A3e,"../../../node_modules/typescript/lib/lib.es2018.intl.d.ts":I3e,"../../../node_modules/typescript/lib/lib.es2018.promise.d.ts":D3e,"../../../node_modules/typescript/lib/lib.es2018.regexp.d.ts":x3e,"../../../node_modules/typescript/lib/lib.es2019.array.d.ts":C3e,"../../../node_modules/typescript/lib/lib.es2019.d.ts":P3e,"../../../node_modules/typescript/lib/lib.es2019.full.d.ts":M3e,"../../../node_modules/typescript/lib/lib.es2019.intl.d.ts":N3e,"../../../node_modules/typescript/lib/lib.es2019.object.d.ts":k3e,"../../../node_modules/typescript/lib/lib.es2019.string.d.ts":w3e,"../../../node_modules/typescript/lib/lib.es2019.symbol.d.ts":L3e,"../../../node_modules/typescript/lib/lib.es2020.bigint.d.ts":O3e,"../../../node_modules/typescript/lib/lib.es2020.d.ts":W3e,"../../../node_modules/typescript/lib/lib.es2020.date.d.ts":F3e,"../../../node_modules/typescript/lib/lib.es2020.full.d.ts":z3e,"../../../node_modules/typescript/lib/lib.es2020.intl.d.ts":B3e,"../../../node_modules/typescript/lib/lib.es2020.number.d.ts":G3e,"../../../node_modules/typescript/lib/lib.es2020.promise.d.ts":V3e,"../../../node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts":j3e,"../../../node_modules/typescript/lib/lib.es2020.string.d.ts":U3e,"../../../node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts":H3e,"../../../node_modules/typescript/lib/lib.es2021.d.ts":q3e,"../../../node_modules/typescript/lib/lib.es2021.full.d.ts":K3e,"../../../node_modules/typescript/lib/lib.es2021.intl.d.ts":J3e,"../../../node_modules/typescript/lib/lib.es2021.promise.d.ts":X3e,"../../../node_modules/typescript/lib/lib.es2021.string.d.ts":Y3e,"../../../node_modules/typescript/lib/lib.es2021.weakref.d.ts":$3e,"../../../node_modules/typescript/lib/lib.es2022.array.d.ts":Q3e,"../../../node_modules/typescript/lib/lib.es2022.d.ts":Z3e,"../../../node_modules/typescript/lib/lib.es2022.error.d.ts":eze,"../../../node_modules/typescript/lib/lib.es2022.full.d.ts":nze,"../../../node_modules/typescript/lib/lib.es2022.intl.d.ts":tze,"../../../node_modules/typescript/lib/lib.es2022.object.d.ts":rze,"../../../node_modules/typescript/lib/lib.es2022.regexp.d.ts":ize,"../../../node_modules/typescript/lib/lib.es2022.string.d.ts":oze,"../../../node_modules/typescript/lib/lib.es2023.array.d.ts":aze,"../../../node_modules/typescript/lib/lib.es2023.collection.d.ts":sze,"../../../node_modules/typescript/lib/lib.es2023.d.ts":lze,"../../../node_modules/typescript/lib/lib.es2023.full.d.ts":cze,"../../../node_modules/typescript/lib/lib.es2023.intl.d.ts":dze,"../../../node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts":uze,"../../../node_modules/typescript/lib/lib.es2024.collection.d.ts":pze,"../../../node_modules/typescript/lib/lib.es2024.d.ts":fze,"../../../node_modules/typescript/lib/lib.es2024.full.d.ts":mze,"../../../node_modules/typescript/lib/lib.es2024.object.d.ts":hze,"../../../node_modules/typescript/lib/lib.es2024.promise.d.ts":_ze,"../../../node_modules/typescript/lib/lib.es2024.regexp.d.ts":gze,"../../../node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts":yze,"../../../node_modules/typescript/lib/lib.es2024.string.d.ts":vze,"../../../node_modules/typescript/lib/lib.es5.d.ts":bze,"../../../node_modules/typescript/lib/lib.es6.d.ts":Rze,"../../../node_modules/typescript/lib/lib.esnext.array.d.ts":Tze,"../../../node_modules/typescript/lib/lib.esnext.collection.d.ts":Sze,"../../../node_modules/typescript/lib/lib.esnext.d.ts":Eze,"../../../node_modules/typescript/lib/lib.esnext.decorators.d.ts":Aze,"../../../node_modules/typescript/lib/lib.esnext.disposable.d.ts":Ize,"../../../node_modules/typescript/lib/lib.esnext.error.d.ts":Dze,"../../../node_modules/typescript/lib/lib.esnext.float16.d.ts":xze,"../../../node_modules/typescript/lib/lib.esnext.full.d.ts":Cze,"../../../node_modules/typescript/lib/lib.esnext.intl.d.ts":Pze,"../../../node_modules/typescript/lib/lib.esnext.iterator.d.ts":Mze,"../../../node_modules/typescript/lib/lib.esnext.promise.d.ts":Nze,"../../../node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts":kze,"../../../node_modules/typescript/lib/lib.scripthost.d.ts":wze,"../../../node_modules/typescript/lib/lib.webworker.asynciterable.d.ts":Lze,"../../../node_modules/typescript/lib/lib.webworker.d.ts":Oze,"../../../node_modules/typescript/lib/lib.webworker.importscripts.d.ts":Wze,"../../../node_modules/typescript/lib/lib.webworker.iterable.d.ts":Fze}),QX={};for(const[qu,Dp]of Object.entries(Hze))QX[qu.replace("../../../src/","/fp-pack/")]=String(Dp);for(const[qu,Dp]of Object.entries(qze))QX[`/lib/${qu.split("/").pop()}`]=String(Dp);const Kze=Uze(QX);self.onmessage=qu=>{const{id:Dp,code:S_}=qu.data;try{self.postMessage({id:Dp,report:Kze(S_)})}catch(th){self.postMessage({id:Dp,error:th instanceof Error?th.message:String(th)})}}})();
-//# sourceMappingURL=typecheck.worker-DUgul3aW.js.map
+//# sourceMappingURL=typecheck.worker-DyCPONJL.js.map
