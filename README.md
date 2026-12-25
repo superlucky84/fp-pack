@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.22.0](#upgrading-to-0220)
 - [Upgrading to 0.21.0](#upgrading-to-0210)
 - [Upgrading to 0.20.0](#upgrading-to-0200)
 - [Upgrading to 0.19.0](#upgrading-to-0190)
@@ -428,6 +429,36 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.22.0
+
+0.22.0 changes only types. `takeWhile` of arrays reads a type guard, as `filter` does:
+
+<!-- inference-usability: takeWhile with a type guard -->
+
+```typescript
+import { pipe, takeWhile, complement, isNil, map } from 'fp-pack';
+
+type Post = { id: string };
+declare const slots: (Post | null)[];
+
+const readyIds = pipe(
+  slots,
+  takeWhile(complement(isNil)),
+  map((post) => post.id) // post: Post, before: an error, 'post' is possibly 'null'
+); // string[]
+```
+
+The array is narrower now, so some uses of it give a new error, the same as with `filter`. After
+`const leading = takeWhile(complement(isNil), slots)`:
+
+- `leading.push(null)`, `leading.includes(slot)` and `leading.concat(slots)` do not fit a `Post[]`. Declare it with the
+  wider type: `const leading: (Post | null)[] = ...`. To join, `[...leading, ...slots]` works as well.
+- With a guard for a type that the array cannot have, such as `takeWhile(isText, slots)`, the result is a `string[]`.
+
+`dropWhile` and the `takeWhile` of `fp-pack/stream` are unchanged.
+
+See the [0.22.0 notes](CHANGELOG.md#0220) for the full list.
 
 ## Upgrading to 0.21.0
 

@@ -17,6 +17,8 @@
 - [x] **TW-DC-5 — A dead link gets a page if the function exists.** `takeWhile`, `dropWhile`, `flatten` and `zipWith` of
   arrays get one. fp-pack has no `slice`, `findIndex`, or `reject` and `partition` for streams: those cards show a
   function that it has. `pipeAsync` had a wrong address. Validate TW-06.
+- [x] **TW-DC-6 — Version 0.22.0.** Owner's decision on 2026-12-25. Not 0.21.1, because the narrower array can give new
+  compile errors (TW-DC-4). Validate REL-16.
 
 ## Predicates from other calls in `when`, `unless` and `ifElse` — 2026-12-25
 

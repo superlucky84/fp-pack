@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.22.0
 
 - `takeWhile` of arrays reads a type guard, as `filter` does. After `takeWhile(complement(isNil))` the elements are no
   longer `null` or `undefined` for TypeScript, and after `takeWhile((shape) => shape.kind === 'circle')` they are
