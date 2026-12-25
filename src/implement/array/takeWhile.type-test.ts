@@ -213,3 +213,9 @@ export type PrimitiveRests = [
   Expect<Equal<typeof idRest, (BrandedId | null)[]>>,
   Expect<Equal<typeof shortRest, typeof shortWords>>,
 ];
+
+// String indices can be written as either 0 or '0'.
+const hasFirst = (v: unknown): v is { '0': string } =>
+  typeof (v as { '0'?: unknown } | null)?.[0] === 'string';
+const nonEmptyWords = filter(hasFirst, ['a', '']);
+export type IndexedWords = Expect<Equal<typeof nonEmptyWords, (string & { '0': string })[]>>;

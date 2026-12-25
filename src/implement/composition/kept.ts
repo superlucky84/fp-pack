@@ -2,8 +2,9 @@ type Primitive = string | number | bigint | boolean | symbol | null | undefined;
 // A primitive can satisfy a refinement of its own properties, e.g. a string
 // with length 3. Only a missing required property rules that out.
 type RequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];
+type PrimitiveKeys<P> = keyof P | (number extends keyof P ? `${number}` : never);
 type StructuralMatch<P, T> = [keyof T] extends [never] ? never
-  : RequiredKeys<T> extends keyof P ? P & T : never;
+  : RequiredKeys<T> extends PrimitiveKeys<P> ? P & T : never;
 // What a value can be that is one of T and one of S, member by member. `T & S` only for an S that no member of T
 // holds: of a `Post | Page` and a guard for `Page | null` it leaves `Page`, and not `Page | (Post & Page)`.
 type Overlap<T, S, All = T> = T extends S
