@@ -21,6 +21,8 @@ declare const repository: api.Repository<Item>;
 const items = [item];
 
 export const results = {
+  runAsyncEffect: api.runAsyncEffect(item, loadOrStop),
+  effectPipes: [api.effectPipes.pipeSideEffect(item, step), api.effectPipes.pipeAsyncSideEffect(item, loadOrStop)],
   value: api.value(item),
   property: api.property(item),
   twoSteps: api.twoSteps(item),

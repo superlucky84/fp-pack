@@ -29,7 +29,7 @@ export type {
   Step as PipeStep,
   StepReturns as PipeStepReturns,
 } from './pipeCheck';
-export { default as pipeSideEffect } from './pipeSideEffect';
+export { default as pipeSideEffect, type PipeSideEffect } from './pipeSideEffect';
 export { default as pipeSideEffectStrict } from './pipeSideEffectStrict';
 export { default as compose } from './compose';
 export { default as curry } from './curry';

@@ -281,8 +281,7 @@ built with `declaration: true`.
 TS 5.4 is not part of the packed check, which stops there at eight older type tests. The files
 of DECL-01 and DECL-02 were compiled with it by hand on 2026-12-23 and pass.
 
-Known limit: TypeScript 5 and 6 cannot write an object with both `pipeSideEffect` and
-`pipeAsyncSideEffect` (TS7056). The same was true for 0.15.0.
+An exported `pipeAsyncSideEffect` and an object holding both side-effect pipes must emit compact declarations using the exported pipe types (DECL-05).
 
 ## Active feature — agent check with Claude (2026-12-23)
 
