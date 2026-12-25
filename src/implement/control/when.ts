@@ -1,5 +1,5 @@
 import curry from '../composition/curry';
-import type { Kept } from '../composition/kept';
+import type { GuardRest, Kept } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
@@ -40,7 +40,7 @@ type Passed<T, P> = Names<P> extends [infer N]
   : P extends Guard<infer S> ? Kept<T, S, P> : T;
 type Failed<T, P> = Names<P> extends [infer N]
   ? [{}] extends [N] ? T & Possible<P> : (T & {}) | (T & Exclude<Possible<P>, N>)
-  : P extends Guard<infer S> ? Exclude<T, S> : T;
+  : P extends Guard<infer S> ? GuardRest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
 // The index is 0 either way. It has to ask for P: TypeScript does not look for T in a type that waits for P.

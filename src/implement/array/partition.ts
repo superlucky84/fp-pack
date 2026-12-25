@@ -1,9 +1,9 @@
 import curry from '../composition/curry';
-import type { Kept } from '../composition/kept';
+import type { GuardRest, Kept } from '../composition/kept';
 
 type Partition = {
-  <T, S extends T>(predicate: (value: T) => value is S): (arr: readonly T[]) => [S[], Exclude<T, S>[]];
-  <T, S extends T, A extends readonly unknown[] = readonly T[], Call = 0>(predicate: (value: T) => value is S, arr: readonly T[] & A): [Kept<A[number], S, Call>[], Kept<A[number], Exclude<T, S>, Call>[]];
+  <T, S extends T>(predicate: (value: T) => value is S): (arr: readonly T[]) => [S[], GuardRest<T, S>[]];
+  <T, S extends T, A extends readonly unknown[] = readonly T[], Call = 0>(predicate: (value: T) => value is S, arr: readonly T[] & A): [Kept<A[number], S, Call>[], Kept<A[number], GuardRest<T, S>, Call>[]];
   <T>(...args: [predicate: (value: T) => boolean]): (arr: readonly T[]) => [T[], T[]];
   <T>(...args: [predicate: (value: T) => boolean, arr: readonly T[]]): [T[], T[]];
 };

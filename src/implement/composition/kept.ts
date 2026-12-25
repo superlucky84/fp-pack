@@ -17,3 +17,10 @@ type IsMore<T, S> = [S] extends [T] ? false : [Overlap<T, S>] extends [never] ? 
  */
 export type Kept<T, S, Call> = (<G>() => G extends (Call extends unknown ? { is: IsMore<T, S> } : never) ? 1 : 2) extends
   (<G>() => G extends { is: true } ? 1 : 2) ? Overlap<T, S> : S;
+
+// TypeScript considers {} assignable to object, but it can still hold primitives.
+// Only remove the whole member when the guard covers those values too.
+// NoInfer keeps this extra branch from inferring the input from the expected result of when.
+export type GuardRest<T, S> = T extends S
+  ? [string | number] extends [T] ? [string | number] extends [S] ? never : NoInfer<T> : never
+  : T;

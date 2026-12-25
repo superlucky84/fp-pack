@@ -1,12 +1,12 @@
 import curry from '../composition/curry';
-import type { Kept } from '../composition/kept';
+import type { GuardRest, Kept } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
 // One overload family serves type guards and plain predicates. Separate guard
 // overloads were tried first and, when rejected, left callbacks typed as never
 // (false side) or inline generic callbacks such as tap(...) typed as unknown.
-type Rest<T, S> = [Exclude<T, S>] extends [never] ? T : Exclude<T, S>;
+type Rest<T, S> = [GuardRest<T, S>] extends [never] ? T : GuardRest<T, S>;
 // isNil has its own branch. Inside a function with a type parameter TypeScript does not replace that
 // parameter in P, so a type read from P would stay unresolved for the callers of the function.
 type Guard<S> = (value: any) => value is S;

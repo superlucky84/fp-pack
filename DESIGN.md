@@ -106,9 +106,9 @@
   know, so it gets the type from before, as in `unless` and `ifElse` (CPL-DC-11). Validate GC-04.
 - [x] **GC-DC-7 — `{}` is never ruled out by a guard for objects.** After `isNil` an `unknown` value is `{}`.
   TypeScript says that `{}` is an `object`, but it can be a text. Without this rule the value after `[isNil, ...],
-  [isObject, ...]` had a type that did not hold for a string. `ifElse`, `when`, `unless`, `partition` and
-  `complement` do not have this rule. There it matters only for a value of the type `{} | null`; recorded as an open
-  point in IMPLEMENT. Validate GC-04.
+  [isObject, ...]` had a type that did not hold for a string. `ifElse`, `when`, `unless` and `partition` use
+  `GuardRest` for the same case. If the remainder still includes the guarded type, `complement` returns a plain
+  predicate because its false branch could otherwise narrow to `never`. Validate GC-04.
 - [x] **GC-DC-8 — Every question about a type parameter gets its answer at once.** In `<T>(x: T | null, d: T) =>
   guard((v) => v !== null, d, x)` a type that waits for T could not be used in the function. The answer there is
   `T & S`, and for the opposite of `isNil` it is `T & {}`. In `cond` the rest after `isNil` goes through `Received`,
