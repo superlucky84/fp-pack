@@ -1,5 +1,17 @@
 # fp-pack Design Document
 
+## 0.23.0 guard inference
+
+- A saved `when` with a plain predicate on `any` falls through to the callback annotation overload. In `cond`
+  the first predicate supplies `unknown` so later handlers cannot silently acquire `any`. The overloads
+  that receive a value or contextual input still use that input (#31).
+- For array guards, the type of the predicate parameter and the type of the input array are inferred separately.
+  The parameter `readonly T[] & A` keeps contextual typing for inline callbacks and captures the actual array
+  even when the guard accepts a wider type. The false side of `partition` uses `GuardRest<A[number], S>` (#29, #32).
+- `ArrayKept` specializes the CPL-07 rule below for arrays. Disjoint elements leave `never`, and an open
+  generic input keeps its intersection with the guard. For `Array.isArray`, use the input's array members
+  instead of propagating `any[]` into a known list. The stream and control helpers still use `Kept` (#32, #33).
+
 ## Type guards in `takeWhile` of arrays — 2026-12-25
 
 - [x] **TW-DC-1 — The signatures are those of `filter`.** Each element that `takeWhile` takes has passed the predicate, so

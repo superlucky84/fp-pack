@@ -23,14 +23,9 @@ pipe(posts, takeWhile(isPost)); // 0.21.0: unknown[]
 
 Non-goals: `dropWhile`. What it leaves can contain every element again, so a guard says nothing about the result.
 
-Known limits, the same as in `filter`:
-
-- For a guard that is never true for the value, such as `isText` on a `Post[]`, the result has the type of the guard,
-  `string[]`, and is not empty for TypeScript.
-- In a function with a type parameter, `<T>(xs: T[]): T[] => takeWhile(isText, xs)` is rejected: the result is a
-  `string[]`. Leave out the declared result, or write the guard for T.
-- `takeWhile(Array.isArray, values)` gives `any[][]`, as `values.filter(Array.isArray)` does. In 0.21.0 the elements kept
-  their type.
+Updated in 0.23.0 (#32, #33). For direct array calls and pipes, the result must fit the input element type
+even in a generic function. Disjoint guards leave `never`. A check with `Array.isArray` preserves known
+array members. A function saved before the array is known still relies on its predicate's parameter type.
 
 ## Feature — `when`, `unless` and `ifElse` take a predicate from another call (2026-12-25)
 
@@ -69,7 +64,7 @@ Known limits, all but the last two pinned in `predicate-calls.type-test.ts`:
 - In a function with a type parameter a predicate for `unknown` still gives `unknown`:
   `<T>(x: T) => pipe(x, when(isUnknown, ...))`. As in 0.20.0, and in `guard`.
 - For a value of type `any` the predicate says what the value is: `unknown` for one that takes `unknown`. As in 0.20.0.
-- A saved function whose predicate takes `any` still takes and gives `any`.
+- In 0.23.0, a saved two-argument `when` with a plain predicate on `any` uses a callback annotation or falls back to `unknown` (#31).
 - A predicate from another call with a wrong annotation, `pipe(posts, when(some((n: number) => n > 1), (p) => p))`: the
   error is at the callback `(p) => p` and not at `when`, and names both types, `Post[]` and `readonly number[]`.
 - After an error in a call with the value as the last argument, TypeScript goes on with a function as the result. A
@@ -127,8 +122,8 @@ Known limits, each pinned in `guard-cond.type-test.ts`:
   when its callbacks are generic functions, such as `identity`, depending on the code in front of it.
 - A predicate with a parameter of type `any` does not say what the value is. In a pipe the value keeps its type now, in
   `guard` and in `cond`, and a saved `guard(check, 0)` takes a value of any type and gives that type or the default.
-  All of these gave `any` in 0.19.0, which hid mistakes behind them. A saved `cond` that starts with such a predicate
-  still takes and gives `any`.
+  All of these gave `any` in 0.19.0, which hid mistakes behind them. Since 0.23.0 a saved `cond` starting with a plain
+  predicate on `any` uses `unknown` for the input (#31).
 - `compose((v) => v.length, guard(check)(fallback))`, with a callback without an annotation in front of a `guard`
   that gets one argument at a time: `v` is `unknown`. Annotate `v`. 0.19.0 took this form and rejected
   `guard(check, fallback)` in the same place.
@@ -167,11 +162,8 @@ Known limits, each pinned in `complement.type-test.ts`:
 - In a function with a type parameter, a guard of your own of the form `(value: T | null | undefined) => value is T`
   is not accepted with a callback that uses the value, `pipe(x, when(isDefined, (v) => v.id))`, as in 0.18.0.
   `complement(isNil)` and `value is NonNullable<T>` are.
-- CPL-07 has three exceptions. In a function with a type parameter, `<T extends string | number>(xs: T[]) =>
-  filter(complement(isText), xs)`, the member that the value cannot have stays in the result. So it does in a pipe,
-  where these helpers take the type of the value from the guard, and in a stream of a `string[] | number[]`. All are
-  as in 0.18.0 for a guard without `complement`. A guard whose parameter has the type of the value has no such
-  member.
+- In 0.23.0 the array cases of CPL-07 work in a generic function and in a pipe. In a stream of
+  `string[] | number[]`, a guard can still leave a member that the value cannot have.
 - With a guard `(value: T | undefined) => value is T`, a callback in `unless` that uses the `undefined` is not
   accepted in a pipe, as in 0.18.0. `unless(isSet, () => fallback)` is.
 
