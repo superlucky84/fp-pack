@@ -22,7 +22,11 @@
     `strictNullChecks` this was an error before;
   - a `cond` that is saved in a variable, has a first condition for `unknown` and generic functions such as
     `identity` as callbacks: the result is `unknown` now. Before, it was that or the type of the value, depending on
-    the code in front of it. Write the list where it is used, or annotate the first condition.
+    the code in front of it. Write the list where it is used, or annotate the first condition;
+  - a `guard` or `cond` that is saved in a variable and whose first condition has a parameter of type `any`: the value
+    is `unknown` now and not `any`, so mistakes behind it show up. Annotate the condition;
+  - `compose((v) => v.length, guard(check)(fallback))`: `v` needs an annotation, as it did with
+    `guard(check, fallback)`.
 - Not read as a guard: `complement(isNil)` written inside of the list of `cond`. The branch gets the whole value, as
   before. Put `isNil` first, or save it: `const notNil = complement(isNil)`.
 - The runtime code is unchanged.

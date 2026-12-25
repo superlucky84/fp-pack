@@ -5,15 +5,16 @@
 - [x] **GC-DC-1 — `guard` answers with what is left of the value, in the words of `unless`.** The value goes on, so
   the result is the member of T that the guard accepts and not the wider type that the guard names (PRED-DC-11).
   The default is added unless it fits already: `'draft' | 'live'` and not `'draft' | 'live' | 'draft'`, and a
-  default of type `any` leaves T. Without a type guard the result is T, as before. Validate GC-01/GC-04.
+  default of type `any` leaves T. Without a type guard the result is T, as before. See GC-DC-15 for objects and
+  lists. Validate GC-01/GC-04.
 - [x] **GC-DC-2 — The default must fit the type of the value.** `guard((v) => v === 'draft', 'live')` on a
   `'draft' | 'live'` gives both, and a default of `0` is rejected. Unchanged from 0.19.0. Validate GC-01.
 - [x] **GC-DC-3 — A saved `guard` without a type takes the type with the value.** For `guard(complement(isNil),
   'anon')` alone nothing says what T is. The result is then `<V>(value: V) => (V & {}) | string`. The same signature
   serves both cases, because a callback gets its type once, from the first signature that TypeScript tries.
   Validate GC-01.
-- [x] **GC-DC-4 — `cond` has one type parameter for each of sixteen predicates and for what each of them leaves.**
-  `T2 = Failed<T, P1>`, `T3 = Failed<T2, P2>` and so on are defaults: TypeScript works them out while it goes
+- [x] **GC-DC-4 — `cond` has one type parameter for each of sixteen predicates.** What each of them leaves is worked out
+  in the type of the list: `Later` goes from branch to branch with the rest. TypeScript asks for it while it goes
   through the list, so the predicate of the third branch gets its type before it is read itself. Validate GC-02.
 
   Tried first:
@@ -26,6 +27,8 @@
     predicates are callbacks and no branch uses its value, `[isText, () => 0], [(v) => v === null, () => 0],
     [(v) => typeof v === 'number' || v, () => 0]`, TypeScript works out the constraint of the third before it has
     read the second.
+  - A type parameter for each rest too, `T2 = Failed<T, P1>`, `T3 = Failed<T2, P2>`. The first version had them. A type
+    parameter that has only a default does not exist yet where GC-DC-14 needs it.
 - [x] **GC-DC-5 — Sixteen branches, then the rest together.** The branches from the seventeenth on share what the
   sixteenth leaves. Ten were the first choice and cost 15 to 20% less, but a list with one branch for each member of
   a union can be longer than that. The type of the rest has no default and the constraint `{} | null | undefined`: with
@@ -45,22 +48,23 @@
   function that has a branch `(v) => pipe(v, ...)` (TS5088). Validate GC-03/GC-06.
 - [x] **GC-DC-9 — The old signatures stay, behind the new ones.** They serve explicit type arguments, a list from a
   variable and a list that the new ones reject. No new signature takes two type arguments, so that `guard<A, B>(...)`
-  and `cond<A, B>(...)` mean what they did. Validate GC-05.
+  and `cond<A, B>(...)` mean what they did. For that the signature of GC-DC-12 has `_Third`, a type parameter without
+  use. Without it `cond<string, 'a' | 'b'>([[check, () => 'a'], ...])` took the two for T and the first result.
+  Validate GC-05.
 - [x] **GC-DC-10 — The helper types stay copied.** PRED-DC-7 as before. `guard` and `cond` have no type in their
   results that needs a name outside. Validate GC-06.
-- [x] **GC-DC-11 — A later predicate is asked for a function with a `length`.** `[predicate: P & Check<T2>, ...]`
-  gives a callback in the list its parameter. With the plain function type `(value: T2) => boolean` TypeScript fills
+- [x] **GC-DC-11 — A later predicate is asked for a function with a `length`.** `[predicate: P & Check<T>, ...]`
+  gives a callback in the list its parameter. With the plain function type `(value: T) => boolean` TypeScript fills
   in the type parameter of a generic guard, and `isNil` in the second branch was read as a guard for nothing: the
   branches behind it still had the `null`. TypeScript does this only where a type has nothing but one call
   signature. Every function has a `length`, so nothing else changes. Validate GC-02.
 - [x] **GC-DC-12 — A saved list takes the type from its first predicate, or it is generic.** In place, the value says
   what T is. In `const label = cond([...])` the annotation of the first predicate does. If it says nothing, because
-  the predicate is generic like `isNil`, takes `any` or has no parameter, the list is rejected (`Said`) and the next
+  the predicate is generic like `isNil`, takes `any` or has no parameter, the list is rejected (`Unsaid`) and the next
   signature makes it a function with a type parameter, `<T>(value: T) => ...`. Validate GC-02/GC-05.
 
   - In 0.19.0 most of these lists were rejected, some became generic functions and a few took `unknown`, depending on
     the order in which TypeScript had met the types. The first version of this change made all of them take `unknown`.
-  - Said stands at the callback and not at the predicate, for the reason in GC-DC-11.
   - Only the first predicate decides in the generic signature. With all of them, one guard for `unknown` further down
     made the whole list take `unknown` (39 new errors in 6,000 lists instead of 9).
   - What the guards leave is not known in such a list: the callbacks get T. TypeScript also leaves the name T in the
@@ -68,9 +72,25 @@
     this only by rejecting the calls again: about 1,100 of the 6,000 compile because of it, one in eight of them with
     such a name.
 - [x] **GC-DC-13 — The cost is accepted.** Type instantiations for a file with 200 calls: `cond` with one branch
-  111,000 → 253,000, with nine 130,000 → 480,000, with five plain branches in a pipe 154,000 → 369,000 (memory
-  227 → 346 MB); `guard` in a pipe 115,000 → 156,000. The check of such a file takes up to a second longer. Validate
-  GC-06.
+  111,000 → 288,000, with nine 130,000 → 564,000, with five plain branches in a pipe 154,000 → 428,000 (memory
+  226 → 350 MB); `guard` in a pipe 115,000 → 174,000. The check of such a file takes up to a second longer. The type
+  `Next` for one branch is a part of this: written out inside `Later` it cost a third more. Validate GC-06.
+- [x] **GC-DC-14 — The types answer before TypeScript knows the predicate.** In `cond([[isEmpty, ...], [() => true,
+  map((p) => p.title)]])` the second callback comes from a call. TypeScript asks what the list wants there while it
+  still collects the types, to give it to the `(p) => ...` inside, and every type parameter without a candidate is
+  `never` then. The first version answered `never`, and `p` was `unknown`. Now each type has an answer for this moment:
+  a predicate that is `never` takes nothing, so the callback gets what the predicates that are known leave, and at
+  least the type of the value. The same for a predicate from a call, `some((p) => ...)`. A union, `P | Predicate<T>`,
+  would be shorter, but TypeScript takes the type of a plain callback from the wrong half of it. Validate GC-05.
+- [x] **GC-DC-15 — The default stands for the member of T that it fits.** `guard(isDone, { id: 'x' })` on a
+  `{ id: string; done?: boolean }` gave `Done | { id: string }`, and `v.done` behind it was an error. `Fitting` adds the
+  missing optional properties. A list becomes the list of T, and of two types that fit each other only the wider one
+  stays: TypeScript keeps both in `Shape[] | Circle[]`, and `map` cannot read that. Validate GC-01/GC-05.
+- [x] **GC-DC-16 — Where only the result is known, it says what the value is.** In `compose(trim,
+  guard(complement(isNil), 'x'))` nothing names the value, but `trim` wants a string. 0.19.0 had one type for value and
+  result, so the value was a `string`. The new signatures do not take T from the result on purpose: `const f: (name:
+  string | null) => string = guard(...)` must not make it `string`. So the type that is wanted has a type parameter of
+  its own, W, and T is W when neither the place nor the predicate names T. Validate GC-05.
 
 
 ## Type guards through `complement` — 2026-12-24

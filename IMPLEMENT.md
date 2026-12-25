@@ -63,7 +63,7 @@ Entry: phases 1 and 2 pass the type tests.
 Exit: every known limit is in REQUIREMENTS and pinned by a test; no new error in the generated calls that is not a
 mistake in the call or a known limit.
 
-Evidence: 66,799 generated calls against 0.19.0 in strict mode, 16,399 of them for `guard`. `guard`: no new error,
+Evidence, before phase 5: 66,799 generated calls against 0.19.0 in strict mode, 16,399 for `guard`. `guard`: no new error,
 1,701 errors less. `cond`: 370 new errors, about 6,100 less. Of the 370:
 
 - 308 are a comparison that is always true or always false, with a member that an earlier branch took (TS2367);
@@ -121,11 +121,59 @@ Files:
 - `docs/src/pages/Guard_ko.tsx` (modified)
 - `scripts/check-packed-pipe.mjs` (modified)
 
+### GC Phase 5 — Findings of the first review: done
+
+Refs: GC-01, GC-05, GC-DC-4, GC-DC-9, GC-DC-13, GC-DC-14, GC-DC-15, GC-DC-16
+
+Entry: the review of `7eb274e` asked for changes. The generated calls of phase 3 had no callbacks from another
+function, no explicit type arguments with literal results and few kinds of places around the call, so its claim of no
+new errors for `guard` did not hold for those.
+
+- [x] Reported by the review, code that 0.19.0 took:
+  - `cond<string, 'a' | 'b'>([...])`, also with tuples and objects as results, was rejected (GC-DC-9);
+  - a callback from another function in `cond`, `map((p) => ...)`, had `unknown` for `p` (GC-DC-14);
+  - the same for a predicate from another function, `some((p) => ...)`, in `guard` and `cond` (GC-DC-14).
+- [x] Found while fixing these, also code that 0.19.0 took:
+  - behind a `guard` with a type guard, a default without an optional property hid that property, and `map` could not
+    read `Shape[] | Circle[]` (GC-DC-15);
+  - `compose(trim, guard(...))` was rejected (GC-DC-16).
+- [x] Type tests for all of them, written first for the reported ones, and generated calls for each of these forms.
+
+Exit: no call in the generated sets, the examples of the documentation or the written ones has a new error that is
+not a mistake in the call or a known limit.
+
+Evidence: the calls of phase 3 again, with the same counts. 32,000 more against 0.19.0: callbacks and predicates from
+other functions, steps behind `guard`, function references and lists from elsewhere, 50 kinds of places around a call,
+functions with a type parameter, and `compose`. 4,274 errors less and 440 new ones, read by group:
+
+- most ask again for something that an earlier branch or the guard has ruled out: a comparison (TS2367), `instanceof`,
+  or a property of a value that cannot be there;
+- the others are a predicate with a parameter of type `any`, whose `any` hid the mistake, the one form of `compose` in
+  the known limits, and a result that does not fit where it is used.
+
+All 56 examples of the documentation with `guard` or `cond` have the errors that they have with 0.19.0 and no other.
+Real results: `guard` 15,092 checked, none outside of its type; `cond` 18,478 checked, 363 with the stray name T of
+the known limit, none wrong otherwise. The values in the branches against `if`: the counts of phase 3. 121 deliberate
+changes: 117 noticed by the type tests, one by the declaration files in the packed check, and three that mean the same.
+vitest 588 passed; the packed check passed on TS 5.9.3, 6.0.3 and 7.0.2; no JavaScript file differs from the
+published 0.19.0. Compile cost: GC-DC-13.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/control/cond.ts` (modified)
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (modified)
+
 Handoff:
 
-- done: phases 1 to 4: code, tests and documents.
-- next: review, pull request, then GC-MT-1 and GC-MT-2. The version is the owner's decision.
+- done: phases 1 to 5: code, tests, documents and the findings of the first review.
+- next: second review, pull request, then GC-MT-1 and GC-MT-2. The version is the owner's decision.
 - blocked: nothing. Open, not started:
+  - `when`, `unless` and `ifElse` with a predicate from another function, `when(some((p) => p.done), ...)` in a pipe:
+    `p` is `unknown`. In 0.17.4, 0.18.0 and 0.19.0 too. GC-DC-14 has the way to solve it.
   - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
   - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
     the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 and 0.19.0 too.

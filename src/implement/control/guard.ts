@@ -48,31 +48,47 @@ type Both<T, S, P> = Known<T, P> extends true ? Narrowed<T, Named<S>> : IsAny<T,
 type Passed<T, P> = Closed<P> extends true
   ? Names<P> extends [infer N] ? T & N : P extends Guard<infer S> ? Both<T, S, P> : T
   : P extends Guard<infer S> ? T & S : T;
-// The value or the default. A default that fits what the guard leaves adds nothing. Without a type guard, or
-// with a default of type `any`, T is all there is to say.
+// The default as a member of T: `{ id: 'x' }` for a `{ id: string; done?: boolean }` may be asked for `done`.
+// A list is that list of T, for the reason below.
+type Fitting<T, D> = D extends unknown ? Filled<D, T extends unknown ? (D extends T ? T : never) : never> : never;
+type Filled<D, M> = [M] extends [never] ? D
+  : M extends D ? M
+  : D extends readonly unknown[] ? (M extends readonly unknown[] ? M : D)
+  : keyof M extends keyof D ? D : D & Pick<M, Exclude<keyof M, keyof D>>;
+// The value or the default. The one that fits the other adds nothing: TypeScript would keep both, and helpers such as
+// map cannot read `Shape[] | Circle[]`. Without a type guard, or with a default of type `any`, T is all there is to say.
 type Valid<T, P, D> = IsAny<D, P, true> extends true ? T : P extends Guard<any>
-  ? IsAny<T, P, false> extends true
-    ? [D] extends [Passed<T, P>] ? Passed<T, P> : Passed<T, P> | D
-    : Passed<T, P> | D
+  ? IsAny<T, P, false> extends true ? Either<Passed<T, P>, D, Fitting<T, D>> : Passed<T, P> | D
   : T;
+type Either<V, D, F> = [D] extends [V] ? V : Exclude<V, F> | F;
 // Not an inference site: `const orAnon: (name: string | null) => string = guard(...)` must not take T from the result.
-type Given<T, P> = [T][P extends any ? 0 : never];
+// Both answers are 0, so that the type is T, but TypeScript asks only when it knows P.
+type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
+// In compose(trim, guard(complement(isNil), 'x')) only trim says something of the value: guard has to give a string. W is
+// that type, `unknown` elsewhere. The answer is V, but TypeScript looks for W in both before it knows P.
+type Wanted<V, P, W> = [P] extends [never] ? W : V;
+// For a predicate that a call makes, such as some((p) => ...), TypeScript asks what guard wants before it knows P, and P
+// is `never` then. The function inside gets the type of the value. T is `never` too where its default has to say it.
+type Asked<T, P, W> = [P] extends [never] ? Predicate<Given<[T] extends [never] ? W : T, P>> : P;
 // T is unknown when neither the place of the call nor the predicate names it, as in a saved
 // guard(complement(isNil), 'anon'). The type of the value comes with the value then.
 type Unnamed<T, P> = Yes<P extends unknown ? { is: unknown extends T ? (0 extends 1 & T ? false : true) : false } : never>;
 type Later<P, D> = Names<P> extends [infer N]
   ? <V>(value: V) => (V & N) | D
   : P extends Guard<infer S> ? <V>(value: V) => (V & Named<S>) | D : <V>(value: V) => V | D;
-type Saved<T, P, D> = Unnamed<T, P> extends true ? Later<P, D> : (value: T) => Valid<Given<T, P>, P, D>;
-// Without a value to go by, the annotation of the predicate says what T is. `any`, as in Array.isArray, says nothing.
-type Annotated<P> = P extends (value: infer A) => unknown ? (0 extends 1 & A ? unknown : A) : unknown;
+type Saved<T, P, D, W> = Unnamed<T, P> extends true ? Later<P, D> : (value: T) => Wanted<Valid<Given<T, P>, P, D>, P, W>;
+// Without a value to go by, the annotation of the predicate says what T is, and then W. `any`, as in Array.isArray,
+// and `unknown` say nothing.
+type Annotated<P, W> = P extends (value: infer A) => unknown
+  ? Yes<P extends unknown ? { is: unknown extends A ? true : false } : never> extends true ? W : A
+  : W;
 
 // The last three signatures are those of earlier versions. They serve two explicit type arguments, <T, U>, for which
-// _Third is there, and calls that the first three reject: guard((n: number) => n > 0, 0, 5), where T is not 5.
+// W without a default is there, and calls that the first three reject: guard((n: number) => n > 0, 0, 5), where T is not 5.
 type GuardFn = {
-  <P extends Predicate<T>, _Second, _Third, T = Annotated<P>>(...args: [predicate: P]): <U extends T>(defaultValue: U) => Saved<T, P, U>;
-  <P extends Predicate<T>, U extends T, _Third, T = Annotated<P>>(...args: [predicate: P, defaultValue: U]): Saved<T, P, U>;
-  <P extends Predicate<T>, U extends T, T>(...args: [predicate: P, defaultValue: U, value: T]): Valid<T, P, U>;
+  <P extends Predicate<T>, _Second, W, T = Annotated<P, W>>(...args: [predicate: Asked<T, P, W>]): <U extends T>(defaultValue: U) => Saved<T, P, U, W>;
+  <P extends Predicate<T>, U extends T, W, T = Annotated<P, W>>(...args: [predicate: Asked<T, P, W>, defaultValue: U]): Saved<T, P, U, W>;
+  <P extends Predicate<T>, U extends T, T>(...args: [predicate: Asked<T, P, T>, defaultValue: U, value: T]): Valid<T, P, U>;
   <T, U extends T>(...args: [predicate: (value: T) => boolean]): (defaultValue: U) => (value: T) => T;
   <T, U extends T>(...args: [predicate: (value: T) => boolean, defaultValue: U]): (value: T) => T;
   <T, U extends T>(...args: [predicate: (value: T) => boolean, defaultValue: U, value: T]): T;

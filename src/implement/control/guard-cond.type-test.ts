@@ -1,4 +1,6 @@
-import { complement, cond, guard, identity, isEmpty, isNil, isType, map, pipe, pipeAsync, pipeSideEffect } from '../../index';
+import {
+  complement, compose, cond, every, filter, guard, identity, ifElse, isEmpty, isNil, isType, map, pipe, pipeAsync, pipeSideEffect, prop, some, tap, when,
+} from '../../index';
 
 // GC-01 to GC-05: guard and cond use what a type guard says about the value.
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -84,7 +86,7 @@ export type Guards = Expect<
       wideMember: string;
       object: Post | Page;
       array: string[];
-      brand: string | Brand;
+      brand: string;
       never: number;
     }
   >
@@ -200,6 +202,56 @@ declare const isUndefined: (value: unknown) => value is undefined;
 declare const notNull: <V>(value: V | null) => value is V;
 declare const notUndefined: <V>(value: V | undefined) => value is V;
 declare const isAnything: (value: unknown) => value is any;
+type Draft = { id: string; title?: string; state: 'on' | 'off' };
+declare const draft: Draft;
+declare const isTitled: (value: Draft) => value is Draft & { title: string };
+declare const note: { id: string; title?: string };
+declare const isTitledNote: (value: typeof note) => value is { id: string; title: string };
+declare const door: { open: true; id: string } | { open: false; id: string };
+declare const anyDoor: { open: boolean; id: string };
+declare const isOpen: (value: typeof door) => value is { open: true; id: string };
+declare const anyThing: unknown;
+declare const settings: { size?: number; name?: string };
+declare const isSized: (value: typeof settings) => value is typeof settings & { size: number };
+declare const shapes: Shape[];
+declare const words: (string | number)[];
+// GC-01: what follows can use the default as it could use the value: optional properties, and helpers for lists.
+export const guardDefaults = {
+  optional: pipe(draft, guard(isTitled, { id: 'x', state: 'on' }), (v) => v.title),
+  whole: pipe(draft, guard(isTitled, { id: 'x', state: 'on' })),
+  weak: pipe(settings, guard(isSized, {}), (v) => v.size),
+  weakWhole: pipe(settings, guard(isSized, {})),
+  noteWhole: pipe(note, guard(isTitledNote, { id: 'x' })),
+  weakPart: pipe(settings, guard(isSized, { size: 1 }), (v) => v.name),
+  notOfUnknown: guard(isPost, { one: 1 }, anyThing),
+  listOfUnknown: guard(isPost, ['a'], anyThing),
+  // {open: boolean} fits the two members together and neither of them.
+  noMember: pipe(door, guard(isOpen, anyDoor)),
+  sameList: pipe(shapes, guard(every(isCircle), shapes), map((v) => v.kind)),
+  otherList: pipe(words, guard(every(isText), [1]), map((v) => String(v))),
+  emptyList: pipe(shapes, guard(every(isCircle), []), map((v) => v.r)),
+  listOrNull: pipe(shapes as Shape[] | null, guard((v) => v === null || v.every(isCircle), shapes)),
+};
+export type GuardDefaults = Expect<
+  Equal<
+    typeof guardDefaults,
+    {
+      optional: string | undefined;
+      whole: (Draft & { title: string }) | ({ id: string; state: 'on' } & Pick<Draft, 'title'>);
+      weak: number | undefined;
+      weakWhole: { size?: number; name?: string };
+      noteWhole: { id: string; title?: string };
+      weakPart: string | undefined;
+      notOfUnknown: Post | { one: number };
+      listOfUnknown: Post | string[];
+      noMember: { open: boolean; id: string };
+      sameList: Shape['kind'][];
+      otherList: string[];
+      emptyList: number[];
+      listOrNull: Shape[] | null;
+    }
+  >
+>;
 declare const hasId: (value: unknown) => value is { id: string };
 declare const isLetterA: (value: unknown) => value is 'a';
 declare const both: string | null | undefined;
@@ -211,6 +263,8 @@ export const guardKinds = {
   notUndefined: pipe(both, guard(notUndefined, 'x')),
   part: pipe(postOrOne, guard(hasId, { one: 1 as const })),
   array: pipe(text, guard(Array.isArray, 'x')),
+  arrayOrNull: pipe(maybeName, guard(Array.isArray, null)),
+  partOther: pipe(postOrOne, guard(hasId, post)),
   savedIsNull: guard(isNull, 0)(both),
   savedIsUndefined: guard(isUndefined, 0)(both),
   savedNotNull: guard(notNull, 0)(both),
@@ -231,8 +285,10 @@ export type GuardKinds = Expect<
       isUndefined: string | undefined;
       notNull: string | undefined;
       notUndefined: string | null;
-      part: Post | { one: 1 } | ({ one: 1 } & { id: string });
-      array: string | (string & readonly unknown[]);
+      part: Post | { one: 1 };
+      array: string;
+      arrayOrNull: (string & readonly unknown[]) | null;
+      partOther: Post | ({ one: 1 } & { id: string });
       savedIsNull: number | null;
       savedIsUndefined: number | undefined;
       savedNotNull: string | number | undefined;
@@ -261,6 +317,9 @@ export const condKinds = {
   unreachedNil: pipe(text, cond([[isNil, (yes) => ({ yes })], [notNil, (no) => ({ no })], [() => true, (rest) => ({ rest })]])),
   annotatedYes: cond([[isPost, (p: Post) => p.id]]),
   explicitResults: cond<string, [string, number]>([[(v) => v !== '', (v) => v], [() => true, () => 1]]),
+  explicitLiterals: cond<string, 'a' | 'b'>([[(v) => v !== '', () => 'a'], [() => true, () => 'b']]),
+  explicitObjects: cond<Post, Post>([[(p) => p.id === '', (p) => ({ ...p, id: '1' })], [() => true, (p) => p]]),
+  explicitTuples: cond<string, [number, string]>([[(v) => v !== '', () => [1, 'a']], [() => true, () => [2, 'b']]]),
 };
 export type CondKinds = Expect<
   Equal<
@@ -279,6 +338,9 @@ export type CondKinds = Expect<
       unreachedNil: { yes: string } | { no: string } | { rest: string } | undefined;
       annotatedYes: (value: unknown) => string | undefined;
       explicitResults: (value: string) => string | number | undefined;
+      explicitLiterals: (value: string) => 'a' | 'b' | undefined;
+      explicitObjects: (value: Post) => Post | undefined;
+      explicitTuples: (value: string) => [number, string] | undefined;
     }
   >
 >;
@@ -324,6 +386,116 @@ export const predicates = {
   third: pipe(four, cond([[isNil, () => 0], [(v) => typeof v === 'boolean', () => 0], [isText, () => 0], [(v) => v > 1, () => 0]])),
 };
 export type Predicates = Expect<Equal<typeof predicates, { first: number | undefined; second: number | undefined; third: number | undefined }>>;
+
+// GC-05, GC-DC-14: a callback or a predicate that another function makes, such as map((p) => ...) or some((p) => ...).
+// The function inside gets its type before the predicates of the list are known: that of the value, if not more.
+declare const posts: Post[];
+declare const noPosts: Post[] | null;
+declare const all: <T>(...checks: ((value: T) => boolean)[]) => (value: T) => boolean;
+declare const isDraft: (value: Post) => boolean;
+export const madeCallbacks = {
+  map: pipe(posts, cond([[(ps) => ps.length > 1, map((p) => p.title)], [() => true, () => 'none']])),
+  mapLater: pipe(posts, cond([[isEmpty, () => 'none'], [() => true, map((p) => p.title)]])),
+  mapRest: pipe(noPosts, cond([[isNil, () => 'none'], [() => true, map((p) => p.title)]])),
+  filter: pipe(posts, cond([[(ps) => ps.length > 1, filter((p) => p.id === '1')], [() => true, (ps) => ps]])),
+  tap: pipe(post, cond([[(p) => p.id === '1', tap((p) => void p.title)], [() => true, () => 0]])),
+  when: pipe(post, cond([[(p) => p.id === '1', when((p) => p.title === '', () => 0)], [() => true, () => 'x']])),
+  ifElse: pipe(post, cond([[(p) => p.id === '1', ifElse((p) => p.title === '', () => 0, (p) => p.title)], [() => true, () => 1]])),
+  guard: pipe(post, cond([[(p) => p.id === '1', guard((p) => p.title !== '', post)], [() => true, () => 1]])),
+  cond: pipe(post, cond([[(p) => p.id === '1', cond([[(p) => p.title === '', (p) => [p.id]]])], [() => true, () => 1]])),
+  condLater: pipe(post, cond([[isDraft, () => 1], [(p) => p.id === '1', cond([[(p) => p.title === '', (p) => [p.id]]])]])),
+  pipe: pipe(posts, cond([[(ps) => ps.length > 1, pipe(filter((p: Post) => p.id === '1'), map((p) => p.title))], [() => true, () => 1]])),
+  prop: pipe(post, cond([[(p) => p.id === '1', prop('title')], [() => true, prop('id')]]), (v) => v),
+  propRest: pipe(maybePost, cond([[isNil, () => 0], [() => true, prop('title')]])),
+  saved: cond([[(ps: Post[]) => ps.length > 1, map((p) => p.title)], [() => true, () => 'none']]),
+  savedLater: cond([[(ps: Post[]) => ps.length > 1, () => 'one'], [() => true, map((p) => p.title)]]),
+  declared: ((): ((p: Post) => string | undefined) => cond([[isDraft, ifElse((p) => p.title === '', () => 'x', (p) => p.title)]]))(),
+};
+export type MadeCallbacks = Expect<
+  Equal<
+    typeof madeCallbacks,
+    {
+      map: string | string[] | undefined;
+      mapLater: string | string[] | undefined;
+      mapRest: string | string[] | undefined;
+      filter: Post[] | undefined;
+      tap: number | Post | undefined;
+      when: string | number | Post | undefined;
+      ifElse: string | number | undefined;
+      guard: number | Post | undefined;
+      cond: number | string[] | undefined;
+      condLater: number | string[] | undefined;
+      pipe: number | string[] | undefined;
+      prop: string | undefined;
+      propRest: string | number | undefined;
+      saved: (value: Post[]) => string | string[] | undefined;
+      savedLater: (value: Post[]) => string | string[] | undefined;
+      declared: (p: Post) => string | undefined;
+    }
+  >
+>;
+export const madePredicates = {
+  guard: pipe(posts, guard(some((p) => p.id === '1'), posts)),
+  guardValue: guard(some((p) => p.id === '1'), posts, posts),
+  guardList: [posts].map(guard(every((p) => p.id === '1'), posts)),
+  guardOwn: pipe(post, guard(all((p) => p.id === '1', isDraft), post)),
+  first: pipe(posts, cond([[some((p) => p.id === '1'), (ps) => ps.length], [() => true, () => 'none']])),
+  later: pipe(posts, cond([[isEmpty, () => 'none'], [every((p) => p.id === '1'), (ps) => ps.length], [() => true, () => 'x']])),
+  rest: pipe(noPosts, cond([[isNil, () => 'none'], [some((p) => p.id === '1'), (ps) => ps.length], [() => true, (ps) => ps]])),
+  beforeMade: pipe(posts, cond([[some((p) => p.id === '1'), map((p) => p.id)], [every((p) => p.id === '2'), map((p) => [p.id])]])),
+  afterCallback: pipe(post, cond([[(p) => p.id === '1', () => 0], [all((p) => p.title === '', isDraft), (p) => p.id], [() => true, () => 'x']])),
+};
+export type MadePredicates = Expect<
+  Equal<
+    typeof madePredicates,
+    {
+      guard: Post[];
+      guardValue: Post[];
+      guardList: Post[][];
+      guardOwn: Post;
+      first: string | number | undefined;
+      later: string | number | undefined;
+      rest: string | number | Post[] | undefined;
+      beforeMade: string[] | string[][] | undefined;
+      afterCallback: string | number | undefined;
+    }
+  >
+>;
+
+// GC-DC-15: in compose nothing says what the value is, only what the next function wants from guard.
+declare const trimText: (value: string) => string;
+declare const kindOf: <T extends { kind: unknown }>(value: T) => T['kind'];
+export const composed = {
+  negated: compose(trimText, guard(complement(isNil), 'x')),
+  callback: compose(trimText, guard((v) => v.startsWith('a'), 'x')),
+  number: compose((v: number) => v + 1, guard((v) => v > 1, 0)),
+  list: compose(map((v: Post) => v.id), guard(complement(isEmpty), [])),
+  oneByOne: compose(trimText, guard((v: string) => v !== '')('x')),
+  annotated: compose(trimText, guard((v: string | null) => v !== null, 'x')),
+  made: compose(map((v: Post) => v.id), guard(some((v) => v.id === '1'), posts)),
+  madeOwn: compose((v: Post) => v.id, guard(all((v) => v.id === '1', isDraft), post)),
+  generic: compose(kindOf, guard(isCircle, shape)),
+  called: compose(trimText, guard((v) => v !== '', 'x'))(text),
+  inside: <T>(d: T) => compose((v: T | null) => [v], guard((v: T | null) => v !== null, d)),
+};
+export type Composed = Expect<
+  Equal<
+    typeof composed,
+    {
+      negated: (value: string) => string;
+      callback: (value: string) => string;
+      number: (value: number) => number;
+      list: (value: readonly Post[]) => string[];
+      oneByOne: (value: string) => string;
+      annotated: (value: string | null) => string;
+      made: (value: readonly Post[]) => string[];
+      madeOwn: (value: Post) => string;
+      generic: (value: Shape) => Shape['kind'];
+      called: string;
+      inside: <T>(d: T) => (value: T | null) => (T | null)[];
+    }
+  >
+>;
 
 // GC-DC-5: long lists. From the seventeenth branch on each gets what the sixteenth leaves.
 const no = (_value: string | number | null) => false;

@@ -14,11 +14,11 @@ pipe(post, cond([[isNil, () => 'none'], [() => true, (p) => p.title]])); // 0.19
 
 | ID | Requirement | Validation |
 |---|---|---|
-| GC-01 | `guard` gives what its guard leaves of the value, or the default: `guard(complement(isNil), 'anon')` on a `string \| null` is a `string`. With the value as the last argument, in a pipe, saved in a variable and one argument at a time. The default must still fit the type of the value | `guard-cond.type-test.ts` |
+| GC-01 | `guard` gives what its guard leaves of the value, or the default: `guard(complement(isNil), 'anon')` on a `string \| null` is a `string`. With the value as the last argument, in a pipe, saved in a variable and one argument at a time. The default must still fit the type of the value, and what follows can use the result as it could use the value: an optional property that the default leaves out, and helpers for lists | `guard-cond.type-test.ts` |
 | GC-02 | In `cond` the callback of a branch gets what its guard accepts, and every later branch, predicate and callback, gets what the earlier guards leave | same file |
 | GC-03 | Both work with `isNil`, `complement(isNil)`, a guard of your own and a predicate that TypeScript reads as one, such as `(v) => v !== null`, and inside a function with a type parameter for `isNil` and its opposite. Exception for `cond`: see the known limits | same file |
 | GC-04 | The types are true: each result of a call fits the type that the call has. In a branch that no value reaches, as far as the types say, the value keeps its type and is not `never` | same file; real results compared with their types |
-| GC-05 | Every other call keeps the type of 0.19.0: predicates without a type, explicit type arguments, `cond` with a list from a variable, a saved `cond` that is called with values of several types, callbacks with an annotated parameter, a declared result, without `strictNullChecks`. Exceptions: see the known limits. A new error is a mistake in the call. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.19.0; `predicates.loose.type-test.ts` |
+| GC-05 | Every other call keeps the type of 0.19.0: predicates without a type, explicit type arguments, `cond` with a list from a variable, a saved `cond` that is called with values of several types, callbacks with an annotated parameter, a declared result, a callback or predicate that another function makes, such as `map((p) => ...)` or `some((p) => ...)`, `guard` in `compose`, without `strictNullChecks`. Exceptions: see the known limits. A new error is a mistake in the call. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.19.0; `predicates.loose.type-test.ts` |
 | GC-06 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
 
 Non-goals:
@@ -31,7 +31,8 @@ Known limits, each pinned in `guard-cond.type-test.ts`:
 
 - `complement(isNil)` written inside the list of `cond` is not read: TypeScript looks at such a call only after it
   has given the callbacks their types. The branch gets the whole value, as in 0.19.0. Put `isNil` first, save it,
-  `const notNil = complement(isNil)`, or write `(v) => v !== null`.
+  `const notNil = complement(isNil)`, or write `(v) => v !== null`. In a list that is saved in a
+  variable, the same call with a guard that takes only some values is rejected. 0.19.0 took it in some lists.
 - `cond` follows the first sixteen branches. The branches after them share what the sixteenth leaves.
 - In a function with a type parameter, a guard of your own does not take anything from the later branches, and
   `guard` gives `T & S` for it.
@@ -43,6 +44,11 @@ Known limits, each pinned in `guard-cond.type-test.ts`:
   predicate, or write the list in the pipe.
 - A saved list whose first predicate takes `unknown` takes `unknown`. In 0.19.0 such a list was sometimes generic
   when its callbacks are generic functions, such as `identity`, depending on the code in front of it.
+- A predicate with a parameter of type `any` does not say what the value is. `guard(check, 0)` or a list of `cond`
+  that starts with it takes `unknown` where nothing else says it. 0.19.0 took `any`, which hid mistakes behind it.
+- `compose((v) => v.length, guard(check)(fallback))`, with a callback without an annotation in front of a `guard`
+  that gets one argument at a time: `v` is `unknown`. Annotate `v`. In 0.19.0 this worked by luck, and not when
+  `guard` got both arguments at once.
 
 
 ## Feature — `complement` keeps a type guard (2026-12-24)

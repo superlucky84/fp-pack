@@ -67,10 +67,11 @@ type Failed<T, P> = P extends Guard<infer S>
       : Known<T, P> extends true ? Or<T, Left<T, S>, P> : T
     : T
   : T;
-// Not an inference site: a callback such as (v: Post) => ... does not decide T.
-type Given<T, P> = [T][P extends any ? 0 : never];
+// Not an inference site: a callback such as (v: Post) => ... does not decide T. Both answers are 0, so that the type is
+// T, but TypeScript asks only when it knows P or P is open (see below).
+type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
 // Without a value to go by, the annotation of the first predicate says what T is. A generic one, such as isNil, `any`
-// and no parameter say nothing. T is `never` then, Said rejects the list, and the next signature takes it. A
+// and no parameter say nothing. T is `never` then, Unsaid rejects the list, and the next signature takes it. A
 // function is generic if it is not the same as one with its parameter written out.
 type Annotated<P> = P extends (...values: infer A) => infer B
   ? A extends [] ? never : P extends Guard<infer S>
@@ -78,14 +79,35 @@ type Annotated<P> = P extends (...values: infer A) => infer B
     : Alike<P, A[0], (...values: A) => B>
   : never;
 type Alike<P, A, F> = Is<P, F> extends true ? (IsAny<A, P, true> extends true ? never : A) : never;
-type Said<T, P> = Is<P extends unknown ? { is: T } : never, { is: never }> extends true ? never : unknown;
-// Said stands at the callback: a generic guard is not read from `P & ...`.
-type Branch<T, P, R> = readonly [predicate: P, handler: ((value: Given<Passed<T, P>, P>) => R) & Said<T, P>];
+type Unsaid<T, P> = Is<P extends unknown ? { is: T } : never, { is: never }>;
+// Open predicates: for a callback or a predicate that a call makes, such as map((p) => p.title) or some((p) => ...),
+// TypeScript asks what the list wants before it has read the predicates. An unknown P is `never` then. Such a
+// predicate takes nothing from T, and each type here has an answer without P. Start is T for that moment: the
+// default of T does not exist yet.
+type Start<T, P> = Unsaid<T, P> extends true ? Annotated<P> : T;
+type Taken<T, P> = [P] extends [never] ? T : Passed<T, P>;
+type Rest<T, P> = [P] extends [never] ? T : Failed<T, P>;
+type RestOf<T, Ps> = Ps extends readonly [infer P, ...infer More] ? RestOf<Rest<T, P>, More> : T;
+type Branch<T, P, R, S = Start<T, P>> = readonly [
+  predicate: [P] extends [never] ? Predicate<Given<T, P>> : P,
+  handler: ((value: Given<Taken<S, P>, P>) => R) & (Unsaid<S, P> extends true ? never : unknown),
+];
 type Plain<T, U, R> = readonly [predicate: Predicate<U>, handler: (value: T) => R];
+type Tail<T, R> = Plain<T, T, R>;
 // What a later predicate has to be, for the callbacks. `length` is there for a generic guard such as isNil: TypeScript
 // fills in its type parameter where a plain function type is asked for, and then it cannot be read any more.
 type Check<T> = { (value: T): boolean; readonly length: number };
-type Later<T, P, R, P1> = readonly [predicate: P & Check<Given<T, P1>>, handler: (value: Given<Passed<T, P>, P>) => R];
+type Next<T, P1, P, R> = readonly [
+  predicate: ([P] extends [never] ? unknown : P) & Check<Given<T, P1>>,
+  handler: (value: Given<Taken<T, P>, P1>) => R,
+];
+// The branches behind the first. T is what the branches before leave. Next has a name of its own: written out here it
+// costs TypeScript a third more.
+type Later<T, P1, Ps, Rs> = Ps extends readonly [infer P, ...infer MoreP]
+  ? Rs extends readonly [infer R, ...infer MoreR]
+    ? [Next<T, P1, P, R>, ...Later<Rest<T, P>, P1, MoreP, MoreR>]
+    : []
+  : [];
 
 // The results of the branches after the sixteenth. Without such a branch More is its constraint. This is not
 // `unknown`: a literal in a list with a declared result would become a string. For the same reason R17 is there, and
@@ -100,36 +122,37 @@ type Beginnings<L extends readonly unknown[], Rest extends readonly unknown[] = 
 /**
  * cond - 다중 조건 분기 (switch 대체)
  *
- * T2 is what the first predicate leaves of T, T3 what the second one leaves of T2, and so on. From the seventeenth
- * branch on every branch gets T17.
+ * Every branch gets what the predicates before it leave of T. From the seventeenth branch on all get what the sixteenth
+ * leaves.
  * One signature for all lengths and not one for each: TypeScript would give the callbacks of a longer list their
  * types in the shortest one. A list of lengths and not optional branches: these would let `undefined` in.
  */
 function cond<
   P1 extends Predicate<T>, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, R1,
   More extends readonly Anything[],
-  T = Annotated<P1>, T2 = Failed<T, P1>, T3 = Failed<T2, P2>, T4 = Failed<T3, P3>, T5 = Failed<T4, P4>,
-  T6 = Failed<T5, P5>, T7 = Failed<T6, P6>, T8 = Failed<T7, P7>, T9 = Failed<T8, P8>, T10 = Failed<T9, P9>,
-  T11 = Failed<T10, P10>, T12 = Failed<T11, P11>, T13 = Failed<T12, P12>, T14 = Failed<T13, P13>,
-  T15 = Failed<T14, P14>, T16 = Failed<T15, P15>, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never,
-  R7 = never, R8 = never, R9 = never, R10 = never, R11 = never, R12 = never, R13 = never, R14 = never,
-  R15 = never, R16 = never, T17 = Failed<T16, P16>, R17 = never
+  T = Annotated<P1>, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never,
+  R10 = never, R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never, R17 = never
 >(
   conditions: Beginnings<[
-    Branch<T, P1, R1>, Later<T2, P2, R2, P1>, Later<T3, P3, R3, P1>, Later<T4, P4, R4, P1>,
-    Later<T5, P5, R5, P1>, Later<T6, P6, R6, P1>, Later<T7, P7, R7, P1>, Later<T8, P8, R8, P1>,
-    Later<T9, P9, R9, P1>, Later<T10, P10, R10, P1>, Later<T11, P11, R11, P1>, Later<T12, P12, R12, P1>,
-    Later<T13, P13, R13, P1>, Later<T14, P14, R14, P1>, Later<T15, P15, R15, P1>, Later<T16, P16, R16, P1>
+    Branch<T, P1, R1>,
+    ...Later<
+      Rest<Start<T, P1>, P1>, P1,
+      [P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16],
+      [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16]
+    >
   ], {
-    [K in keyof More]: readonly [predicate: Predicate<T17>, handler: (value: T17) => More[K] | R17];
+    [K in keyof More]: Tail<
+      RestOf<T, [P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16]>, More[K] | R17
+    >;
   }>
 ): (value: T) =>
   R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 | R15 | R16 | R17 | Results<More> | undefined;
 // A list in place where nothing says what T is: the result is a function with a type parameter, `<T>(value: T) => ...`,
 // and the callbacks get T. Only the first predicate decides: one for `unknown` further down would make T `unknown`.
+// _Third is there for two explicit type arguments, <T, R>, which mean the signatures below.
 function cond<
-  T, R1, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never, R10 = never,
-  R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never
+  T, R1, _Third, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never,
+  R10 = never, R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never
 >(
   conditions: Beginnings<[
     Plain<T, T, R1>, Plain<T, NoInfer<T>, R2>, Plain<T, NoInfer<T>, R3>, Plain<T, NoInfer<T>, R4>,
