@@ -26,6 +26,7 @@ export type {
   PipeError,
   PipeName,
   Received as PipeReceived,
+  SyncReceived as PipeSyncReceived,
   Step as PipeStep,
   StepReturns as PipeStepReturns,
 } from './pipeCheck';

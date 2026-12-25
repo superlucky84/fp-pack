@@ -1,3 +1,4 @@
+import type { PredicateContext as Context } from './predicateContext';
 import curry from '../composition/curry';
 import type { GuardRest } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
@@ -86,11 +87,11 @@ type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 type NotAny<F> = 0 extends 1 & F ? never : unknown;
 
 // The first signatures without a value take T from the place of the call: a pipe knows its value, and a predicate for
-// more than that says nothing new. If the place says nothing, or `any`, they have to be out before TypeScript types a
+// more than that says nothing new. If the place says nothing, they have to be out before TypeScript types a
 // callback for them. Their parameter `none` is there for this: one argument is missing then. An editor shows its name.
 // Explicit type arguments leave T `unknown`, so they mean what they did.
 type Unfit = { none: never };
-type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }> | Is<T, { is: any }>;
+type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }>;
 type Placed<T, P> = true extends Unsaid<P extends unknown ? { is: T } : never> ? [onlyWhereTheValueIsKnown: Unfit] : [];
 // A generic guard, such as <V>(value: V | undefined) => value is V, is for the other signatures as well. There
 // TypeScript fills in V first. A guard is generic if it is not the same as one with its types written out.
@@ -106,8 +107,8 @@ type Hint<T, P, D> = D & Placed<T, P>[number];
 type Result<D, P, R> = P extends unknown ? R : D;
 
 type Unless = {
-  <P extends Predicate<T>, R extends NoInfer<T> | Hint<T, P, D>, D, T = unknown>(predicate: First<T, P>, fn: (value: Given<Failed<T, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Result<D, P, Same<Given<T, P>, P, R>>;
-  <P extends Predicate<T>, R, T = unknown>(predicate: First<T, P>, fn: (value: Given<Failed<T, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Given<Passed<T, P>, P> | R;
+  <P extends Predicate<T>, R extends NoInfer<T> | Hint<T, P, D>, D, T = unknown>(predicate: First<T, P>, fn: (value: Given<Failed<Context<T, P>, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Result<D, P, Same<Given<Context<T, P>, P>, P, R>>;
+  <P extends Predicate<T>, R, T = unknown>(predicate: First<T, P>, fn: (value: Given<Failed<Context<T, P>, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Given<Passed<Context<T, P>, P>, P> | R;
   <T, P extends Predicate<T> = Predicate<T>>(predicate: Open<P> & Predicate<T>): <R>(fn: (value: Failed<T, P>) => R) => (value: T) => Passed<T, P> | R;
   // Given in the result: `const name: string = pipe(maybeName, unless(...))` must not decide T either.
   <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Same<Given<T, P>, P, R>;
@@ -118,6 +119,10 @@ type Unless = {
   // P & Predicate<T> would then reject a callback that takes only a part of T.
   <F, R, P extends Predicate<T>, T = Annotated<F>>(predicate: Asked<T, P>, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Asked<T, P>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
+  <T, R, P extends Function>(
+    predicate: P & (Is<P, <V>(v: V) => v is Extract<V, null | undefined>> extends true ? unknown : never),
+    fn: (v: Received<NoInfer<T> & {}>) => R
+  ): (value: T) => R | (T & (null | undefined));
   // Explicit <T, R> type arguments from earlier versions.
   <T, R>(predicate: (value: T) => boolean): (fn: (value: T) => R) => (value: T) => T | R;
   <T, R>(predicate: (value: T) => boolean, fn: (value: T) => R): (value: T) => T | R;

@@ -530,10 +530,8 @@ export type AsyncTypeArguments = Expect<
 >;
 // @ts-expect-error the step returns a Promise of an Item, and not of a string
 pipeAsync<number, string>(1, itemById);
-// Known limit: a synchronous pipe in an async function, with a step of a generic type that may return a Promise.
 export const maybeAsync = async <R>(step: (v: number) => R | Promise<R>): Promise<R> => pipeAsync(1, step, (v) => v);
 export const maybeSync = async <R>(step: (v: number) => R | Promise<R>): Promise<R> =>
-  // @ts-expect-error use pipeAsync, as above
   pipe(1, step, (v) => v);
 
 // PRED-05: a guard of your own for one of null and undefined leaves the other one in the value.
@@ -816,10 +814,7 @@ export type FirstSteps = Expect<
   >
 >;
 
-// Known limit, the same as in 0.17.4. In a function with a type parameter, a type guard that is written in
-// place must not name the part of the value without null.
 export const genericOwnGuard = <T extends HasId>(x: T | null) =>
-  // @ts-expect-error A type predicate's type must be assignable to its parameter's type
   pipe(x, when((v): v is null => v === null, () => 0), (v) => v);
 // New: with a generic guard of your own, a callback that returns the value in something else. isNil is accepted.
 export const genericGuardValue = <T extends HasId>(x: T | null) =>

@@ -12,8 +12,9 @@ type Input<A> = [A] extends [never] ? unknown : [A, null] extends [null, 'none']
 type Inputs<F> = { [K in keyof F]: F[K] extends (value: infer A) => unknown ? Input<A> : never };
 type Outputs<F> = { [K in keyof F]: F[K] extends (...args: never[]) => infer R ? R : never };
 
+// Give nested calls the input field type without letting those calls infer the object shape.
 type Evolve = {
-  <T extends object, R>(transformations: Transformations<T, R>): (obj: T) => Evolved<T, R>;
+  <T extends object, R>(transformations: Transformations<T, R> & NoInfer<Partial<{ [K in keyof T]: (v: T[K]) => unknown }>>): (obj: T) => Evolved<T, R>;
   <F extends Record<PropertyKey, (value: never) => unknown>>(
     transformations: F
   ): <T extends Inputs<F>>(obj: T) => Evolved<T, Outputs<F>>;

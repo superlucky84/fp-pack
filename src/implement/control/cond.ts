@@ -51,7 +51,7 @@ type Or<T, X, P> = Known<T, P> extends true ? ([X] extends [never] ? T : X) : X;
 // it is an object, but it holds strings and numbers too.
 type Left<T, S> = T extends S ? ([string | number] extends [T] ? T : never) : T;
 // The value after a predicate that says yes, and after one that says no. In a function with a type parameter the
-// rest of a guard of your own stays T. Received: for a branch such as (v) => pipe(v, ...) in an exported function
+// rest excludes whole primitive members and keeps structural types. Received: for a branch such as (v) => pipe(v, ...) in an exported function
 // with a type parameter, TypeScript cannot write the declaration file when v is a bare `T & {}` (TS5088).
 type Passed<T, P> = P extends Guard<infer S>
   ? Closed<P> extends true
@@ -64,7 +64,7 @@ type Failed<T, P> = P extends Guard<infer S>
   ? Closed<P> extends true
     ? Names<P> extends [infer N]
       ? Or<T, [{}] extends [N] ? T & Exclude<null | undefined, N> : Received<(T & {}) | (T & Exclude<null | undefined, N>)>, P>
-      : Known<T, P> extends true ? Or<T, Left<T, S>, P> : T
+      : Known<T, P> extends true ? Or<T, Left<T, S>, P> : [S] extends [Primitive] ? Exclude<T, S> : T
     : T
   : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. Both answers are 0, so that the type is

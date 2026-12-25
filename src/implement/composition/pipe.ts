@@ -1,5 +1,5 @@
 import type { FromFn } from './from';
-import type { CheckedArgs, CheckedSteps, First, FirstReturn, IsFn, NotInferred, Received, Step, StepReturns } from './pipeCheck';
+import type { CheckedArgs, CheckedSteps, First, FirstReturn, IsFn, NotInferred, SyncReceived as Received, Step, StepReturns } from './pipeCheck';
 type FnInput<F> = F extends (a: infer A) => any ? A : never;
 // Function-first entry: from() and zero-arg first steps keep their own call shapes.
 // Rest-only functions such as `(...args: any[]) => R` are not zero-arg.

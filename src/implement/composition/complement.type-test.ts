@@ -209,10 +209,7 @@ export type GenericResults = Expect<
   >
 >;
 
-// Known limit, as in 0.18.0: of the two ways to write such a guard yourself, only the one with NonNullable is
-// accepted here together with a callback that uses the value.
 export const genericDefined = <T extends Post>(x: T | null) =>
-  // @ts-expect-error 'v' is possibly 'null'
   pipe(x, when(isDefined, (v) => v.id), (v) => v);
 // Known limit, as in 0.18.0: a guard with only `undefined` in its parameter.
 declare const unsetPost: Post | undefined;

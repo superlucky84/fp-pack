@@ -1,3 +1,4 @@
+import type { PredicateContext as Context } from './predicateContext';
 import curry from '../composition/curry';
 import type { GuardRest, Kept } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
@@ -59,11 +60,11 @@ type Asked<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : P;
 type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 
 // The first signatures without a value take T from the place of the call: a pipe knows its value, and a predicate for
-// more than that says nothing new. If the place says nothing, or `any`, they have to be out before TypeScript types a
+// more than that says nothing new. If the place says nothing, they have to be out before TypeScript types a
 // callback for them. Their parameter `none` is there for this: one argument is missing then. An editor shows its name.
 // Explicit type arguments leave T `unknown`, so they mean what they did.
 type Unfit = { none: never };
-type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }> | Is<T, { is: any }>;
+type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }>;
 type Placed<T, P> = true extends Unsaid<P extends unknown ? { is: T } : never> ? [onlyWhereTheValueIsKnown: Unfit] : [];
 // A generic guard, such as <V>(value: V | undefined) => value is V, is for the other signatures as well. There
 // TypeScript fills in V first. A guard is generic if it is not the same as one with its types written out.
@@ -77,8 +78,8 @@ type First<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : Generic<P> ext
 type IfElse = {
   <P extends Predicate<T>, RTrue, RFalse, T = unknown>(
     predicate: First<T, P>,
-    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
-    onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
+    onTrue: (value: Given<Passed<Context<T, P>, P>, P>) => RTrue,
+    onFalse: (value: Given<Failed<Context<T, P>, P>, P>) => RFalse,
     ...none: Placed<T, P>
   ): (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>>(
@@ -101,6 +102,12 @@ type IfElse = {
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
     value: T
   ): RTrue | RFalse;
+  <T, S extends T, RTrue, RFalse>(
+    predicate: (v: NoInfer<T>) => v is S,
+    onTrue: (v: S) => RTrue,
+    onFalse: (v: GuardRest<T, S>) => RFalse,
+    ...none: unknown extends T ? [never] : [S] extends [never] ? [never] : []
+  ): (value: T) => RTrue | RFalse;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
   <F, RTrue, RFalse, P extends Predicate<T>, T = Annotated<F>>(
