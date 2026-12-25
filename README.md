@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.20.0](#upgrading-to-0200)
 - [Upgrading to 0.19.0](#upgrading-to-0190)
 - [Upgrading to 0.18.0](#upgrading-to-0180)
 - [Upgrading to 0.17.2](#upgrading-to-0172)
@@ -426,6 +427,42 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.20.0
+
+0.20.0 changes only types. `guard` and `cond` use what a type guard says about the value:
+
+<!-- inference-usability: guard and cond read a type guard -->
+
+```typescript
+import { pipe, guard, cond, complement, isNil } from 'fp-pack';
+
+declare const nickname: string | null;
+declare const post: { title: string } | null;
+
+const name = pipe(nickname, guard(complement(isNil), 'anonymous')); // string, before: string | null
+
+const label = pipe(
+  post,
+  cond([
+    [isNil, () => 'No post'],
+    [() => true, (p) => p.title] // p: { title: string }, before: { title: string } | null
+  ])
+); // string | undefined
+```
+
+A narrower type can stop code from compiling:
+
+- A later branch of `cond` asks again for something that an earlier branch took, as in
+  `[(v) => v === 'draft', ...], [(v) => v === 'draft' || v === 'live', ...]`. The second branch never
+  gets a `'draft'`, so take that comparison out.
+- A result of `guard` gets the removed value back, as in `name = null` after
+  `let name = pipe(nickname, guard(complement(isNil), 'anonymous'))`. Declare it with the wider type:
+  `let name: string | null = ...`.
+- A condition with a parameter of type `any` no longer turns the result of `guard`, or of `cond` in a
+  pipe, into `any`. Mistakes behind it show up now.
+
+See the [0.20.0 notes](CHANGELOG.md#0200) for the full list.
 
 ## Upgrading to 0.19.0
 

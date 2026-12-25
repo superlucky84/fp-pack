@@ -191,7 +191,7 @@ Files:
 Handoff:
 
 - done: phases 1 to 6: code, tests, documents and the findings of two reviews.
-- next: pull request, then GC-MT-1 and GC-MT-2. The version is the owner's decision.
+- next: release 0.20.0 (below), then GC-MT-1 and GC-MT-2. The pull request (#23) is merged as `9c85c1b`.
 - blocked: nothing. Open, not started:
   - `when`, `unless` and `ifElse` with a predicate from another function, `when(some((p) => p.done), ...)` in a pipe:
     `p` is `unknown`. In 0.17.4, 0.18.0 and 0.19.0 too. GC-DC-14 has the way to solve it.
@@ -911,6 +911,32 @@ Handoff:
 - found while writing it, fixed before this branch was merged: the types did not resolve with
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
+
+## Active release — 0.20.0 (2026-12-25)
+
+Branch `release/0.20.0`.
+
+### REL Phase 12 — Version 0.20.0: done
+
+Refs: REL-14, GC-DC-17, REL-MT-18, REL-MT-19
+
+- [x] Version, CHANGELOG, upgrade notes in the README, records of PR 23.
+- [x] `release:check`; comparison with the 0.19.0 package.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `README.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `package.json` (modified)
+
+Handoff:
+
+- done: the release branch.
+- next: merge; then the owner starts "Release to npm" on main (REL-MT-18).
+- blocked: nothing.
 
 ## Release — 0.19.0 (2026-12-24)
 
