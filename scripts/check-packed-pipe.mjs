@@ -54,6 +54,7 @@ try {
     'src/implement/composition/complement.type-test.ts',
     'src/implement/control/guard-cond.type-test.ts',
     'src/implement/control/predicate-calls.type-test.ts',
+    'src/implement/array/takeWhile.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
     const filename = `usability-${index}.ts`;

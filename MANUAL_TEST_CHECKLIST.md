@@ -1,5 +1,11 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Type guards in `takeWhile` of arrays — 2026-12-25
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| TW-MT-1 | In an editor, hover `post` and the result in `pipe(posts, takeWhile(complement(isNil)), map((post) => post.id))` for `posts: (Post \| null)[]` | `post` is a `Post` and the result `string[]`, without a helper type |
+
 ## Predicates from other calls — 2026-12-25
 
 | ID | Check | Pass criterion |
@@ -73,6 +79,9 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 |---|---|---|
 | REL-MT-20 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.21.0 with provenance; tag `fp-pack@0.21.0` exists |
 | REL-MT-21 | In a new project install 0.21.0 and hover `post` and `open` in the README example "Upgrading to 0.21.0" | `Post` and `Post[]`, without `unknown` |
+
+REL-MT-20 passed on 2026-12-25: npm shows 0.21.0 with provenance, its files are those of the package that was
+checked before the release, and the tag and the GitHub release exist.
 
 ## Release 0.20.0 checks — 2026-12-25
 

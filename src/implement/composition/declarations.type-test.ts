@@ -1,7 +1,7 @@
 import {
   SideEffect, assoc, complement, cond, curry, curryN, equals, every, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
   pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
-  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, some, tap, unless, when,
+  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, some, takeWhile, tap, unless, when,
 } from '../../index';
 import { filter as streamFilter, flattenDeep as streamFlattenDeep, map as streamMap, toArray, zip } from '../../stream/index';
 
@@ -134,6 +134,9 @@ export const noTexts = complement((v: string | number | null): v is string => ty
 export const streamNoTexts = streamFilter(noTexts);
 export const streamCompact = <T extends HasId>(xs: Iterable<T | null>) => pipe(xs, streamFilter(complement(isNil)), toArray);
 export const noTextsOf = (xs: (string | number)[]) => filter(noTexts, xs);
+export const takeNoTexts = takeWhile(noTexts);
+export const leadingNumbers = (xs: (string | number)[]) => takeWhile(noTexts, xs);
+export const leading = <T,>(xs: (T | null)[]) => takeWhile(complement(isNil), xs);
 export const idIfNotNil = <T extends HasId>(x: T | null) => pipe(x, when(notNil, (v) => v.id), (v) => v);
 export const unlessNotNil = <T extends HasId>(x: T | null) => pipe(x, unless(notNil, () => 'none' as const), (v) => v);
 export const onlyList = <T extends HasId>(x: T | string[]) => unless((v: unknown): v is unknown[] => Array.isArray(v), () => null, x);

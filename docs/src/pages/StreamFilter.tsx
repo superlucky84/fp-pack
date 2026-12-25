@@ -543,14 +543,14 @@ async function* filterAsync<T>(
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
         onClick={(e: Event) => {
           e.preventDefault();
-          navigateTo('/stream/reject');
+          navigateTo('/stream/takeWhile');
         }}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-          reject
+          takeWhile
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Remove values that match a predicate (opposite of filter)
+          Yield values until the predicate fails
         </p>
       </div>
 
@@ -558,14 +558,14 @@ async function* filterAsync<T>(
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
         onClick={(e: Event) => {
           e.preventDefault();
-          navigateTo('/stream/partition');
+          navigateTo('/stream/dropWhile');
         }}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-          partition
+          dropWhile
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Split values into two groups based on a predicate
+          Skip values until the predicate fails
         </p>
       </div>
     </div>
