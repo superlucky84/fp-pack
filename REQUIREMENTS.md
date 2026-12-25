@@ -1,5 +1,36 @@
 # REQUIREMENTS — Inference Usability
 
+## Feature — `takeWhile` of arrays reads a type guard (2026-12-25)
+
+`filter`, `find`, `partition` and the `takeWhile` of a stream read a type guard. The `takeWhile` of arrays did not, and
+with a guard that takes `unknown` the elements became `unknown`:
+
+```ts
+declare const posts: (Post | null)[];
+pipe(posts, takeWhile(complement(isNil)), map((post) => post.id)); // 0.21.0: error, 'post' is possibly 'null'
+declare const isPost: (value: unknown) => value is Post;
+pipe(posts, takeWhile(isPost)); // 0.21.0: unknown[]
+```
+
+| ID | Requirement | Validation |
+|---|---|---|
+| TW-01 | `takeWhile` with a type guard gives an array of what the guard accepts: in a pipe, with the value as the last argument, one argument at a time, saved in a variable, as a callback of `map` and `then`, and in a function with a type parameter | `takeWhile.type-test.ts` |
+| TW-02 | The result is that of `filter` for the same predicate and the same list, also for a guard that takes more than the value | same file; generated calls compared with `filter` |
+| TW-03 | A predicate that is no guard, and explicit type arguments, give what they gave in 0.21.0. The runtime code is unchanged | same file; generated calls and the built JavaScript compared with 0.21.0 |
+| TW-04 | Where a type is narrower now, a wrong use is an error. Every new error is one that `filter` has too | same file; generated calls |
+| TW-05 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
+
+Non-goals: `dropWhile`. What it leaves can contain every element again, so a guard says nothing about the result.
+
+Known limits, the same as in `filter`:
+
+- For a guard that is never true for the value, such as `isText` on a `Post[]`, the result has the type of the guard,
+  `string[]`, and is not empty for TypeScript.
+- In a function with a type parameter, `<T>(xs: T[]): T[] => takeWhile(isText, xs)` is rejected: the result is a
+  `string[]`. Leave out the declared result, or write the guard for T.
+- `takeWhile(Array.isArray, values)` gives `any[][]`, as `values.filter(Array.isArray)` does. In 0.21.0 the elements kept
+  their type.
+
 ## Feature — `when`, `unless` and `ifElse` take a predicate from another call (2026-12-25)
 
 In 0.20.0 `guard` and `cond` can read a predicate that another helper makes. In `when`, `unless` and `ifElse` its
@@ -20,7 +51,7 @@ pipe(post, when(isPost, (p) => ({ ...p, title: '' }))); // 0.20.0: unknown
 | PC-04 | Every other call keeps the type of 0.20.0: type guards, a saved function, one argument at a time, explicit type arguments, a value of type `any`, literals of a callback in `compose` and what such a composed function takes, without `strictNullChecks`. A new error is a mistake in the call. Exception: see the known limits. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.20.0; `predicates.loose.type-test.ts` |
 | PC-05 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
 
-Non-goals: `takeWhile` of arrays does not read a type guard.
+Non-goals: `takeWhile` of arrays does not read a type guard. It does since TW-01.
 
 Known limits, all but the last two pinned in `predicate-calls.type-test.ts`:
 
@@ -68,7 +99,7 @@ Non-goals:
 
 - The result of `cond` keeps `| undefined`, also when the guards name every member of the value. A value from
   outside can be something else than its type says, and the last branch `[() => true, ...]` has no type to go by.
-- `takeWhile` and `dropWhile` of arrays do not read a type guard. `takeWhile` could, like `filter`.
+- `takeWhile` and `dropWhile` of arrays do not read a type guard. `takeWhile` does since TW-01.
 
 Known limits, each pinned in `guard-cond.type-test.ts`:
 
@@ -319,7 +350,7 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.21.0 (2026-12-25)
+## Release — 0.21.0 (2026-12-25)
 
 Owner decision: release the predicates from other calls in `when`, `unless` and `ifElse` as a minor version, because a
 value that was `any` has its type now and mistakes behind it show up. The README gets upgrade notes.

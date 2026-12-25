@@ -10,4 +10,10 @@ describe('takeWhile', () => {
     const takeSmall = takeWhile((n: number) => n <= 2);
     expect(takeSmall([2, 2, 3])).toEqual([2, 2]);
   });
+
+  it('stops at the first element that a type guard rejects', () => {
+    const isText = (value: string | null): value is string => value !== null;
+    const leading: string[] = takeWhile(isText, ['a', 'b', null, 'c']);
+    expect(leading).toEqual(['a', 'b']);
+  });
 });

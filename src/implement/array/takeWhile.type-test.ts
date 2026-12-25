@@ -1,0 +1,137 @@
+import {
+  complement, compose, evolve, filter, isNil, map, pipe, pipeAsync, pipeSideEffect, SideEffect, some, takeWhile, unless, when,
+} from '../../index';
+
+// TW-01 to TW-04: takeWhile reads a type guard, like filter. Every element that it takes has passed the predicate.
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type Expect<T extends true> = T;
+type Post = { id: string; done: boolean };
+type HasId = { id: string };
+type Circle = { kind: 'circle'; r: number };
+type Square = { kind: 'square'; side: number };
+type Shape = Circle | Square;
+
+declare const posts: Post[];
+declare const maybePosts: (Post | null)[];
+declare const shapes: readonly Shape[];
+declare const mixed: (string | number)[];
+declare const literals: ('a' | 'b' | 5)[];
+declare const postsAndTexts: (Post | string)[];
+declare const listsAndTexts: (string | string[])[];
+declare const isPost: (value: unknown) => value is Post;
+declare const isObject: (value: unknown) => value is object;
+declare const isText: (value: unknown) => value is string;
+declare const isMaybeText: (value: string | number | null) => value is string;
+declare const isDefined: <V>(value: V | undefined) => value is V;
+declare const by: <X>(test: (value: X) => boolean) => (value: X) => boolean;
+
+// TW-01: in a pipe, with the value as the last argument, one argument at a time, saved, and as a callback.
+export const taken = {
+  pipe: pipe(maybePosts, takeWhile(complement(isNil)), map((post) => post.id)),
+  inline: pipe(maybePosts, takeWhile((post) => post !== null)),
+  last: takeWhile(complement(isNil), maybePosts),
+  inlineLast: takeWhile((post) => post !== null, maybePosts),
+  one: takeWhile(isPost)(maybePosts),
+  // Before, the elements were `unknown`, the type that the guard takes.
+  unknownGuard: pipe(maybePosts, takeWhile(isPost), map((post) => post.done)),
+  members: pipe(shapes, takeWhile((shape) => shape.kind === 'circle'), map((circle) => circle.r)),
+  others: pipe(shapes, takeWhile(complement((shape) => shape.kind === 'circle'))),
+  callback: [maybePosts].map(takeWhile(complement(isNil))),
+  promise: Promise.resolve(maybePosts).then(takeWhile(isPost)),
+  async: pipeAsync(maybePosts, takeWhile(isPost), (list) => list),
+  sideEffect: pipeSideEffect(maybePosts, when((list) => list.length === 0, () => SideEffect.of(() => 'empty' as const)), takeWhile(isPost)),
+  composed: compose(map((post: Post) => post.id), takeWhile(isPost))(maybePosts),
+  inWhen: pipe(maybePosts, unless((list) => list.length === 0, takeWhile(isPost))),
+  inEvolve: evolve({ list: takeWhile(isPost) }, { list: maybePosts }).list,
+  ownGeneric: takeWhile(isDefined, [] as (Post | undefined)[]),
+};
+export type Taken = Expect<
+  Equal<
+    typeof taken,
+    {
+      pipe: string[]; inline: Post[]; last: Post[]; inlineLast: Post[]; one: Post[]; unknownGuard: boolean[]; members: number[];
+      others: Square[]; callback: Post[][]; promise: Promise<Post[]>; async: Promise<Post[]>;
+      sideEffect: Post[] | SideEffect<'empty'>; composed: string[]; inWhen: (Post | null)[]; inEvolve: (Post | null)[]; ownGeneric: Post[];
+    }
+  >
+>;
+export const takePosts = takeWhile(isPost);
+export type TakePosts = Expect<Equal<typeof takePosts, (arr: readonly unknown[]) => Post[]>>;
+
+// TW-02: a guard that takes more than the value gives what the two have in common, as in filter.
+export const wide = {
+  text: takeWhile(isMaybeText, mixed),
+  literals: takeWhile(isMaybeText, literals),
+  rest: takeWhile(complement(isMaybeText), mixed),
+  object: takeWhile(isObject, postsAndTexts),
+  // Array.isArray says any[], also in values.filter(Array.isArray).
+  array: takeWhile(Array.isArray, listsAndTexts),
+};
+export const wideInFilter = {
+  text: filter(isMaybeText, mixed),
+  literals: filter(isMaybeText, literals),
+  rest: filter(complement(isMaybeText), mixed),
+  object: filter(isObject, postsAndTexts),
+  array: filter(Array.isArray, listsAndTexts),
+};
+export type Wide = Expect<
+  Equal<typeof wide, { text: string[]; literals: ('a' | 'b')[]; rest: number[]; object: Post[]; array: any[][] }>
+>;
+export type WideAsInFilter = Expect<Equal<typeof wide, typeof wideInFilter>>;
+
+// TW-01: in a function with a type parameter.
+export const generic = {
+  present: <T,>(xs: (T | null)[]) => takeWhile(complement(isNil), xs),
+  inPipe: <T extends Post>(xs: (T | null)[]) => pipe(xs, takeWhile(complement(isNil)), map((post) => post.id)),
+  own: <T, S extends T>(xs: readonly T[], is: (value: T) => value is S): S[] => takeWhile(is, xs),
+  plain: <T,>(xs: T[], test: (value: T) => boolean): T[] => takeWhile(test, xs),
+  plainInPipe: <T extends HasId>(xs: T[]): T[] => pipe(xs, takeWhile((value) => value.id !== '')),
+};
+export type Generic = Expect<
+  Equal<
+    typeof generic,
+    {
+      present: <T>(xs: (T | null)[]) => NonNullable<T>[];
+      inPipe: <T extends Post>(xs: (T | null)[]) => string[];
+      own: <T, S extends T>(xs: readonly T[], is: (value: T) => value is S) => S[];
+      plain: <T>(xs: T[], test: (value: T) => boolean) => T[];
+      plainInPipe: <T extends HasId>(xs: T[]) => T[];
+    }
+  >
+>;
+
+// TW-03: a predicate that is no guard gives what it did, and so do explicit type arguments.
+export const plain = {
+  pipe: pipe(posts, takeWhile((post) => post.done)),
+  last: takeWhile((post) => post.done, posts),
+  saved: takeWhile((post: Post) => post.done),
+  complement: pipe(posts, takeWhile(complement((post) => post.done))),
+  made: pipe(posts, takeWhile(by((post) => post.done))),
+  nested: pipe([posts], takeWhile(some((post) => post.done))),
+  explicit: takeWhile<string | number>((value) => value !== '', mixed),
+  explicitSaved: takeWhile<string | number>((value) => value !== ''),
+};
+export type Plain = Expect<
+  Equal<
+    typeof plain,
+    {
+      pipe: Post[]; last: Post[]; saved: (arr: readonly Post[]) => Post[]; complement: Post[]; made: Post[]; nested: (readonly Post[])[];
+      explicit: (string | number)[]; explicitSaved: (arr: readonly (string | number)[]) => (string | number)[];
+    }
+  >
+>;
+
+// TW-04: what a guard has ruled out is an error now.
+const open = takeWhile(complement(isNil), maybePosts);
+// @ts-expect-error Argument of type 'null' is not assignable
+open.push(null);
+export const declared: (Post | null)[] = takeWhile(complement(isNil), maybePosts);
+declared.push(null);
+// @ts-expect-error Property 'side' does not exist on type 'Circle'
+export const wrongMember = pipe(shapes, takeWhile((shape) => shape.kind === 'circle'), map((circle) => circle.side));
+// @ts-expect-error A text is never a post, as in filter.
+export const neverTrue: Post[] = takeWhile(isText, posts);
+// @ts-expect-error A guard for another type than T, as in filter. Without the annotation the result is a string[].
+export const neverT = <T,>(xs: T[]): T[] => takeWhile(isText, xs);
+// @ts-expect-error Property 'nope' does not exist on type 'Post'
+export const wrongProperty = pipe(posts, takeWhile((post) => post.nope));

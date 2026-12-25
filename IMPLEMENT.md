@@ -1,5 +1,89 @@
 # IMPLEMENT — Inference Usability
 
+## Feature — `takeWhile` of arrays reads a type guard (2026-12-25)
+
+Branch `feat/take-while-type-guard`, from main after 0.21.0 (`aa17465`).
+
+### TW Phase 1 — Types: done
+
+Refs: TW-01, TW-02, TW-03, TW-04, TW-DC-1, TW-DC-2, TW-DC-3
+
+Entry: main passes `release:check` (588 tests).
+
+- [x] The two signatures for type guards in front, as in `filter`.
+- [x] `takeWhile.type-test.ts`: guards in every form, guards for more than the value next to the results of `filter`,
+  functions with a type parameter, plain predicates, wrong uses, the known limits.
+- [x] A test that runs: `takeWhile` stops at the first element that the guard rejects.
+
+Exit: in `pipe(posts, takeWhile(complement(isNil)), map((post) => post.id))` `post` is a `Post`; existing type tests pass
+without a change.
+
+Files:
+- `src/implement/array/takeWhile.test.ts` (modified)
+- `src/implement/array/takeWhile.ts` (modified)
+- `src/implement/array/takeWhile.type-test.ts` (added)
+
+### TW Phase 2 — Test hardening: done
+
+Refs: TW-02, TW-03, TW-04, TW-DC-1, TW-DC-4
+
+Entry: phase 1 passes the type tests.
+
+- [x] Generated calls: 23 kinds of values, 41 predicates, 30 forms and places. Each with the `takeWhile` of 0.21.0, with
+  the new one, and with `filter`.
+- [x] The same with `strict`, `strictNullChecks` and `strictFunctionTypes` off.
+- [x] Deliberate changes to the new types, the cost, and the messages for wrong calls.
+
+Exit: every call has the type and the errors of `filter`.
+
+Evidence: in all 24,540 calls the result and the errors are those of `filter`, and in 3,500 calls for each of the three
+loose settings. Compared with 0.21.0, 72 errors are gone and 610 are new, in three groups:
+
+- 301 put a removed value back into the array;
+- 171 have a guard that is never true for the value and use the result as a list of values;
+- 138 are functions with a type parameter that declare a `T[]` and have a guard for another type.
+
+In 52 calls an `any` is gone. 108 have a new one, each with `Array.isArray` (known limits). The type tests noticed all of
+eight deliberate changes. A file with 1,000 calls goes from 102,900 to 107,400 type instantiations.
+
+Files: none
+
+### TW Phase 3 — Integration test and documents: done
+
+Refs: TW-05, TW-MT-1
+
+Entry: phase 2 is done.
+
+- [x] The new type tests in the packed consumer, and three exports with `takeWhile` in the declaration files.
+- [x] CHANGELOG. The documentation has no page for `takeWhile` of arrays.
+- [x] Records of the 0.21.0 release.
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass; the built JavaScript is that of 0.21.0.
+
+Evidence: vitest 589 passed; types, build, docs lint and docs build passed; the packed check passed on TS 5.9.3, 6.0.3
+and 7.0.2 with 87 documentation examples. No JavaScript file differs from the published 0.21.0, and of the declarations
+only those of `takeWhile`.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `scripts/check-packed-pipe.mjs` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+
+Handoff:
+
+- done: phases 1 to 3.
+- next: review, pull request, and the owner's decision on the version.
+- blocked: nothing. Open, not started:
+  - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
+    the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 to 0.21.0 too.
+  - In a function with a type parameter a predicate for `unknown` gives `unknown` (PC-DC-7), in `guard` too.
+  - The pages of `take` and `drop` link to `/array/takeWhile`, which does not exist and opens the home page.
+
 ## Feature — `when`, `unless` and `ifElse` take a predicate from another call (2026-12-25)
 
 Branch `feat/predicates-from-calls`, from main after 0.20.0 (`04de0b5`).
@@ -126,12 +210,8 @@ Files:
 Handoff:
 
 - done: phases 1 to 4: code, tests, documents, a review and the fixes for it.
-- next: release 0.21.0 (below), then PC-MT-1 and PC-MT-2. The pull request (#25) is merged as `0f581bf`.
-- blocked: nothing. Open, not started:
-  - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
-  - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
-    the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 to 0.20.0 too.
-  - In a function with a type parameter a predicate for `unknown` gives `unknown` (PC-DC-7), in `guard` too.
+- next: PC-MT-1 and PC-MT-2. The pull request (#25) is merged as `0f581bf` and released in 0.21.0.
+- blocked: nothing. The open points are in the handoff of the TW phases above.
 
 ## Feature — `guard` and `cond` read a type guard (2026-12-24)
 
@@ -325,7 +405,7 @@ Handoff:
 
 - done: phases 1 to 6: code, tests, documents and the findings of two reviews.
 - next: GC-MT-1 and GC-MT-2. The pull request (#23) is merged as `9c85c1b` and released in 0.20.0.
-- blocked: nothing. The open points are in the handoff of the PC phases above.
+- blocked: nothing. The open points are in the handoff of the TW phases above.
 
 ## Feature — `complement` keeps a type guard (2026-12-24)
 
@@ -1040,7 +1120,7 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.21.0 (2026-12-25)
+## Release — 0.21.0 (2026-12-25)
 
 Branch `release/0.21.0`.
 
@@ -1062,8 +1142,9 @@ Files:
 
 Handoff:
 
-- done: the release branch.
-- next: merge; then the owner starts "Release to npm" on main (REL-MT-20).
+- done: merged as `aa17465` (#26) and released on npm on 2026-12-25, with the tag `fp-pack@0.21.0` and the GitHub
+  release (REL-MT-20).
+- next: REL-MT-21.
 - blocked: nothing.
 
 ## Release — 0.20.0 (2026-12-25)

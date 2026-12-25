@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- `takeWhile` of arrays reads a type guard, as `filter` does. After `takeWhile(complement(isNil))` the elements are no
+  longer `null` or `undefined` for TypeScript, and after `takeWhile((shape) => shape.kind === 'circle')` they are
+  circles. The same for a guard of your own. With one that takes `unknown`, `pipe(posts, takeWhile(isPost))` was an
+  `unknown[]` and is a `Post[]` now. The `takeWhile` of `fp-pack/stream` could do this before.
+- **You can get new compile errors** where the array is narrower now, the same as with `filter`:
+  - an array that gets the removed value back: `leading.push(null)` after
+    `const leading = takeWhile(complement(isNil), posts)`. Declare it with the wider type,
+    `const leading: (Post | null)[] = ...`;
+  - a condition that is never true for the value, such as `takeWhile(isText, posts)` with a `Post[]`: the result is a
+    `string[]` and does not fit where a `Post[]` is wanted;
+  - in a function with a type parameter, `<T>(xs: T[]): T[] => takeWhile(isText, xs)`, for the same reason.
+- `takeWhile(Array.isArray, values)` gives `any[][]`, as `values.filter(Array.isArray)` does.
+- The runtime code is unchanged.
+
 ## 0.21.0
 
 - `when`, `unless` and `ifElse` know what a predicate from another helper gets. In
