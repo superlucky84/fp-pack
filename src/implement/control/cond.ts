@@ -70,7 +70,7 @@ type Failed<T, P> = P extends Guard<infer S>
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. Both answers are 0, so that the type is
 // T, but TypeScript asks only when it knows P or P is open (see below).
 type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
-// Without a value to go by, the annotation of the first predicate says what T is. A generic one, such as isNil, `any`
+// Without a value to go by, the annotation of the first predicate says what T is. A generic one, such as isNil, a guard on `any`,
 // and no parameter say nothing. T is `never` then, Unsaid rejects the list, and the next signature takes it. A
 // function is generic if it is not the same as one with its parameter written out.
 type Annotated<P> = P extends (...values: infer A) => infer B
@@ -78,7 +78,10 @@ type Annotated<P> = P extends (...values: infer A) => infer B
     ? [S] extends [A[0]] ? Alike<P, A[0], (value: A[0]) => value is S> : never
     : Alike<P, A[0], (...values: A) => B>
   : never;
-type Alike<P, A, F> = Is<P, F> extends true ? (IsAny<A, P, true> extends true ? never : A) : never;
+// With a plain predicate on any the fallback would infer any for every handler.
+type Alike<P, A, F> = Is<P, F> extends true
+  ? IsAny<A, P, true> extends true ? P extends Guard<any> ? never : unknown : A
+  : never;
 type Unsaid<T, P> = Is<P extends unknown ? { is: T } : never, { is: never }>;
 // Open predicates: for a callback or a predicate that a call makes, such as map((p) => p.title) or some((p) => ...),
 // TypeScript asks what the list wants before it has read the predicates. An unknown P is `never` then. Such a

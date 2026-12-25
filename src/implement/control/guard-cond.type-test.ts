@@ -745,12 +745,12 @@ export const limitObject: typeof boxed = { v: post };
 // callbacks are generic functions, depending on the code in front of it.
 export const limitIdentity = cond([[isText, identity], [() => true, identity]])(maybePost);
 export type LimitIdentity = Expect<Equal<typeof limitIdentity, unknown>>;
-// A predicate for `any` says nothing of the value. A saved cond that starts with it takes `any`, all else keeps the type.
+// A predicate for `any` says nothing of the value. A saved cond starts with unknown.
 export const limitAny = {
   guard: guard(takesAny, 0)(maybePost),
   guardInPipe: pipe(maybePost, guard(takesAny, null)),
   condInPipe: pipe(maybePost, cond([[takesAny, (v) => v]])),
-  condSaved: cond([[takesAny, (v) => v.anything], [() => true, () => 'x']]),
+  condSaved: cond([[takesAny, (v) => v], [() => true, () => 'x']]),
 };
 export type LimitAny = Expect<
   Equal<
@@ -759,7 +759,7 @@ export type LimitAny = Expect<
       guard: number | Post | null;
       guardInPipe: Post | null;
       condInPipe: Post | null | undefined;
-      condSaved: (value: any) => any;
+      condSaved: (value: unknown) => unknown;
     }
   >
 >;
@@ -769,3 +769,7 @@ export const limitCompose = compose((v) => v.length, guard((v: string) => v !== 
 // The result stays open when the guards name every member.
 export const limitOpen = pipe(mixed, cond([[isText, () => 'text'], [(v) => typeof v === 'number', () => 'number']]));
 export type LimitOpen = Expect<Equal<typeof limitOpen, string | undefined>>;
+
+const firstChecked = cond([[takesAny, (v) => v]])(maybePost);
+// @ts-expect-error An untyped predicate must not hide a misspelled property.
+firstChecked.titel;
