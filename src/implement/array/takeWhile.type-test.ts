@@ -13,6 +13,7 @@ type Shape = Circle | Square;
 
 declare const posts: Post[];
 declare const maybePosts: (Post | null)[];
+declare const maybePost: Post | null;
 declare const shapes: readonly Shape[];
 declare const mixed: (string | number)[];
 declare const literals: ('a' | 'b' | 5)[];
@@ -125,8 +126,17 @@ export type Plain = Expect<
 const open = takeWhile(complement(isNil), maybePosts);
 // @ts-expect-error Argument of type 'null' is not assignable
 open.push(null);
+// @ts-expect-error No overload matches this call: the whole list has a null.
+open.concat(maybePosts);
+// @ts-expect-error Argument of type 'Post | null' is not assignable
+open.includes(maybePost);
+// @ts-expect-error Argument of type 'Post | null' is not assignable
+open.indexOf(maybePost);
+export const joined: (Post | null)[] = [...open, ...maybePosts];
 export const declared: (Post | null)[] = takeWhile(complement(isNil), maybePosts);
 declared.push(null);
+declared.concat(maybePosts).includes(maybePost);
+declared.indexOf(maybePost);
 // @ts-expect-error Property 'side' does not exist on type 'Circle'
 export const wrongMember = pipe(shapes, takeWhile((shape) => shape.kind === 'circle'), map((circle) => circle.side));
 // @ts-expect-error A text is never a post, as in filter.

@@ -44,7 +44,8 @@ loose settings. Compared with 0.21.0, 72 errors are gone and 610 are new, in thr
 - 138 are functions with a type parameter that declare a `T[]` and have a guard for another type.
 
 In 52 calls an `any` is gone. 108 have a new one, each with `Array.isArray` (known limits). The type tests noticed all of
-eight deliberate changes. A file with 1,000 calls goes from 102,900 to 107,400 type instantiations.
+eight deliberate changes. A file with 1,000 calls goes from 102,900 to 107,400 type instantiations. Eleven wrong calls
+give 14 messages, as in 0.21.0. Four of them are longer, as in `filter`: they start with "No overload matches this call".
 
 Files: none
 
@@ -74,10 +75,29 @@ Files:
 - `src/implement/composition/declarations.type-test.ts` (modified)
 - `src/implement/composition/declarations.use.type-test.ts` (modified)
 
+### TW Phase 4 — Findings of the review: done
+
+Refs: TW-04, TW-DC-2, TW-DC-4
+
+Entry: the review of `3bd5a8f` found no defect in the types and three gaps in the documents.
+
+- [x] New errors that the CHANGELOG did not name: the array is joined with the whole list or searched for one of its
+  elements. With type tests for the errors and for what to write instead.
+- [x] The reason for the copied signatures. The declarations of `takeWhile` have a name from another file already.
+- [x] What the look at the messages for wrong calls gave (phase 2).
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass. The types and the code are those of phase 1.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `src/implement/array/takeWhile.type-test.ts` (modified)
+
 Handoff:
 
-- done: phases 1 to 3.
-- next: review, pull request, and the owner's decision on the version.
+- done: phases 1 to 4: code, tests, documents, a review and the fixes for it.
+- next: merge, then the owner's decision on the version and TW-MT-1.
 - blocked: nothing. Open, not started:
   - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
     the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 to 0.21.0 too.

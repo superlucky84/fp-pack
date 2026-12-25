@@ -6,14 +6,14 @@
   a guard says as much about the result as in `filter`: what is taken is the first part of what `filter` gives. The two
   signatures for guards are the same, word for word, so what CPL-07 and the reviews of `filter` found holds here
   too. Validate TW-01/TW-02.
-- [x] **TW-DC-2 — The signatures stay copied.** Like `find` and `partition` (PRED-DC-7). A shared type would put a name from
-  another file into the declarations of both. Validate TW-05.
+- [x] **TW-DC-2 — The signatures stay copied.** `find` and `partition` have their own as well, and an editor and the
+  messages for errors show the name of the type: `TakeWhile`, not `Filter`. Validate TW-05.
 - [x] **TW-DC-3 — `dropWhile` stays as it is.** It leaves out the first elements only. A later one can be what the guard
   accepts, so neither the guard nor its opposite holds for the result. That the first element does not fit the guard
   could only be said of a tuple. Validate TW-03.
-- [x] **TW-DC-4 — New errors are accepted.** They are the ones of `filter`: an array that gets back what the guard took out,
-  a guard that is never true for the value, and in a function with a type parameter a guard for another type under a
-  declared `T[]`. Validate TW-04.
+- [x] **TW-DC-4 — New errors are accepted.** They are the ones of `filter`: an array that is joined with the whole list, is
+  searched for one of its elements or gets back what the guard took out, a guard that is never true for the value, and
+  in a function with a type parameter a guard for another type under a declared `T[]`. Validate TW-04.
 
 ## Predicates from other calls in `when`, `unless` and `ifElse` — 2026-12-25
 
