@@ -21,6 +21,7 @@ export type Kept<T, S, Call> = (<G>() => G extends (Call extends unknown ? { is:
 // TypeScript considers {} assignable to object, but it can still hold primitives.
 // Only remove the whole member when the guard covers those values too.
 // NoInfer keeps this extra branch from inferring the input from the expected result of when.
-export type GuardRest<T, S> = T extends S
+// Without strictNullChecks, {} | null collapses to {}. Keep Exclude for generic isNil calls there.
+export type GuardRest<T, S> = null extends 'none' ? Exclude<T, S> : T extends S
   ? [string | number] extends [T] ? [string | number] extends [S] ? never : NoInfer<T> : never
   : T;
