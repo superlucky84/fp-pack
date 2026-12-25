@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.24.0](#upgrading-to-0240)
 - [Upgrading to 0.23.0](#upgrading-to-0230)
 - [Upgrading to 0.22.0](#upgrading-to-0220)
 - [Upgrading to 0.21.0](#upgrading-to-0210)
@@ -440,6 +441,17 @@ use fp-pack. Two settings affect inference in particular.
   `unknown`. Type the predicate parameter too, as in `when((_: Post) => true, (v) => v)`.
 - With `strictNullChecks` off, a generic pipeline can lose a callable signature or the input type of a nested
   pipe after several steps. Annotate the nested step, for example `(v: T) => pipe(v, ...)`.
+
+## Upgrading to 0.24.0
+
+For `string[] | number[]`, callbacks in `map` and `filter` now receive `string | number`.
+Check `typeof value === 'string'` before calling string methods. For nested transforms in
+`pipe(state, evolve(...))`, let TypeScript infer the field and element types from the state.
+
+If a named callback in `cond` or `unless` is checked before the predicate narrows its input,
+write `(v) => trim(v)`. In a `cond` list, bind `const notNil = complement(isNil)` before the call.
+
+See the [0.24.0 notes](CHANGELOG.md#0240).
 
 ## Upgrading to 0.23.0
 

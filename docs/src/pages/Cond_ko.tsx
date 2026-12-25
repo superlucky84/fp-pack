@@ -11,6 +11,10 @@ export const Cond_ko = () => (
       여러 분기를 가진 조건부 로직을 생성합니다
     </p>
 
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
+      목록 앞에서 <code>const notNil = complement(isNil)</code>을 선언하고 <code>[notNil, (v) =&gt; v.length]</code>로 작성하면 콜백에서 null을 제외한 값을 받습니다. TypeScript가 조건을 확인하기 전에 콜백의 타입을 검사해 오류가 나면 <code>trim</code>을 <code>(v) =&gt; trim(v)</code>으로 감싸세요.
+    </p>
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

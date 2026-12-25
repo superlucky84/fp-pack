@@ -1,5 +1,12 @@
 # IMPLEMENT — Inference Usability
 
+## 0.24.0 — second group of #48
+
+The packed consumer reuses `predicate-calls.type-test.ts` for union arrays, saved generic mappers,
+generic predicates, named callbacks, nested transforms and diagnostic locations. The generic guard
+and promise cases also run in `guard-cond.type-test.ts`, `complement.type-test.ts` and `predicates.type-test.ts`.
+Keep the negative tests for unsupported inline guards in `cond` alongside the named-guard examples.
+
 ## 0.23.0 — first group of #48
 
 - #46 uses the Node 24 version of pnpm setup in all three workflows. The pnpm version stays at 10.
