@@ -4,7 +4,7 @@
 
 | ID | Check | Pass criterion |
 |---|---|---|
-| PC-MT-1 | In an editor, type `pipe(posts, when(some((p) => p.` and look at the suggestions; hover both `p` and the result in `pipe(posts, when(some((p) => p.done), map((p) => p.title)))` | The properties of a `Post` are suggested; `p` is a `Post` and the result `string[] \| Post[]`, without a helper type |
+| PC-MT-1 | In an editor, write `pipe(posts, when(some((p) => p), map((p) => p.title)))`, then type a `.` behind `=> p` in `some` and look at the suggestions (as long as `when` has only its first argument there are none, as before); hover both `p` and the result in `pipe(posts, when(some((p) => p.done), map((p) => p.title)))` | The properties of a `Post` are suggested; `p` is a `Post` and the result `string[] \| Post[]`, without a helper type |
 | PC-MT-2 | Read the new section on the page of `when`, English and Korean, on desktop and phone | The text reads naturally and the code is readable |
 
 ## `guard` and `cond` checks — 2026-12-24

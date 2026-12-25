@@ -22,11 +22,12 @@ pipe(post, when(isPost, (p) => ({ ...p, title: '' }))); // 0.20.0: unknown
 
 Non-goals: `takeWhile` of arrays does not read a type guard.
 
-Known limits, all but the last pinned in `predicate-calls.type-test.ts`:
+Known limits, all but the last two pinned in `predicate-calls.type-test.ts`:
 
 - Where nothing says what the value is, `p` in `some((p) => ...)` is `unknown`, as in 0.20.0: a function that is saved in
-  a variable, `when(some((p) => p.done), ...)`, one argument at a time, `when(some((p) => p.done))(...)`, and the last
-  function of `compose`, which runs first. Annotate the parameter, `some((p: Post) => p.done)`.
+  a variable, `when(some((p) => p.done), ...)`, one argument at a time, `when(some((p) => p.done))(...)`, the last
+  function of `compose`, which runs first, and an `evolve` without its value, also in a pipe:
+  `pipe(state, evolve({ posts: when(some((p) => p.done), ...) }))`. Annotate the parameter, `some((p: Post) => p.done)`.
 - In a function with a type parameter `map` does not take a value that is one of two kinds of arrays:
   `<T>(xs: T[]) => pipe(xs, unless(some((x) => x === null), map((x) => [x])), map((x) => [x]))`. In 0.20.0 a plain
   predicate had this limit; with `some(...)` both kinds were `unknown[]`, and the call was accepted.
@@ -37,6 +38,8 @@ Known limits, all but the last pinned in `predicate-calls.type-test.ts`:
   `<T>(x: T) => pipe(x, when(isUnknown, ...))`. As in 0.20.0, and in `guard`.
 - For a value of type `any` the predicate says what the value is: `unknown` for one that takes `unknown`. As in 0.20.0.
 - A saved function whose predicate takes `any` still takes and gives `any`.
+- A predicate from another call with a wrong annotation, `pipe(posts, when(some((n: number) => n > 1), (p) => p))`: the
+  error is at the callback `(p) => p` and not at `when`, and names both types, `Post[]` and `readonly number[]`.
 - After an error in a call with the value as the last argument, TypeScript goes on with a function as the result. A
   second message can say `(value: unknown) => unknown`. The first one is that of 0.20.0.
 

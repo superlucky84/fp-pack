@@ -10,7 +10,8 @@
   the first signature that looks possible, and at that time it skips calls that make a function, such as `some(...)`.
   So neither the predicate nor the callback can rule out a signature in time. The number of arguments can: the rest
   parameter `...none` is `[]` if the place says what T is, and `[Unfit]` if it does not. One argument is missing then,
-  and the signatures of 0.20.0 answer. Validate PC-04.
+  and the signatures of 0.20.0 answer. An editor lists the parameter when you type `when(` outside of a pipe, so it has
+  a name that says what it is for, `onlyWhereTheValueIsKnown`. Validate PC-04.
 - [x] **PC-DC-3 — What the place wants back does not decide T.** The first version read T from the result too, to help
   the last function of `compose`. Then `compose(trim, unless(isText, String))` took a `string` and not `unknown`
   any more, and `Promise<any>.then(unless((x) => ...))` gave `x` the type of the next step. Validate PC-04.
@@ -35,7 +36,10 @@
   Validate PC-05.
 - [x] **PC-DC-10 — A second message after an error can name a function.** For a call that fits no signature TypeScript
   goes on with the first one that has a rest parameter, so the result of `when(check, change, value)` is
-  `(value: unknown) => unknown` then. The first message does not change. With the signatures for the value in front, a
+  `(value: unknown) => unknown` then. The first message does not change, with one exception: for a predicate from another
+  call with a wrong annotation, `when(some((n: number) => ...), (p) => p)` on a `Post[]`, it is at the callback and not
+  at `when`. The callback has the type of the value by then, and the last signature, which follows the predicate, does
+  not take it. The message names both types. With the signatures for the value in front, a
   wrong call in a pipe gives a value where a function belongs, and the steps behind it have errors as well: 37
   messages instead of 32 for 18 typical mistakes, 31 in 0.20.0. Accepted.
 - [x] **PC-DC-11 — The cost is accepted.** Type instantiations for a file with 120 pipes of eight steps 199,000 → 268,000,

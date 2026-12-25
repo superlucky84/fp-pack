@@ -96,10 +96,37 @@ Files:
 - `src/implement/composition/declarations.type-test.ts` (modified)
 - `src/implement/composition/declarations.use.type-test.ts` (modified)
 
+### PC Phase 4 — Findings of the review: done
+
+Refs: PC-01, PC-04, PC-DC-2, PC-DC-10, PC-MT-1
+
+Entry: the review of `cdae86e` found no defect in the types, three gaps in the documents and two names to improve.
+
+- [x] Where the error is for a predicate from another call with a wrong annotation. The text said that no first message
+  changes.
+- [x] PC-MT-1 did not work in an editor that closes brackets: with one argument in `when` there are no suggestions.
+- [x] `evolve` without its value in the known limits, with type tests, and a type test for `evolve` with its value.
+- [x] The parameter that an editor lists outside of a pipe has a name that says what it is for.
+- [x] A comment on `Given`: the index is 0 either way, but without the question TypeScript reports 147 errors in this repository.
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass; the built JavaScript is that of 0.20.0, and the
+generated calls have the results of phase 2.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicate-calls.type-test.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+
 Handoff:
 
-- done: phases 1 to 3.
-- next: review, pull request, and the owner's decision on the version.
+- done: phases 1 to 4: code, tests, documents, a review and the fixes for it.
+- next: merge, then the owner's decision on the version, PC-MT-1 and PC-MT-2.
 - blocked: nothing. Open, not started:
   - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
   - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of

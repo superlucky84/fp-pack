@@ -83,6 +83,8 @@ export const evolved = [
   evolve({ posts: ifElse(some((p: Post) => p.done === true), map((p) => p.id), () => null) })({ posts }).posts,
 ];
 export type Evolves = Expect<Equal<typeof evolved, (string[] | readonly Post[] | null)[]>>;
+export const evolvedLast = evolve({ posts: when(some((p) => p.done === true), filter((p) => !p.done)) }, { posts });
+export type EvolvesLast = Expect<Equal<typeof evolvedLast.posts, Post[]>>;
 
 // PC-01: in a function with a type parameter.
 export const generic = {
@@ -242,6 +244,11 @@ export const savedUntyped = when(some((p) => p.done === true), () => 1);
 export const oneByOne = pipe(posts, when(some((p) => p.done === true))(() => 1));
 // @ts-expect-error 'p' is of type 'unknown'
 export const composeEnd = compose(join(','), ifElse(some((p) => p.done === true), () => ['a'], () => ['b']));
+// The same for every callback from another call in an evolve without its value, also in a pipe.
+// @ts-expect-error 'p' is of type 'unknown'
+export const evolvedInPipe = pipe({ posts }, evolve({ posts: when(some((p) => p.done === true), () => 1) }));
+// @ts-expect-error 'p' is of type 'unknown'
+export const evolvedPlain = pipe({ posts }, evolve({ posts: filter((p) => p.done === true) }));
 // In a generic function `map` does not take one of two kinds of arrays. Before, that was so for a plain predicate;
 // with some(...) both kinds were `unknown[]`.
 // @ts-expect-error No overload matches this call

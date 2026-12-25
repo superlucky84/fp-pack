@@ -21,7 +21,8 @@
   - `pipe(shape, ifElse(complement(isText), () => '', identity), trim)` with a guard that is never true for a shape. The
     branch that no value reaches has the type of the value now, as with the value as the last argument.
 - Still `unknown`: the parameter in a function that is saved first, `const change = when(some((post) => ...), ...)`, in
-  the form `when(some((post) => ...))(...)`, and in the last function of `compose`. Annotate it there.
+  the form `when(some((post) => ...))(...)`, in the last function of `compose`, and in an `evolve` without its value.
+  Annotate it there.
 - The runtime code is unchanged.
 
 ## 0.20.0

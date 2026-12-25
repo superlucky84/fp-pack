@@ -46,6 +46,7 @@ type Failed<T, P> = Names<P> extends [infer N]
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
+// The index is 0 either way. It has to ask for P: TypeScript does not look for T in a type that waits for P.
 type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
 // For a function inside of another call, some((p) => ...) as the predicate or map((p) => ...) as a callback, TypeScript
 // asks what is wanted here before it has read the predicate. P is `never` then. Such a predicate takes nothing from T,
@@ -59,11 +60,11 @@ type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 
 // The first signatures without a value take T from the place of the call: a pipe knows its value, and a predicate for
 // more than that says nothing new. If the place says nothing, or `any`, they have to be out before TypeScript types a
-// callback for them. Their parameter `none` is there for this: one argument is missing then.
+// callback for them. Their parameter `none` is there for this: one argument is missing then. An editor shows its name.
 // Explicit type arguments leave T `unknown`, so they mean what they did.
 type Unfit = { none: never };
 type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }> | Is<T, { is: any }>;
-type Placed<T, P> = true extends Unsaid<P extends unknown ? { is: T } : never> ? [Unfit] : [];
+type Placed<T, P> = true extends Unsaid<P extends unknown ? { is: T } : never> ? [onlyWhereTheValueIsKnown: Unfit] : [];
 // A generic guard, such as <V>(value: V | undefined) => value is V, is for the other signatures as well. There
 // TypeScript fills in V first. A guard is generic if it is not the same as one with its types written out.
 type Generic<P> = P extends Guard<any>
