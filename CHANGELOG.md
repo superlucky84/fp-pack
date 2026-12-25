@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Libraries can export `pipeAsyncSideEffect` on its own or alongside `pipeSideEffect` with `declaration: true`.
+  TypeScript can refer to the exported types `PipeAsyncSideEffect` and `PipeSideEffect` by name (#41).
+- A value of type `{} | null` can still be a string when a guard for `object` fails. `ifElse`, `when`, `unless`,
+  `partition` and `complement` now account for this (#29). If a callback expected only `null`, let TypeScript
+  infer its parameter and check for `null` before handling the other values.
+
 ## 0.22.0
 
 - `takeWhile` of arrays reads a type guard, as `filter` does. After `takeWhile(complement(isNil))` the elements are no
