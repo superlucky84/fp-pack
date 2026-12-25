@@ -73,6 +73,13 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 | CMP-MT-1 | README on GitHub and on npm | Table, folded versions and links to `examples/order-workflow` work |
 | CMP-MT-2 | Home page EN and KO, desktop and phone, dark mode | Code, table and folded versions are readable; the text reads naturally |
 
+## Release 0.22.0 checks — 2026-12-25
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| REL-MT-22 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.22.0 with provenance; tag `fp-pack@0.22.0` exists |
+| REL-MT-23 | In a new project install 0.22.0 and hover `post` and `readyIds` in the README example "Upgrading to 0.22.0" | `Post` and `string[]`, without `null` |
+
 ## Release 0.21.0 checks — 2026-12-25
 
 | ID | Check | Pass criterion |

@@ -145,12 +145,12 @@ Files:
 Handoff:
 
 - done: phases 1 to 5: code, tests, documents, a review with the fixes for it, and the documentation pages.
-- next: merge, then the owner's decision on the version and TW-MT-1.
+- next: release 0.22.0 (below), then TW-MT-1. The pull request (#27) is merged as `757213e`.
 - blocked: nothing. Open, not started:
   - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
     the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 to 0.21.0 too.
   - In a function with a type parameter a predicate for `unknown` gives `unknown` (PC-DC-7), in `guard` too.
-  - The pages of `take` and `drop` link to `/array/takeWhile`, which does not exist and opens the home page.
+  - `append`, `prepend`, `concat` and `scan` of arrays have no page in the documentation. Nothing links to one.
 
 ## Feature — `when`, `unless` and `ifElse` take a predicate from another call (2026-12-25)
 
@@ -1187,6 +1187,32 @@ Handoff:
 - found while writing it, fixed before this branch was merged: the types did not resolve with
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
+
+## Active release — 0.22.0 (2026-12-25)
+
+Branch `release/0.22.0`.
+
+### REL Phase 14 — Version 0.22.0: done
+
+Refs: REL-16, TW-DC-6, REL-MT-22, REL-MT-23
+
+- [x] Version, CHANGELOG, upgrade notes in the README, records of PR 27.
+- [x] The steps of `release:check`; comparison with the 0.21.0 package.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `README.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `package.json` (modified)
+
+Handoff:
+
+- done: the release branch.
+- next: merge; then the owner starts "Release to npm" on main (REL-MT-22).
+- blocked: nothing.
 
 ## Release — 0.21.0 (2026-12-25)
 
