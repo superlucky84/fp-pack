@@ -34,6 +34,7 @@ declare const isCircle: (value: Shape) => value is Circle;
 declare const isPresent: <T>(value: T) => value is NonNullable<T>;
 declare const isDefined: <T>(value: T | undefined) => value is T;
 declare const check: (value: string | null) => boolean;
+declare const takesAny: (value: any) => boolean;
 const notNil = complement(isNil);
 
 // GC-01, GC-03: the value that passed, or the default.
@@ -699,6 +700,31 @@ export type SavedLists = Expect<
 // The opposite of isNil written inside of the list.
 // @ts-expect-error 'p' is possibly 'null'
 export const limitInline = pipe(maybePost, cond([[complement(isNil), (p) => p.title], [() => true, () => 'none']]));
+// In a saved list with a generic predicate in front, a guard that does not take every value.
+// @ts-expect-error No overload matches this call
+export const limitInlineSaved = cond([[isPresent, () => 1], [complement(isWideText), (v) => v], [() => true, (v) => [v]]]);
+// A callback by name that takes only what is left, with a predicate that has no annotation: at the guard and behind it.
+// @ts-expect-error Type 'null' is not assignable to type 'string'
+export const limitByName = pipe(maybeName, cond([[(v) => v !== null, trimText], [() => true, () => '']]));
+// @ts-expect-error Type 'null' is not assignable to type 'string'
+export const limitByNameLater = pipe(maybeName, cond([[(v) => v === null, () => ''], [() => true, trimText]]));
+export const byName = {
+  callback: pipe(maybeName, cond([[(v) => v !== null, (v) => trimText(v)], [() => true, () => '']])),
+  annotated: pipe(maybeName, cond([[(v: string | null) => v !== null, trimText], [() => true, () => '']])),
+  named: pipe(maybeName, cond([[isText, trimText], [() => true, () => '']])),
+  behindNamed: pipe(maybeName, cond([[isNil, () => ''], [() => true, trimText]])),
+};
+export type ByName = Expect<
+  Equal<
+    typeof byName,
+    {
+      callback: string | undefined;
+      annotated: string | undefined;
+      named: string | undefined;
+      behindNamed: string | undefined;
+    }
+  >
+>;
 // A guard of your own takes nothing from the later branches of a value with a type parameter.
 export const limitOwn = <T extends string | number>(x: T) =>
   // @ts-expect-error Property 'toFixed' does not exist
@@ -719,6 +745,27 @@ export const limitObject: typeof boxed = { v: post };
 // callbacks are generic functions, depending on the code in front of it.
 export const limitIdentity = cond([[isText, identity], [() => true, identity]])(maybePost);
 export type LimitIdentity = Expect<Equal<typeof limitIdentity, unknown>>;
+// A predicate for `any` says nothing of the value. A saved cond that starts with it takes `any`, all else keeps the type.
+export const limitAny = {
+  guard: guard(takesAny, 0)(maybePost),
+  guardInPipe: pipe(maybePost, guard(takesAny, null)),
+  condInPipe: pipe(maybePost, cond([[takesAny, (v) => v]])),
+  condSaved: cond([[takesAny, (v) => v.anything], [() => true, () => 'x']]),
+};
+export type LimitAny = Expect<
+  Equal<
+    typeof limitAny,
+    {
+      guard: number | Post | null;
+      guardInPipe: Post | null;
+      condInPipe: Post | null | undefined;
+      condSaved: (value: any) => any;
+    }
+  >
+>;
+// A callback without an annotation in front of a guard that gets one argument at a time.
+// @ts-expect-error 'v' is of type 'unknown'
+export const limitCompose = compose((v) => v.length, guard((v: string) => v !== '')('x'));
 // The result stays open when the guards name every member.
 export const limitOpen = pipe(mixed, cond([[isText, () => 'text'], [(v) => typeof v === 'number', () => 'number']]));
 export type LimitOpen = Expect<Equal<typeof limitOpen, string | undefined>>;

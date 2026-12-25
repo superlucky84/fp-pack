@@ -31,8 +31,14 @@ Known limits, each pinned in `guard-cond.type-test.ts`:
 
 - `complement(isNil)` written inside the list of `cond` is not read: TypeScript looks at such a call only after it
   has given the callbacks their types. The branch gets the whole value, as in 0.19.0. Put `isNil` first, save it,
-  `const notNil = complement(isNil)`, or write `(v) => v !== null`. In a list that is saved in a
-  variable, the same call with a guard that takes only some values is rejected. 0.19.0 took it in some lists.
+  `const notNil = complement(isNil)`, or write `(v) => v !== null`. A list that is saved in a variable and starts with
+  a generic predicate, such as `isNil`, is rejected if it has the `complement` of a guard that takes only some types
+  behind it. 0.19.0 rejected most of these lists too.
+- A callback that is passed by name and takes only what its guard leaves is rejected when that guard is a function
+  without an annotation: `cond([[(v) => v !== null, trim], ...])`. TypeScript compares `trim` with the list before it
+  reads the `(v) => ...`. The same behind such a guard, `[(v) => v === null, ...], [() => true, trim]`. As in 0.19.0, and
+  in `when`, `unless` and `ifElse`. Write `(v) => trim(v)`, use a guard with a name, such as `isNil`, or annotate
+  the parameter, `(v: string | null) => v !== null`.
 - `cond` follows the first sixteen branches. The branches after them share what the sixteenth leaves.
 - In a function with a type parameter, a guard of your own does not take anything from the later branches, and
   `guard` gives `T & S` for it.
@@ -44,11 +50,13 @@ Known limits, each pinned in `guard-cond.type-test.ts`:
   predicate, or write the list in the pipe.
 - A saved list whose first predicate takes `unknown` takes `unknown`. In 0.19.0 such a list was sometimes generic
   when its callbacks are generic functions, such as `identity`, depending on the code in front of it.
-- A predicate with a parameter of type `any` does not say what the value is. `guard(check, 0)` or a list of `cond`
-  that starts with it takes `unknown` where nothing else says it. 0.19.0 took `any`, which hid mistakes behind it.
+- A predicate with a parameter of type `any` does not say what the value is. In a pipe the value keeps its type now, in
+  `guard` and in `cond`, and a saved `guard(check, 0)` takes a value of any type and gives that type or the default.
+  All of these gave `any` in 0.19.0, which hid mistakes behind them. A saved `cond` that starts with such a predicate
+  still takes and gives `any`.
 - `compose((v) => v.length, guard(check)(fallback))`, with a callback without an annotation in front of a `guard`
-  that gets one argument at a time: `v` is `unknown`. Annotate `v`. In 0.19.0 this worked by luck, and not when
-  `guard` got both arguments at once.
+  that gets one argument at a time: `v` is `unknown`. Annotate `v`. 0.19.0 took this form and rejected
+  `guard(check, fallback)` in the same place.
 
 
 ## Feature — `complement` keeps a type guard (2026-12-24)

@@ -167,10 +167,31 @@ Files:
 - `src/implement/control/guard.ts` (modified)
 - `src/implement/control/guard-cond.type-test.ts` (modified)
 
+### GC Phase 6 — Findings of the second review: done
+
+Refs: GC-02, GC-03, GC-05
+
+Entry: the review of `cb8ccd6` found no defect in the types and three gaps in the documents.
+
+- [x] What a predicate with a parameter of type `any` gives: a saved `cond` keeps `any`, and `guard` and a `cond` in a
+  pipe keep the type of the value. The text said `unknown` for all.
+- [x] When a saved list with an inline `complement` is rejected: only behind a generic first predicate.
+- [x] A new entry in the known limits: a callback by name, `[(v) => v !== null, trim]`. Not a change against 0.19.0.
+- [x] A type test for each of these and for the limit of `compose`.
+
+Exit: every known limit in REQUIREMENTS is pinned in `guard-cond.type-test.ts`. The types and the code are those of
+phase 5.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (modified)
+
 Handoff:
 
-- done: phases 1 to 5: code, tests, documents and the findings of the first review.
-- next: second review, pull request, then GC-MT-1 and GC-MT-2. The version is the owner's decision.
+- done: phases 1 to 6: code, tests, documents and the findings of two reviews.
+- next: pull request, then GC-MT-1 and GC-MT-2. The version is the owner's decision.
 - blocked: nothing. Open, not started:
   - `when`, `unless` and `ifElse` with a predicate from another function, `when(some((p) => p.done), ...)` in a pipe:
     `p` is `unknown`. In 0.17.4, 0.18.0 and 0.19.0 too. GC-DC-14 has the way to solve it.

@@ -23,12 +23,18 @@
   - a `cond` that is saved in a variable, has a first condition for `unknown` and generic functions such as
     `identity` as callbacks: the result is `unknown` now. Before, it was that or the type of the value, depending on
     the code in front of it. Write the list where it is used, or annotate the first condition;
-  - a `guard` or `cond` that is saved in a variable and whose first condition has a parameter of type `any`: the value
-    is `unknown` now and not `any`, so mistakes behind it show up. Annotate the condition;
+  - a `guard`, or a `cond` in a pipe, whose condition has a parameter of type `any`: the result has the type of the
+    value now and was `any` before, so mistakes behind it show up. A `cond` that is saved in a variable keeps `any`;
+  - a `cond` that is saved in a variable, starts with a generic condition such as `complement(isNil)` and has the
+    `complement` of a guard that takes only some types behind it. Most of these lists were rejected before. Annotate
+    the first condition, or write the list where it is used;
   - `compose((v) => v.length, guard(check)(fallback))`: `v` needs an annotation, as it did with
     `guard(check, fallback)`.
 - Not read as a guard: `complement(isNil)` written inside of the list of `cond`. The branch gets the whole value, as
   before. Put `isNil` first, or save it: `const notNil = complement(isNil)`.
+- Still rejected: a function passed by name behind a condition without an annotation,
+  `cond([[(v) => v !== null, trim], ...])` on a `string | null`. Write `(v) => trim(v)`, or annotate the condition,
+  `(v: string | null) => v !== null`.
 - The runtime code is unchanged.
 
 ## 0.19.0
