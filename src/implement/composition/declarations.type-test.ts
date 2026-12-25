@@ -1,7 +1,7 @@
 import {
-  SideEffect, assoc, complement, cond, curry, curryN, equals, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
+  SideEffect, assoc, complement, cond, curry, curryN, equals, every, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
   pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
-  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, unless, when,
+  pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, some, tap, unless, when,
 } from '../../index';
 import { filter as streamFilter, flattenDeep as streamFlattenDeep, map as streamMap, toArray, zip } from '../../stream/index';
 
@@ -91,6 +91,10 @@ export const severalEither = <T extends HasId>(x: T | null) =>
 const stop = () => SideEffect.of(() => 'NO' as const);
 export const severalExits = <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
 export const severalAsyncExits = <T extends HasId>(x: T | null) => pipeAsyncSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
+export const whenSome = <T extends HasId>(xs: T[]) => pipe(xs, when(some((v) => v.id > 1), map((v) => v.id)));
+export const severalSome = <T extends HasId>(xs: T[]) => pipe(xs, when(some((v) => v.id > 1), filter((v) => v.id > 1)), unless(every((v) => v.id > 1), filter((v) => v.id > 1)), when(some((v) => v.id > 2), filter((v) => v.id > 2)), unless(every((v) => v.id > 2), filter((v) => v.id > 2)));
+export const eitherAll = <T extends HasId>(xs: T[][]) => xs.map(ifElse(every((v) => v.id > 1), (v) => v, () => null));
+export const whenPassed = <T,>(xs: T[], test: (a: T) => boolean) => pipe(xs, unless(some(test), () => null));
 export const guardOf = <T extends HasId>(x: T | null, d: T) => guard(complement(isNil), d, x);
 export const guardAll = <T extends HasId>(xs: (T | null)[], d: T) => xs.map(guard(complement(isNil), d));
 export const severalGuards = <T extends HasId>(x: T | null, d: T) => guard(notNil, d, guard(notNil, d, guard(notNil, d, guard(notNil, d, guard(notNil, d, x)))));
@@ -109,6 +113,7 @@ export const zipped = <T, A extends Iterable<T>, B extends Iterable<T>>(a: A, b:
 // Without a type parameter of its own: helpers saved with their first argument, and the pipes themselves.
 export const withDefaults = mergeDeep({ retry: { times: 3 } });
 export const withName = merge({ name: 'fp-pack' });
+export const someStep = when(some((v: HasId) => v.id > 1), map((v) => v.id));
 export const orAnonymous = when(isNil, () => 'anon');
 export const orNo = when(isEmpty, () => SideEffect.of(() => 'NO' as const));
 export const isOne = equals(1);

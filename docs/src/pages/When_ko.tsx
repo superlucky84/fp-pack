@@ -123,6 +123,46 @@ normalizeEmail({ name: 'Jane', email: 'jane@example.com' });
 // { name: 'Jane', email: 'jane@example.com' } (변경 없음)`}
     />
 
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      다른 헬퍼가 만든 조건
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      <code>some</code>, <code>every</code> 같은 다른 헬퍼로 조건을 만들 수 있습니다. 파이프 안에서는 그 콜백이 요소의
+      타입을 스스로 압니다. 먼저 변수에 저장하는 함수는 타입을 알려 줄 값이 아직 없으므로 매개변수에 타입을 적어
+      주세요. <code>unless</code>와 <code>ifElse</code>도 같습니다.
+    </p>
+
+    {/* inference-usability: when with a predicate from another helper */}
+    <CodeBlock
+      language="typescript"
+      code={`import { every, filter, map, pipe, some, unless, when } from 'fp-pack';
+
+type Post = { id: string; done: boolean };
+declare const posts: Post[];
+
+// 파이프 안에서는 타입을 적지 않아도 post가 Post
+const open: Post[] = pipe(
+  posts,
+  when(
+    some((post) => post.done),
+    filter((post) => !post.done)
+  )
+);
+
+const ids: string[] = pipe(
+  posts,
+  unless(every((post) => post.done), () => []),
+  map((post) => post.id)
+);
+
+// 나중에 쓰려고 저장할 때는 요소의 타입을 적기
+const withoutDone = when(
+  some((post: Post) => post.done),
+  filter((post) => !post.done)
+);`}
+    />
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

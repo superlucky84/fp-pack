@@ -46,29 +46,56 @@ type Failed<T, P> = Names<P> extends [infer N]
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
-type Given<T, P> = [T][P extends any ? 0 : never];
+type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
+// For a function inside of another call, some((p) => ...) as the predicate or map((p) => ...) as a callback, TypeScript
+// asks what is wanted here before it has read the predicate. P is `never` then. Such a predicate takes nothing from T,
+// and each type here answers without P.
+type Open<P> = [P] extends [never] ? unknown : P;
+type Asked<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : P;
 
 // Without a value to go by, the annotation of a callback says what T is. F, RTrue, RFalse and P
 // have no default, so that a call with explicit type arguments does not use this signature.
 type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 
+// The first signatures without a value take T from the place of the call: a pipe knows its value, and a predicate for
+// more than that says nothing new. If the place says nothing, or `any`, they have to be out before TypeScript types a
+// callback for them. Their parameter `none` is there for this: one argument is missing then.
+// Explicit type arguments leave T `unknown`, so they mean what they did.
+type Unfit = { none: never };
+type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }> | Is<T, { is: any }>;
+type Placed<T, P> = true extends Unsaid<P extends unknown ? { is: T } : never> ? [Unfit] : [];
+// A generic guard, such as <V>(value: V | undefined) => value is V, is for the other signatures as well. There
+// TypeScript fills in V first. A guard is generic if it is not the same as one with its types written out.
+type Generic<P> = P extends Guard<any>
+  ? P extends (value: infer A) => unknown
+    ? P extends Guard<infer S extends A> ? Is<P, (value: A) => value is S> extends true ? false : true : true
+    : false
+  : false;
+type First<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : Generic<P> extends true ? Unfit : P;
+
 type IfElse = {
+  <P extends Predicate<T>, RTrue, RFalse, T = unknown>(
+    predicate: First<T, P>,
+    onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
+    onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
+    ...none: Placed<T, P>
+  ): (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>>(
-    predicate: P & Predicate<T>
+    predicate: Open<P> & Predicate<T>
   ): <RTrue>(
     onTrue: (value: Passed<T, P>) => RTrue
   ) => <RFalse>(onFalse: (value: Failed<T, P>) => RFalse) => (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown>(
-    predicate: P & Predicate<T>,
+    predicate: Open<P> & Predicate<T>,
     onTrue: (value: Passed<T, P>) => RTrue
   ): <RFalse>(onFalse: (value: Failed<T, P>) => RFalse) => (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
-    predicate: P & Predicate<T>,
+    predicate: Open<P> & Predicate<T>,
     onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse
   ): (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
-    predicate: P & Predicate<T>,
+    predicate: Open<P> & Predicate<T>,
     onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
     value: T
@@ -76,12 +103,12 @@ type IfElse = {
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
   <F, RTrue, RFalse, P extends Predicate<T>, T = Annotated<F>>(
-    predicate: P,
+    predicate: Asked<T, P>,
     onTrue: F & ((value: Given<Passed<T, P>, P>) => RTrue),
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse
   ): (value: T) => RTrue | RFalse;
   <T, P extends Predicate<T> = Predicate<T>, RTrue = unknown, RFalse = unknown>(
-    predicate: P,
+    predicate: Asked<T, P>,
     onTrue: (value: Given<Passed<T, P>, P>) => RTrue,
     onFalse: (value: Given<Failed<T, P>, P>) => RFalse,
     value: T
