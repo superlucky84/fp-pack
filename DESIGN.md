@@ -45,6 +45,8 @@
 - [x] **PC-DC-11 — The cost is accepted.** Type instantiations for a file with 120 pipes of eight steps 199,000 → 268,000,
   for 300 saved functions and 600 calls with the value 121,000 → 136,000. The check of such a file takes up to 0.4
   seconds longer. Validate PC-05.
+- [x] **PC-DC-12 — Version 0.21.0.** Owner's decision on 2026-12-25. Not 0.20.1, because a value that was `any` has its
+  type now, which can give new compile errors. Validate REL-15.
 
 ## Type guards in `guard` and `cond` — 2026-12-24
 

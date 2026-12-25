@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.0
 
 - `when`, `unless` and `ifElse` know what a predicate from another helper gets. In
   `pipe(posts, when(some((post) => post.done), map((post) => post.title)))` both `post` are a `Post` without an

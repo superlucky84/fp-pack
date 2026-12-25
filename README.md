@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.21.0](#upgrading-to-0210)
 - [Upgrading to 0.20.0](#upgrading-to-0200)
 - [Upgrading to 0.19.0](#upgrading-to-0190)
 - [Upgrading to 0.18.0](#upgrading-to-0180)
@@ -427,6 +428,43 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+## Upgrading to 0.21.0
+
+0.21.0 changes only types. `when`, `unless` and `ifElse` know what a predicate from another helper gets:
+
+<!-- inference-usability: when with a predicate from another helper -->
+
+```typescript
+import { pipe, when, some, filter } from 'fp-pack';
+
+type Post = { title: string; done: boolean };
+declare const posts: Post[];
+
+const open = pipe(
+  posts,
+  when(
+    some((post) => post.done), // post: Post, before: unknown
+    filter((post) => !post.done)
+  )
+); // Post[], before: readonly unknown[]
+```
+
+Some values that were `any` have their type now, so mistakes behind them show up:
+
+- Behind a predicate that takes `any`, such as `Array.isArray`, and behind `complement((v) => ...)`. In
+  `pipe(ids, unless(Array.isArray, (v) => v.size))` with a `string | string[]`, `v` is a `string` now.
+- With `strict: false`, behind every `when((v) => ...)`, `unless` and `ifElse` in a pipe.
+
+A predicate that takes only a part of the value no longer changes its type. After
+`let entry = pipe(post, unless(hasTitle, ...))` with a `hasTitle` for `{ title: string }`, `entry` is a
+`Post`, and `entry = { title: 'New' }` does not fit. Declare it with the wider type:
+`let entry: { title: string } = ...`.
+
+A function that you save first still needs an annotation:
+`const hideDone = when(some((post: Post) => post.done), ...)`.
+
+See the [0.21.0 notes](CHANGELOG.md#0210) for the full list.
 
 ## Upgrading to 0.20.0
 
