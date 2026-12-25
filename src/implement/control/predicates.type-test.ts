@@ -963,3 +963,29 @@ export const impossible = (post: Post) => {
   if (isNil(post)) return post.id;
   return post.id;
 };
+
+// A non-nullish value may still be a primitive after an object guard fails (#29).
+type MaybeValue = {} | null;
+declare const maybeValue: MaybeValue;
+declare const isObjectValue: (v: MaybeValue) => v is object;
+declare const checksObject: (v: unknown) => v is object;
+const otherValues = {
+  inverted: filter(complement(isObjectValue), [maybeValue]),
+  wide: partition(checksObject, [maybeValue])[1],
+  ifElse: pipe(maybeValue, ifElse(isObjectValue, () => null, (rest) => rest)),
+  when: pipe(maybeValue, when(isObjectValue, () => null)),
+  unless: pipe(maybeValue, unless(isObjectValue, (rest) => {
+    const check: Expect<Equal<typeof rest, MaybeValue>> = true;
+    return check;
+  })),
+  partition: partition(isObjectValue, [maybeValue])[1],
+  curried: partition(isObjectValue)([maybeValue])[1],
+};
+export type ObjectGuardRest = [
+  Expect<Equal<typeof otherValues.inverted, MaybeValue[]>>,
+  Expect<Equal<typeof otherValues.wide, MaybeValue[]>>,
+  Expect<Equal<typeof otherValues.ifElse, MaybeValue>>,
+  Expect<Equal<typeof otherValues.when, MaybeValue>>,
+  Expect<Equal<typeof otherValues.partition, MaybeValue[]>>,
+  Expect<Equal<typeof otherValues.curried, MaybeValue[]>>,
+];

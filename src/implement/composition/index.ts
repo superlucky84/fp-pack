@@ -29,7 +29,7 @@ export type {
   Step as PipeStep,
   StepReturns as PipeStepReturns,
 } from './pipeCheck';
-export { default as pipeSideEffect } from './pipeSideEffect';
+export { default as pipeSideEffect, type PipeSideEffect } from './pipeSideEffect';
 export { default as pipeSideEffectStrict } from './pipeSideEffectStrict';
 export { default as compose } from './compose';
 export { default as curry } from './curry';
@@ -39,7 +39,7 @@ export type { CurriedN, CurriedArgs, CurryArity } from './curryN';
 export { default as partial } from './partial';
 export { default as flip } from './flip';
 export { default as complement } from './complement';
-export type { Kept as GuardKept } from './kept';
+export type { Kept as GuardKept, GuardRest, ArrayKept } from './kept';
 export { default as identity } from './identity';
 export { default as constant } from './constant';
 export { default as from } from './from';

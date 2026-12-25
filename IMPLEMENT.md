@@ -1,5 +1,18 @@
 # IMPLEMENT — Inference Usability
 
+## 0.23.0 — first group of #48
+
+- #46 uses the Node 24 version of pnpm setup in all three workflows. The pnpm version stays at 10.
+- #41 gives both branded side-effect pipes exported type names. The packed consumer exports the async pipe
+  and a pair of pipes, then calls them through the emitted declarations. Both exports have the DECL-05 size limit.
+- #29 resolves the GC-DC-7 follow-up below. The extra branch that retains `{}` uses `NoInfer` so a contextual
+  result such as `const name: string = pipe(nickname, when(isNil, () => 'anonymous'))` still accepts nullable input.
+- #31 covers both saved calls and misspelled property access in `predicate-calls.type-test.ts` and
+  `guard-cond.type-test.ts`.
+- #32 and #33 cover direct calls, pipes and generic array guards in `takeWhile.type-test.ts` and
+  `complement.type-test.ts`.
+- #42 documents the inference guarantees for strict TypeScript and the limitations of relaxed settings in README.
+
 ## Feature — `takeWhile` of arrays reads a type guard (2026-12-25)
 
 Branch `feat/take-while-type-guard`, from main after 0.21.0 (`aa17465`).

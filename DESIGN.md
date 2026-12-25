@@ -1,5 +1,17 @@
 # fp-pack Design Document
 
+## 0.23.0 guard inference
+
+- A saved `when` with a plain predicate on `any` falls through to the callback annotation overload. In `cond`
+  the first predicate supplies `unknown` so later handlers cannot silently acquire `any`. The overloads
+  that receive a value or contextual input still use that input (#31).
+- For array guards, the type of the predicate parameter and the type of the input array are inferred separately.
+  The parameter `readonly T[] & A` keeps contextual typing for inline callbacks and captures the actual array
+  even when the guard accepts a wider type. The false side of `partition` uses `GuardRest<A[number], S>` (#29, #32).
+- `ArrayKept` specializes the CPL-07 rule below for arrays. Disjoint elements leave `never`, and an open
+  generic input keeps its intersection with the guard. For `Array.isArray`, use the input's array members
+  instead of propagating `any[]` into a known list. The stream and control helpers still use `Kept` (#32, #33).
+
 ## Type guards in `takeWhile` of arrays — 2026-12-25
 
 - [x] **TW-DC-1 — The signatures are those of `filter`.** Each element that `takeWhile` takes has passed the predicate, so
@@ -106,9 +118,9 @@
   know, so it gets the type from before, as in `unless` and `ifElse` (CPL-DC-11). Validate GC-04.
 - [x] **GC-DC-7 — `{}` is never ruled out by a guard for objects.** After `isNil` an `unknown` value is `{}`.
   TypeScript says that `{}` is an `object`, but it can be a text. Without this rule the value after `[isNil, ...],
-  [isObject, ...]` had a type that did not hold for a string. `ifElse`, `when`, `unless`, `partition` and
-  `complement` do not have this rule. There it matters only for a value of the type `{} | null`; recorded as an open
-  point in IMPLEMENT. Validate GC-04.
+  [isObject, ...]` had a type that did not hold for a string. `ifElse`, `when`, `unless` and `partition` use
+  `GuardRest` for the same case. If the remainder still includes the guarded type, `complement` returns a plain
+  predicate because its false branch could otherwise narrow to `never`. Validate GC-04.
 - [x] **GC-DC-8 — Every question about a type parameter gets its answer at once.** In `<T>(x: T | null, d: T) =>
   guard((v) => v !== null, d, x)` a type that waits for T could not be used in the function. The answer there is
   `T & S`, and for the opposite of `isNil` it is `T & {}`. In `cond` the rest after `isNil` goes through `Received`,

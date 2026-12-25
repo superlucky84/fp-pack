@@ -1,3 +1,5 @@
+import type { GuardRest } from './kept';
+
 type Nil = null | undefined;
 type IsAny<T> = 0 extends 1 & T ? true : false;
 // Whether P is a guard that takes every value and names exactly null and undefined, as isNil does. Asked with
@@ -18,6 +20,7 @@ type HasRest<T, S> = true extends IsAny<T>
   ? false
   : [S] extends [never]
     ? false
+    : [S] extends [GuardRest<T, S>] ? false
     : [S] extends [Extract<T, S>] ? ([Exclude<T, S>] extends [never] ? false : true) : false;
 type Opposite<P, Plain> = true extends IsAny<P>
   ? Plain

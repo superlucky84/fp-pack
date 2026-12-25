@@ -1,5 +1,5 @@
 import {
-  complement, compose, evolve, filter, isNil, map, pipe, pipeAsync, pipeSideEffect, SideEffect, some, takeWhile, unless, when,
+  complement, compose, evolve, filter, find, partition, isNil, map, pipe, pipeAsync, pipeSideEffect, SideEffect, some, takeWhile, unless, when,
 } from '../../index';
 
 // TW-01 to TW-04: takeWhile reads a type guard, like filter. Every element that it takes has passed the predicate.
@@ -65,7 +65,7 @@ export const wide = {
   literals: takeWhile(isMaybeText, literals),
   rest: takeWhile(complement(isMaybeText), mixed),
   object: takeWhile(isObject, postsAndTexts),
-  // Array.isArray says any[], also in values.filter(Array.isArray).
+  // Array.isArray preserves the known array member.
   array: takeWhile(Array.isArray, listsAndTexts),
 };
 export const wideInFilter = {
@@ -76,7 +76,7 @@ export const wideInFilter = {
   array: filter(Array.isArray, listsAndTexts),
 };
 export type Wide = Expect<
-  Equal<typeof wide, { text: string[]; literals: ('a' | 'b')[]; rest: number[]; object: Post[]; array: any[][] }>
+  Equal<typeof wide, { text: string[]; literals: ('a' | 'b')[]; rest: number[]; object: Post[]; array: string[][] }>
 >;
 export type WideAsInFilter = Expect<Equal<typeof wide, typeof wideInFilter>>;
 
@@ -139,9 +139,83 @@ declared.concat(maybePosts).includes(maybePost);
 declared.indexOf(maybePost);
 // @ts-expect-error Property 'side' does not exist on type 'Circle'
 export const wrongMember = pipe(shapes, takeWhile((shape) => shape.kind === 'circle'), map((circle) => circle.side));
-// @ts-expect-error A text is never a post, as in filter.
-export const neverTrue: Post[] = takeWhile(isText, posts);
-// @ts-expect-error A guard for another type than T, as in filter. Without the annotation the result is a string[].
+export const neverTrue: never[] = takeWhile(isText, posts);
 export const neverT = <T,>(xs: T[]): T[] => takeWhile(isText, xs);
 // @ts-expect-error Property 'nope' does not exist on type 'Post'
 export const wrongProperty = pipe(posts, takeWhile((post) => post.nope));
+
+// Both direct calls and pipes intersect the guard with the actual input (#32, #33).
+declare const isTextOrNull: (v: string | number | null) => v is string | null;
+declare const numbersAndLists: (number | number[])[];
+const narrowed = {
+  text: pipe(mixed, filter(isTextOrNull)),
+  leading: pipe(mixed, takeWhile(isTextOrNull)),
+  first: pipe(mixed, find(isTextOrNull)),
+  parts: pipe(mixed, partition(isTextOrNull)),
+  arrays: pipe(numbersAndLists, filter(Array.isArray)),
+  direct: takeWhile(Array.isArray, numbersAndLists),
+  found: find(Array.isArray, numbersAndLists),
+  split: pipe(numbersAndLists, partition(Array.isArray)),
+  impossible: filter(isText, posts),
+};
+export type Narrowed = Expect<Equal<typeof narrowed, {
+  text: string[]; leading: string[]; first: string | undefined; parts: [string[], number[]];
+  arrays: number[][]; direct: number[][]; found: number[] | undefined; split: [number[][], number[]];
+  impossible: never[];
+}>>;
+// @ts-expect-error The inner element is a number.
+narrowed.arrays[0][0].titel;
+export const onlyText = <T,>(xs: T[]): T[] => filter(isText, xs);
+
+// A prefix and a suffix can hold at the same time, e.g. 'az'.
+type StartsA = `a${string}`;
+type EndsZ = `${string}z`;
+const words: StartsA[] = ['az'];
+const endsZ = (s: string): s is EndsZ => s.endsWith('z');
+const matchingWords = filter(endsZ, words);
+const firstWord = pipe(words, find(endsZ));
+const wordGroups = partition(endsZ, words);
+const prefixWords = takeWhile(endsZ, words);
+export type WordMatches = [
+  Expect<Equal<typeof matchingWords, (StartsA & EndsZ)[]>>,
+  Expect<Equal<typeof firstWord, (StartsA & EndsZ) | undefined>>,
+  Expect<Equal<typeof wordGroups[0], (StartsA & EndsZ)[]>>,
+  Expect<Equal<typeof prefixWords, (StartsA & EndsZ)[]>>,
+];
+// @ts-expect-error 'az' is a possible result.
+export const numericWords: number[] = matchingWords;
+
+// A string can implement a structural type without being an object.
+const objectsOnly = (v: unknown): v is object =>
+  v !== null && (typeof v === 'object' || typeof v === 'function');
+type Sized = { length: number };
+const sized: (Sized | null)[] = ['foo', null];
+const others = partition(objectsOnly, sized)[1];
+export type SizedRest = Expect<Equal<typeof others, (Sized | null)[]>>;
+// @ts-expect-error 'foo' is still in the remainder.
+export const nullsOnly: null[] = others;
+
+export const arrayMembers = <T,>(xs: T[]): T[] => filter(Array.isArray, xs);
+export const arrayPrefix = <T,>(xs: T[]): T[] => pipe(xs, takeWhile(Array.isArray));
+
+// A guard can refine an existing property on a primitive.
+const hasLengthThree = (v: unknown): v is { length: 3 } =>
+  (v as { length?: unknown } | null)?.length === 3;
+const shortWords = filter(hasLengthThree, ['foo', 'hi']);
+export type ShortWords = Expect<Equal<typeof shortWords, (string & { length: 3 })[]>>;
+// @ts-expect-error The match 'foo' cannot be used as a number.
+export const numericShortWords: number[] = shortWords;
+type BrandedId = string & { readonly __brand: 'Id' };
+declare const idsOrNull: (BrandedId | null)[];
+const idRest = partition(objectsOnly, idsOrNull)[1];
+const shortRest = partition(objectsOnly, shortWords)[1];
+export type PrimitiveRests = [
+  Expect<Equal<typeof idRest, (BrandedId | null)[]>>,
+  Expect<Equal<typeof shortRest, typeof shortWords>>,
+];
+
+// String indices can be written as either 0 or '0'.
+const hasFirst = (v: unknown): v is { '0': string } =>
+  typeof (v as { '0'?: unknown } | null)?.[0] === 'string';
+const nonEmptyWords = filter(hasFirst, ['a', '']);
+export type IndexedWords = Expect<Equal<typeof nonEmptyWords, (string & { '0': string })[]>>;

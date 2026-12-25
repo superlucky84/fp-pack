@@ -178,7 +178,7 @@ export const asBefore = {
     ifElse(complement(isNil), tap(() => {}), identity)(maybePost),
   ],
   savedList: when(some((p: Post) => p.done === true), map((p) => p.id)),
-  savedAny: when(takesAny, (v) => v.id),
+  savedAny: when(takesAny, (v) => v),
   savedArray: ifElse(Array.isArray, () => 1, () => 2),
   // For a value that is `any` the predicate says what it is.
   anyWhen: pipe(anything, when(takesUnknown, () => 1)),
@@ -204,7 +204,7 @@ export type AsBefore = Expect<
       saved: (value: unknown) => unknown;
       savedTap: (Post | null)[];
       savedList: (value: readonly Post[]) => string[] | readonly Post[];
-      savedAny: (value: any) => any;
+      savedAny: (value: unknown) => unknown;
       savedArray: (value: any) => number;
       anyWhen: unknown;
       anyUnless: unknown;
@@ -267,3 +267,8 @@ export const others = {
   cond: pipe(posts, cond([[some((p) => p.done === true), (ps) => ps.length], [() => true, () => 0]])),
 };
 export type Others = Expect<Equal<typeof others, { guard: Post[]; cond: number | undefined }>>;
+
+const checked = asBefore.savedAny(post);
+// @ts-expect-error The predicate alone does not establish a Post.
+checked.titel;
+export const annotatedCheck: Post | string = when(takesAny, (v: Post) => v.id)(post);

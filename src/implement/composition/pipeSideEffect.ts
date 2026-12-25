@@ -699,7 +699,9 @@ function pipeSideEffect(...args: Array<any>) {
   return run(input, rest);
 }
 
-const pipeSideEffectWithBrand = pipeSideEffect as typeof pipeSideEffect & { readonly __pipe_side_effect: true };
+// Keep the overloads named when a consumer exports this value in a declaration file.
+export type PipeSideEffect = typeof pipeSideEffect & { readonly __pipe_side_effect: true };
+const pipeSideEffectWithBrand = pipeSideEffect as PipeSideEffect;
 Object.defineProperty(pipeSideEffectWithBrand, '__pipe_side_effect', { value: true });
 
 export default pipeSideEffectWithBrand;

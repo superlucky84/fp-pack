@@ -265,6 +265,7 @@ export const placeOrderOrThrow = async (order: Order) =>
 - [Why fp-pack?](#why-fp-pack)
 - [Design Principles](#design-principles)
 - [Installation](#installation)
+- [Upgrading to 0.23.0](#upgrading-to-0230)
 - [Upgrading to 0.22.0](#upgrading-to-0220)
 - [Upgrading to 0.21.0](#upgrading-to-0210)
 - [Upgrading to 0.20.0](#upgrading-to-0200)
@@ -429,6 +430,30 @@ pnpm add fp-pack
 # or
 yarn add fp-pack
 ```
+
+### TypeScript settings
+
+Use `"strict": true` for full type inference. JavaScript and projects with relaxed TypeScript settings can still
+use fp-pack. Two settings affect inference in particular.
+
+- With `strictFunctionTypes` off, a saved helper such as `when(() => true, (v: Post) => v)` can return
+  `unknown`. Type the predicate parameter too, as in `when((_: Post) => true, (v) => v)`.
+- With `strictNullChecks` off, a generic pipeline can lose a callable signature or the input type of a nested
+  pipe after several steps. Annotate the nested step, for example `(v: T) => pipe(v, ...)`.
+
+## Upgrading to 0.23.0
+
+The JavaScript behavior is unchanged. TypeScript can now catch mistakes in these cases.
+
+- A saved `when` or `cond` with a plain predicate on `any` can give its handler `unknown`. Type the predicate
+  parameter or use the helper in a pipe where the input is known.
+- A failed object check on `{} | null` can still leave a string. Allow non-null primitives in the fallback.
+- In direct calls and pipes, array guards only keep types compatible with the elements. For example,
+  `pipe(values, filter(Array.isArray))` on `(number | number[])[]` gives `number[][]`. A guard for a disjoint
+  primitive type can yield `never[]`. Use a wider annotation if you plan to append other values.
+
+Libraries that export `pipeAsyncSideEffect` can emit declarations without adding an explicit type annotation.
+See the [0.23.0 notes](CHANGELOG.md#0230).
 
 ## Upgrading to 0.22.0
 

@@ -1,5 +1,5 @@
 import curry from '../composition/curry';
-import type { Kept } from '../composition/kept';
+import type { GuardRest, Kept } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
@@ -40,7 +40,7 @@ type Passed<T, P> = Names<P> extends [infer N]
   : P extends Guard<infer S> ? Kept<T, S, P> : T;
 type Failed<T, P> = Names<P> extends [infer N]
   ? [{}] extends [N] ? T & Possible<P> : (T & {}) | (T & Exclude<Possible<P>, N>)
-  : P extends Guard<infer S> ? Exclude<T, S> : T;
+  : P extends Guard<infer S> ? GuardRest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
 // The index is 0 either way. It has to ask for P: TypeScript does not look for T in a type that waits for P.
@@ -49,6 +49,10 @@ type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
 // asks what is wanted here before it has read the predicate. P is `never` then. Such a predicate takes nothing from T,
 // and each type here answers without P.
 type Open<P> = [P] extends [never] ? unknown : P;
+// A plain predicate on any gives no input type. Fall through to the callback
+// annotation (or unknown) when there is no value to supply one.
+type SavedPredicate<P> = [P] extends [never] ? unknown : P extends Guard<any> ? P
+  : P extends Predicate<infer A> ? IsAny<A, P, true> extends true ? never : P : P;
 type Asked<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : P;
 // Whether T is `any`. Answer is what the caller hopes for: for a type parameter it is `false` at once either way,
 // where a plain conditional type would stay in the written type and double it at every step. P is there to
@@ -96,8 +100,8 @@ type When = {
   <P extends Predicate<T>, R extends NoInfer<T> | Hint<T, P, D>, D, T = unknown>(predicate: First<T, P>, fn: (value: Given<Passed<T, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Result<D, P, Same<Given<T, P>, P, R>>;
   <P extends Predicate<T>, R, T = unknown>(predicate: First<T, P>, fn: (value: Given<Passed<T, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Given<Failed<T, P>, P> | R;
   <T, P extends Predicate<T> = Predicate<T>>(predicate: Open<P> & Predicate<T>): <R>(fn: (value: Passed<T, P>) => R) => (value: T) => Failed<T, P> | R;
-  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Passed<T, P>, P>) => R): (value: T) => Same<T, P, R>;
-  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Passed<T, P>, P>) => R): (value: T) => Failed<T, P> | R;
+  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: SavedPredicate<P> & Predicate<T>, fn: (value: Given<Passed<T, P>, P>) => R): (value: T) => Same<T, P, R>;
+  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: SavedPredicate<P> & Predicate<T>, fn: (value: Given<Passed<T, P>, P>) => R): (value: T) => Failed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Passed<T, P>, P>) => R, value: T): Same<T, P, R>;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Passed<T, P>, P>) => R, value: T): Failed<T, P> | R;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and

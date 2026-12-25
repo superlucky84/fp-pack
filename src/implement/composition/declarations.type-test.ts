@@ -143,6 +143,8 @@ export const onlyList = <T extends HasId>(x: T | string[]) => unless((v: unknown
 export const readName = path(['user', 'profile', 'names', 0, 'first']);
 export const setName = assocPath(['user', 'profile', 'names', 0, 'first'], 'fp-pack');
 export const sixNumbers = curry((a: number, b: number, c: number, d: number, e: number, f: number) => a + b + c + d + e + f);
+export const runAsyncEffect = pipeAsyncSideEffect;
+export const effectPipes = { pipeSideEffect, pipeAsyncSideEffect };
 export const tools = { pipe, pipeAsync, pipeWithDeps, merge, mergeDeep, path };
 
 export class Repository<T extends HasId> {
