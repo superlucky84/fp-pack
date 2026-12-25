@@ -349,7 +349,7 @@ export type Others = Expect<
       untypedFilter: (Post | null | undefined)[];
       isEmpty: Post[][];
       some: (arr: readonly Post[]) => boolean;
-      guard: string | null | undefined;
+      guard: string;
       twice: (Post | null | undefined)[];
     }
   >

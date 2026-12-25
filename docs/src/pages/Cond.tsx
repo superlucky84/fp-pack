@@ -121,6 +121,45 @@ const withDefault = cond<number, string>([
 withDefault(-5);   // 'Not positive: -5'`}
     />
 
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      Type Guards
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      If a condition is a type guard, its handler gets the narrowed value, and the branches after it get what is
+      left. The result still contains <code>undefined</code>. Start with <code>isNil</code> rather than{' '}
+      <code>complement(isNil)</code>: TypeScript does not read the second one when it is written inside the list. Save
+      it in a variable first if you need it.
+    </p>
+
+    {/* inference-usability: cond reads a type guard */}
+    <CodeBlock
+      language="typescript"
+      code={`import { cond, isNil, pipe } from 'fp-pack';
+
+type Post = { id: string; title: string };
+type Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number };
+declare const post: Post | null;
+declare const shape: Shape;
+
+const label = pipe(
+  post,
+  cond([
+    [isNil, () => 'No post'],
+    [(p) => p.title === '', () => 'Untitled'], // p is a Post from here on
+    [() => true, (p) => p.title]
+  ])
+);
+
+const area = pipe(
+  shape,
+  cond([
+    [(s) => s.kind === 'circle', (s) => Math.PI * s.r ** 2],
+    [() => true, (s) => s.side ** 2] // s is the square here
+  ])
+);`}
+    />
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

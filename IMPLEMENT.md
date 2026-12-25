@@ -1,5 +1,204 @@
 # IMPLEMENT — Inference Usability
 
+## Feature — `guard` and `cond` read a type guard (2026-12-24)
+
+Branch `feat/guard-cond-type-guard`, from main after 0.19.0 (`f9f1f46`).
+
+### GC Phase 1 — `guard`: done
+
+Refs: GC-01, GC-03, GC-05, GC-DC-1, GC-DC-2, GC-DC-3, GC-DC-8, GC-DC-9, GC-DC-10
+
+Entry: main passes `release:check` (585 tests).
+
+- [x] Three new signatures in front of the old ones: predicate, predicate and default, and all three arguments.
+- [x] `guard-cond.type-test.ts`: in a pipe, value last, saved, one argument at a time, in a function with a type
+  parameter.
+
+Exit: `guard(complement(isNil), 'anon')` on a `string | null` is a `string`; existing type tests pass, except the
+lines that say what `guard` leaves.
+
+Files:
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/guard.test.ts` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (added)
+- `src/implement/control/predicates.type-test.ts` (modified)
+- `src/implement/composition/complement.type-test.ts` (modified)
+
+### GC Phase 2 — `cond`: done
+
+Refs: GC-02, GC-03, GC-04, GC-05, GC-DC-4, GC-DC-5, GC-DC-6, GC-DC-7, GC-DC-8, GC-DC-9, GC-DC-11, GC-DC-12
+
+Entry: phase 1 passes the type tests.
+
+- [x] One signature that follows the first sixteen branches.
+- [x] One signature for a saved list whose first predicate does not say what the value is.
+
+Exit: in `cond([[isNil, ...], [() => true, (p) => p.title]])` on a `Post | null`, `p` is a `Post`; lists from a
+variable and explicit type arguments keep their types.
+
+Files:
+- `src/implement/control/cond.ts` (modified)
+- `src/implement/control/cond.test.ts` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (modified)
+- `src/implement/control/predicates.type-test.ts` (modified)
+
+### GC Phase 3 — Test hardening: done
+
+Refs: GC-01, GC-02, GC-03, GC-04, GC-05, GC-DC-4, GC-DC-5, GC-DC-7, GC-DC-8, GC-DC-11, GC-DC-12, GC-DC-13
+
+Entry: phases 1 and 2 pass the type tests.
+
+- [x] Generated calls compared with 0.19.0: `guard` in every form, `cond` in a pipe and with a value, lists with a
+  declared result, long lists, and lists that are saved and called later.
+- [x] Real results compared with their types, and the values in the branches of `cond` compared with the same list
+  written with `if`.
+- [x] Deliberate changes to the new types; the modes without `strict`, `strictNullChecks` and
+  `strictFunctionTypes`.
+- [x] Defects of phases 1 and 2 that were found here and fixed:
+  - a list longer than the branches that `cond` follows lost the literals of a declared result (GC-DC-5);
+  - a saved list that starts with `isNil` lost the type of the value (GC-DC-12);
+  - `isNil` in the second branch or later took nothing from the branches behind it (GC-DC-11);
+  - an exported function with a type parameter and a pipe inside a branch had no declaration file (GC-DC-8).
+
+Exit: every known limit is in REQUIREMENTS and pinned by a test; no new error in the generated calls that is not a
+mistake in the call or a known limit.
+
+Evidence, before phase 5: 66,799 generated calls against 0.19.0 in strict mode, 16,399 for `guard`. `guard`: no new error,
+1,701 errors less. `cond`: 370 new errors, about 6,100 less. Of the 370:
+
+- 308 are a comparison that is always true or always false, with a member that an earlier branch took (TS2367);
+- 45 are saved lists with a first predicate for `unknown` and generic callbacks, where 0.19.0 gave the type of the
+  value or `unknown`, depending on the code in front of the list;
+- 17 are other calls: `complement` of a guard with a narrower parameter written inside a list, a later predicate
+  with a parameter of type `any`, and results with a type that does not fit.
+
+Without `strictNullChecks` 25 to 26 of 2,500 calls of `cond` are new errors: that comparison, or a callback that
+uses the value of an `isNil` branch. Without `strictFunctionTypes` it is only the comparison.
+
+Real results: `guard` 15,092 checked, none outside of its type; `cond` 13,938 checked, 229 have a type with a name T
+that TypeScript left there, which is a known limit, and none is wrong otherwise. The value in 14,277 branches
+against `if`: 8,017 have the same type and 406 an equal one, 5,270 are never reached for TypeScript and keep the
+type (GC-DC-6), 24 are narrower (`{} | null` for an `unknown`), and 560 are wider, nearly all because an inline
+condition such as `(v) => v === 'a'` is not a type guard for TypeScript, or because `Array.isArray` gives
+`readonly unknown[]` and not `any[]`. 92 deliberate changes: 89 noticed by the type tests and one by the
+declaration files in the packed check; the other two mean the same. The comparison scripts are not part of the
+repository.
+
+Files:
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/cond.ts` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (modified)
+- `src/implement/control/predicates.loose.type-test.ts` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+
+### GC Phase 4 — Integration test and documents: done
+
+Refs: GC-05, GC-06, GC-DC-13, GC-MT-1, GC-MT-2
+
+Entry: phase 3 is done.
+
+- [x] The new type tests and declaration files with both functions in the packed consumer.
+- [x] The pages of `guard` and `cond` in English and Korean, each with an example that the packed check compiles;
+  CHANGELOG.
+- [x] Records of the 0.19.0 release.
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass; the built JavaScript is that of 0.19.0.
+
+Evidence: vitest 588 passed; types, build, docs lint and docs build passed; the packed check passed on TS 5.9.3,
+6.0.3 and 7.0.2 with 83 documentation examples; no JavaScript file differs from the published 0.19.0. The new parts
+of the four pages were looked at in a browser, on a desktop and a phone size. Compile cost: GC-DC-13.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `docs/src/pages/Cond.tsx` (modified)
+- `docs/src/pages/Cond_ko.tsx` (modified)
+- `docs/src/pages/Guard.tsx` (modified)
+- `docs/src/pages/Guard_ko.tsx` (modified)
+- `scripts/check-packed-pipe.mjs` (modified)
+
+### GC Phase 5 — Findings of the first review: done
+
+Refs: GC-01, GC-05, GC-DC-4, GC-DC-9, GC-DC-13, GC-DC-14, GC-DC-15, GC-DC-16
+
+Entry: the review of `7eb274e` asked for changes. The generated calls of phase 3 had no callbacks from another
+function, no explicit type arguments with literal results and few kinds of places around the call, so its claim of no
+new errors for `guard` did not hold for those.
+
+- [x] Reported by the review, code that 0.19.0 took:
+  - `cond<string, 'a' | 'b'>([...])`, also with tuples and objects as results, was rejected (GC-DC-9);
+  - a callback from another function in `cond`, `map((p) => ...)`, had `unknown` for `p` (GC-DC-14);
+  - the same for a predicate from another function, `some((p) => ...)`, in `guard` and `cond` (GC-DC-14).
+- [x] Found while fixing these, also code that 0.19.0 took:
+  - behind a `guard` with a type guard, a default without an optional property hid that property, and `map` could not
+    read `Shape[] | Circle[]` (GC-DC-15);
+  - `compose(trim, guard(...))` was rejected (GC-DC-16).
+- [x] Type tests for all of them, written first for the reported ones, and generated calls for each of these forms.
+
+Exit: no call in the generated sets, the examples of the documentation or the written ones has a new error that is
+not a mistake in the call or a known limit.
+
+Evidence: the calls of phase 3 again, with the same counts. 32,000 more against 0.19.0: callbacks and predicates from
+other functions, steps behind `guard`, function references and lists from elsewhere, 50 kinds of places around a call,
+functions with a type parameter, and `compose`. 4,274 errors less and 440 new ones, read by group:
+
+- most ask again for something that an earlier branch or the guard has ruled out: a comparison (TS2367), `instanceof`,
+  or a property of a value that cannot be there;
+- the others are a predicate with a parameter of type `any`, whose `any` hid the mistake, the one form of `compose` in
+  the known limits, and a result that does not fit where it is used.
+
+All 56 examples of the documentation with `guard` or `cond` have the errors that they have with 0.19.0 and no other.
+Real results: `guard` 15,092 checked, none outside of its type; `cond` 18,478 checked, 363 with the stray name T of
+the known limit, none wrong otherwise. The values in the branches against `if`: the counts of phase 3. 121 deliberate
+changes: 117 noticed by the type tests, one by the declaration files in the packed check, and three that mean the same.
+vitest 588 passed; the packed check passed on TS 5.9.3, 6.0.3 and 7.0.2; no JavaScript file differs from the
+published 0.19.0. Compile cost: GC-DC-13.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/control/cond.ts` (modified)
+- `src/implement/control/guard.ts` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (modified)
+
+### GC Phase 6 — Findings of the second review: done
+
+Refs: GC-02, GC-03, GC-05
+
+Entry: the review of `cb8ccd6` found no defect in the types and three gaps in the documents.
+
+- [x] What a predicate with a parameter of type `any` gives: a saved `cond` keeps `any`, and `guard` and a `cond` in a
+  pipe keep the type of the value. The text said `unknown` for all.
+- [x] When a saved list with an inline `complement` is rejected: only behind a generic first predicate.
+- [x] A new entry in the known limits: a callback by name, `[(v) => v !== null, trim]`. Not a change against 0.19.0.
+- [x] A type test for each of these and for the limit of `compose`.
+
+Exit: every known limit in REQUIREMENTS is pinned in `guard-cond.type-test.ts`. The types and the code are those of
+phase 5.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/control/guard-cond.type-test.ts` (modified)
+
+Handoff:
+
+- done: phases 1 to 6: code, tests, documents and the findings of two reviews.
+- next: pull request, then GC-MT-1 and GC-MT-2. The version is the owner's decision.
+- blocked: nothing. Open, not started:
+  - `when`, `unless` and `ifElse` with a predicate from another function, `when(some((p) => p.done), ...)` in a pipe:
+    `p` is `unknown`. In 0.17.4, 0.18.0 and 0.19.0 too. GC-DC-14 has the way to solve it.
+  - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
+  - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
+    the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 and 0.19.0 too.
+
 ## Feature — `complement` keeps a type guard (2026-12-24)
 
 Branch `feat/complement-type-guard`, from main after 0.18.0 (`76a8ff3`).
@@ -177,8 +376,8 @@ Files:
 Handoff:
 
 - done: phases 1 to 5: code, tests, documents, two reviews and the fixes for them.
-- next: release 0.19.0 (below). The pull request (#21) is merged as `58a851e`.
-- blocked: nothing. Open idea, not started: `guard`, `cond`, `takeWhile` and `dropWhile` do not read a type guard.
+- next: nothing. The pull request (#21) is merged as `58a851e` and released in 0.19.0 (below).
+- blocked: nothing. `guard` and `cond` read a type guard since the work above.
 
 ## Fix — predicates keep the type of the value (2026-12-23)
 
@@ -713,7 +912,7 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.19.0 (2026-12-24)
+## Release — 0.19.0 (2026-12-24)
 
 Branch `release/0.19.0`.
 
@@ -735,8 +934,9 @@ Files:
 
 Handoff:
 
-- done: the release branch.
-- next: merge; then the owner starts "Release to npm" on main (REL-MT-16).
+- done: merged as `f9f1f46` (#22) and released on npm on 2026-12-24, with the tag and the GitHub release
+  `fp-pack@0.19.0` (REL-MT-16).
+- next: nothing.
 - blocked: nothing.
 
 ## Release — 0.18.0 (2026-12-24)

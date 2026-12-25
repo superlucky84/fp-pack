@@ -121,6 +121,45 @@ const withDefault = cond<number, string>([
 withDefault(-5);   // '양수 아님: -5'`}
     />
 
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      타입 가드
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      조건이 타입 가드이면 그 분기의 핸들러는 좁혀진 타입의 값을 받고, 뒤에 오는 분기는 남은 타입의 값을 받습니다.
+      결과 타입에는 여전히 <code>undefined</code>가 들어 있습니다. <code>complement(isNil)</code>보다{' '}
+      <code>isNil</code>을 먼저 쓰세요. 목록 안에 바로 쓴 <code>complement(isNil)</code>은 TypeScript가 타입 가드로
+      읽지 못합니다. 꼭 필요하면 변수에 먼저 저장해서 쓰세요.
+    </p>
+
+    {/* inference-usability: cond reads a type guard */}
+    <CodeBlock
+      language="typescript"
+      code={`import { cond, isNil, pipe } from 'fp-pack';
+
+type Post = { id: string; title: string };
+type Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number };
+declare const post: Post | null;
+declare const shape: Shape;
+
+const label = pipe(
+  post,
+  cond([
+    [isNil, () => 'No post'],
+    [(p) => p.title === '', () => 'Untitled'], // 여기부터 p는 Post
+    [() => true, (p) => p.title]
+  ])
+);
+
+const area = pipe(
+  shape,
+  cond([
+    [(s) => s.kind === 'circle', (s) => Math.PI * s.r ** 2],
+    [() => true, (s) => s.side ** 2] // 여기서 s는 사각형
+  ])
+);`}
+    />
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

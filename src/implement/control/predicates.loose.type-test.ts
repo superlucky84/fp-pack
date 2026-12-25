@@ -1,4 +1,4 @@
-import { complement, evolve, filter, guard, ifElse, isNil, pipe, pipeAsync, pipeSideEffect, SideEffect, unless, when } from '../../index';
+import { complement, cond, evolve, filter, guard, ifElse, isNil, pipe, pipeAsync, pipeSideEffect, SideEffect, unless, when } from '../../index';
 
 // PRED-05: also for a project without `strictNullChecks`, where `null` belongs to every type and isNil
 // names nothing that TypeScript can use. scripts/check-packed-pipe.mjs compiles this file that way, and
@@ -60,3 +60,18 @@ export const looseCallbackType: Equal<typeof looseCallback, Nil[] | { v: Post }>
 type Other = null extends 'none' ? Post : never;
 export const looseOtherSide = (v: Post) => (notNil(v) ? null : { v });
 export const looseOtherSideType: Equal<ReturnType<typeof looseOtherSide>, { v: Other } | null> = true;
+
+// guard and cond. As in ifElse, the callback of isNil gets `null` without `strictNullChecks`.
+declare const text: string;
+export const looseGuardCond = {
+  guard: typed<string>()(pipe(text, guard(complement(isNil), 'anon'), (v) => v)),
+  guardCallback: typed<string>()(guard((v) => v !== null, 'anon', text)),
+  guardGeneric: <T extends Post>(x: T, d: T) => guard(complement(isNil), d, x).id,
+  guardReturned: <T,>(x: T, d: T): T => guard((v) => v !== null, d, x),
+  cond: typed<string | undefined>()(pipe(post, cond([[isNil, () => ''], [() => true, (v) => v.id]]), (v) => v)),
+  condNotNil: typed<string | Post | undefined>()(pipe(post, cond([[notNil, (v) => v.id], [() => true, (v) => v]]), (v) => v)),
+  condGeneric: <T extends Post>(x: T) => pipe(x, cond([[isNil, () => ''], [() => true, (v) => v.id]]), (v) => v),
+};
+export const looseCondCallback = pipe(post, cond([[isNil, (v) => [v]], [() => true, (v) => ({ v })]]));
+type CondCallback = null extends 'none' ? null[] | { v: Post } : undefined[] | null[] | Post[] | { v: Post } | undefined;
+export const looseCondCallbackFits: CondCallback = looseCondCallback;

@@ -1,5 +1,64 @@
 # REQUIREMENTS — Inference Usability
 
+## Feature — `guard` and `cond` read a type guard (2026-12-24)
+
+0.19.0 made both sides of `isNil` and `complement(isNil)` known in `when`, `unless` and `ifElse`. `guard` and `cond`
+still gave the type of the value everywhere:
+
+```ts
+declare const name: string | null;
+pipe(name, guard(complement(isNil), 'anon')); // 0.19.0: string | null
+declare const post: Post | null;
+pipe(post, cond([[isNil, () => 'none'], [() => true, (p) => p.title]])); // 0.19.0: 'p' is possibly 'null'
+```
+
+| ID | Requirement | Validation |
+|---|---|---|
+| GC-01 | `guard` gives what its guard leaves of the value, or the default: `guard(complement(isNil), 'anon')` on a `string \| null` is a `string`. With the value as the last argument, in a pipe, saved in a variable and one argument at a time. The default must still fit the type of the value, and what follows can use the result as it could use the value: an optional property that the default leaves out, and helpers for lists | `guard-cond.type-test.ts` |
+| GC-02 | In `cond` the callback of a branch gets what its guard accepts, and every later branch, predicate and callback, gets what the earlier guards leave | same file |
+| GC-03 | Both work with `isNil`, `complement(isNil)`, a guard of your own and a predicate that TypeScript reads as one, such as `(v) => v !== null`, and inside a function with a type parameter for `isNil` and its opposite. Exception for `cond`: see the known limits | same file |
+| GC-04 | The types are true: each result of a call fits the type that the call has. In a branch that no value reaches, as far as the types say, the value keeps its type and is not `never` | same file; real results compared with their types |
+| GC-05 | Every other call keeps the type of 0.19.0: predicates without a type, explicit type arguments, `cond` with a list from a variable, a saved `cond` that is called with values of several types, callbacks with an annotated parameter, a declared result, a callback or predicate that another function makes, such as `map((p) => ...)` or `some((p) => ...)`, `guard` in `compose`, without `strictNullChecks`. Exceptions: see the known limits. A new error is a mistake in the call. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.19.0; `predicates.loose.type-test.ts` |
+| GC-06 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
+
+Non-goals:
+
+- The result of `cond` keeps `| undefined`, also when the guards name every member of the value. A value from
+  outside can be something else than its type says, and the last branch `[() => true, ...]` has no type to go by.
+- `takeWhile` and `dropWhile` of arrays do not read a type guard. `takeWhile` could, like `filter`.
+
+Known limits, each pinned in `guard-cond.type-test.ts`:
+
+- `complement(isNil)` written inside the list of `cond` is not read: TypeScript looks at such a call only after it
+  has given the callbacks their types. The branch gets the whole value, as in 0.19.0. Put `isNil` first, save it,
+  `const notNil = complement(isNil)`, or write `(v) => v !== null`. A list that is saved in a variable and starts with
+  a generic predicate, such as `isNil`, is rejected if it has the `complement` of a guard that takes only some types
+  behind it. 0.19.0 rejected most of these lists too.
+- A callback that is passed by name and takes only what its guard leaves is rejected when that guard is a function
+  without an annotation: `cond([[(v) => v !== null, trim], ...])`. TypeScript compares `trim` with the list before it
+  reads the `(v) => ...`. The same behind such a guard, `[(v) => v === null, ...], [() => true, trim]`. As in 0.19.0, and
+  in `when`, `unless` and `ifElse`. Write `(v) => trim(v)`, use a guard with a name, such as `isNil`, or annotate
+  the parameter, `(v: string | null) => v !== null`.
+- `cond` follows the first sixteen branches. The branches after them share what the sixteenth leaves.
+- In a function with a type parameter, a guard of your own does not take anything from the later branches, and
+  `guard` gives `T & S` for it.
+- In a pipe inside such a function, a default of the type T is rejected, `pipe(x, guard(notNil, d))`, as in 0.19.0.
+  Write the value as the last argument, `guard(notNil, d, x)`.
+- A list of `cond` that is saved in a variable and starts with `isNil`, or with another predicate that does not say
+  its type: the callbacks get the whole value, and a callback that puts it into an object, `(v) => ({ v })`, leaves
+  a name `T` in the result. Both as in 0.19.0, where most of these lists were rejected. Annotate the first
+  predicate, or write the list in the pipe.
+- A saved list whose first predicate takes `unknown` takes `unknown`. In 0.19.0 such a list was sometimes generic
+  when its callbacks are generic functions, such as `identity`, depending on the code in front of it.
+- A predicate with a parameter of type `any` does not say what the value is. In a pipe the value keeps its type now, in
+  `guard` and in `cond`, and a saved `guard(check, 0)` takes a value of any type and gives that type or the default.
+  All of these gave `any` in 0.19.0, which hid mistakes behind them. A saved `cond` that starts with such a predicate
+  still takes and gives `any`.
+- `compose((v) => v.length, guard(check)(fallback))`, with a callback without an annotation in front of a `guard`
+  that gets one argument at a time: `v` is `unknown`. Annotate `v`. 0.19.0 took this form and rejected
+  `guard(check, fallback)` in the same place.
+
+
 ## Feature — `complement` keeps a type guard (2026-12-24)
 
 0.18.0 made `isNil` a type guard, but its opposite was still a plain predicate. The natural way to drop
@@ -217,7 +276,7 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.19.0 (2026-12-24)
+## Release — 0.19.0 (2026-12-24)
 
 Owner decision: release the type guard of `complement` as a minor version, because a narrower type can stop code
 from compiling. The README gets upgrade notes.

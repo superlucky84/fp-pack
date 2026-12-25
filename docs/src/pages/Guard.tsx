@@ -63,7 +63,7 @@ ensurePositive(0);   // 0 (invalid, returns default)`}
 
 // Takes a predicate and a default value
 // Returns a function that validates and falls back to default
-// Always returns the same type`}
+// With a type guard the result is the narrowed value or the default, see "Type Guards" below`}
     />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -129,6 +129,37 @@ ensureValidConfig({ timeout: 3000, retries: 5 });
 
 ensureValidConfig({ timeout: -1, retries: 5 });
 // { timeout: 5000, retries: 3 } (invalid, returns default)`}
+    />
+
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      Type Guards
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      If the condition is a type guard, TypeScript knows that the result is either the value that passed or the
+      default. After <code>complement(isNil)</code> it is no longer <code>null</code> or <code>undefined</code>.
+    </p>
+
+    {/* inference-usability: guard reads a type guard */}
+    <CodeBlock
+      language="typescript"
+      code={`import { complement, guard, isNil, pipe } from 'fp-pack';
+
+type Post = { id: string; title: string };
+declare const nickname: string | null;
+declare const post: Post | null;
+declare const untitled: Post;
+declare const input: string | number;
+
+const name: string = pipe(nickname, guard(complement(isNil), 'anonymous'));
+
+const title: string = pipe(
+  post,
+  guard(complement(isNil), untitled),
+  (p) => p.title // p is a Post here
+);
+
+const size: number = pipe(input, guard((v) => typeof v === 'number', 0));`}
     />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -396,8 +427,8 @@ validateForm({ email: 'invalid', password: 'securepass123', age: 25 });
           4. Type Safety
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Always returns the same type (T), making it safe to use in any context that expects
-          that type.
+          The default must fit the type of the value, so the result fits everywhere the value does. With a type
+          guard the result is narrower: the value that passed, or the default.
         </p>
       </div>
     </div>

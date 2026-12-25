@@ -63,7 +63,7 @@ ensurePositive(0);   // 0 (무효, 기본값 반환)`}
 
 // 조건 함수와 기본값을 받음
 // 검증하고 기본값으로 대체하는 함수를 반환
-// 항상 같은 타입을 반환`}
+// 타입 가드를 쓰면 결과는 좁혀진 값 또는 기본값 (아래 "타입 가드" 참고)`}
     />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -129,6 +129,37 @@ ensureValidConfig({ timeout: 3000, retries: 5 });
 
 ensureValidConfig({ timeout: -1, retries: 5 });
 // { timeout: 5000, retries: 3 } (무효, 기본값 반환)`}
+    />
+
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      타입 가드
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      조건이 타입 가드이면 TypeScript는 결과가 조건을 통과한 값이거나 기본값이라는 것을 압니다.{' '}
+      <code>complement(isNil)</code>을 쓰면 결과 타입에서 <code>null</code>과 <code>undefined</code>가 빠집니다.
+    </p>
+
+    {/* inference-usability: guard reads a type guard */}
+    <CodeBlock
+      language="typescript"
+      code={`import { complement, guard, isNil, pipe } from 'fp-pack';
+
+type Post = { id: string; title: string };
+declare const nickname: string | null;
+declare const post: Post | null;
+declare const untitled: Post;
+declare const input: string | number;
+
+const name: string = pipe(nickname, guard(complement(isNil), 'anonymous'));
+
+const title: string = pipe(
+  post,
+  guard(complement(isNil), untitled),
+  (p) => p.title // 여기서 p는 Post
+);
+
+const size: number = pipe(input, guard((v) => typeof v === 'number', 0));`}
     />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -396,8 +427,8 @@ validateForm({ email: 'invalid', password: 'securepass123', age: 25 });
           4. 타입 안전성
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          항상 같은 타입(T)을 반환하므로 해당 타입을 기대하는 모든 컨텍스트에서
-          안전하게 사용할 수 있습니다.
+          기본값은 값의 타입에 맞아야 하므로, 결과는 원래 값을 쓰던 모든 자리에서 쓸 수 있습니다. 타입 가드를
+          쓰면 결과 타입이 더 좁아져 조건을 통과한 값 또는 기본값이 됩니다.
         </p>
       </div>
     </div>

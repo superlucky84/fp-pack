@@ -1,5 +1,5 @@
 import {
-  SideEffect, assoc, complement, curry, curryN, equals, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
+  SideEffect, assoc, complement, cond, curry, curryN, equals, evolve, filter, flattenDeep, from, guard, ifElse, isEmpty, isNil, isSideEffect, map, matchSideEffect, merge, mergeDeep, omit, path,
   pathOr, assocPath, pick, pipe, pipeAsync, pipeAsyncSideEffect, pipeAsyncSideEffectStrict, pipeAsyncStrict,
   pipeSideEffect, pipeSideEffectStrict, pipeStrict, pipeWithDeps, runPipeResult, tap, unless, when,
 } from '../../index';
@@ -91,6 +91,14 @@ export const severalEither = <T extends HasId>(x: T | null) =>
 const stop = () => SideEffect.of(() => 'NO' as const);
 export const severalExits = <T extends HasId>(x: T | null) => pipeSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
 export const severalAsyncExits = <T extends HasId>(x: T | null) => pipeAsyncSideEffect(x, when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), when(isNil, stop), (v) => v);
+export const guardOf = <T extends HasId>(x: T | null, d: T) => guard(complement(isNil), d, x);
+export const guardAll = <T extends HasId>(xs: (T | null)[], d: T) => xs.map(guard(complement(isNil), d));
+export const severalGuards = <T extends HasId>(x: T | null, d: T) => guard(notNil, d, guard(notNil, d, guard(notNil, d, guard(notNil, d, guard(notNil, d, x)))));
+export const condOf = <T extends HasId>(x: T | null) => pipe(x, cond([[isNil, () => null], [(v) => v.id > 1, (v) => [v]], [() => true, (v) => v.id]]), (v) => v);
+export const condPipe = <T extends HasId>(x: T | null) =>
+  pipe(x, cond([[isNil, () => 0], [() => true, (v) => pipe(v, (w) => w, (w) => [w])]]), (v) => [v]);
+export const condSaved = <T extends HasId>(test: (a: T) => boolean) => cond([[test, (v) => v], [() => true, () => null]]);
+export const severalConds = <T extends HasId>(x: T | null) => pipe(x, cond([[isNil, () => null], [() => true, (v) => v]]), cond([[isNil, () => null], [() => true, (v) => v]]), cond([[isNil, () => null], [() => true, (v) => v]]), cond([[isNil, () => null], [() => true, (v) => v]]));
 export const tapped = <T extends HasId>(f: (a: T) => void) => tap(f);
 export const streamed = <T extends HasId>(xs: Iterable<T>) => pipe(xs, streamMap((v: T) => v.id), toArray);
 export const streamFiltered = <T extends HasId>(xs: AsyncIterable<T>) => streamFilter((v: T) => v.id > 1, xs);
@@ -106,6 +114,10 @@ export const orNo = when(isEmpty, () => SideEffect.of(() => 'NO' as const));
 export const isOne = equals(1);
 export const guardedName = guard(complement(isNil), 'anon');
 export const guardedStep = guard(complement(isNil))('anon');
+export const guardedText = guard((v: unknown): v is string => typeof v === 'string', 'anon');
+export const kindOf = cond([[(v: unknown) => v === null, () => 'none' as const], [(v) => typeof v === 'string', (v) => v.length], [() => true, (v) => [v]]]);
+export const itemOf = cond([[isNil, () => 'none' as const], [() => true, (v) => [v]]]);
+export const sizeOf = cond([[(v: string | null) => v === null, () => 0], [() => true, (v) => v.length]]);
 export const trimmed = <T extends string>(x: T | null) => pipe(x, unless(isNil, (v) => v.trim()), (v) => v);
 export const compact = <T,>(xs: T[]) => pipe(xs, filter(complement(isNil)));
 export const neverNil = <T extends HasId>(x: T) => pipeSideEffect(x, when(isNil, () => SideEffect.of(() => 'NO' as const)), (v) => v.id);
