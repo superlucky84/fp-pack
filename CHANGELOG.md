@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+- `when`, `unless` and `ifElse` know what a predicate from another helper gets. In
+  `pipe(posts, when(some((post) => post.done), map((post) => post.title)))` both `post` are a `Post` without an
+  annotation. Before, `post` was `unknown`, and the result a `readonly unknown[]`. The same for `every`, `complement`
+  and nested helpers, for `values.map(when(...))` and `promise.then(when(...))`, and with the value as the last
+  argument.
+- A predicate that takes more than the value does not change its type any more. `pipe(post, when(isPost, ...))` with a
+  guard for `unknown` was `unknown`, and with a predicate for `{ id: string }` the callback got only the `id`. Both
+  keep the `Post` now.
+- **You can get new compile errors** where a type was `any` or wider before:
+  - behind a predicate that takes `any`, such as `Array.isArray`, and behind `complement((v) => ...)` with a callback in
+    place: the value was `any` there and has its type now, so mistakes show up;
+  - with `strict: false`, behind every `when((v) => ...)`, `unless` and `ifElse` in a pipe, for the same reason;
+  - a variable that gets another value later: after `let entry = pipe(post, unless(hasId, ...))` with a predicate for
+    `{ id: string }`, `entry` is a `Post` and `entry = { id: 'a' }` does not fit. Declare the wider type;
+  - in a function with a type parameter, `map` behind `unless(some(...), map((x) => [x]))`, where the value is one of
+    two kinds of arrays. A plain predicate had this error before;
+  - `pipe(shape, ifElse(complement(isText), () => '', identity), trim)` with a guard that is never true for a shape. The
+    branch that no value reaches has the type of the value now, as with the value as the last argument.
+- Still `unknown`: the parameter in a function that is saved first, `const change = when(some((post) => ...), ...)`, in
+  the form `when(some((post) => ...))(...)`, in the last function of `compose`, and in an `evolve` without its value.
+  Annotate it there.
+- The runtime code is unchanged.
+
 ## 0.20.0
 
 - `guard` uses what a type guard says: `guard(complement(isNil), 'anonymous')` on a `string | null` is a `string`,

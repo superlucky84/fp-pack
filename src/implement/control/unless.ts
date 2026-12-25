@@ -55,7 +55,13 @@ type Failed<T, P> = Names<P> extends [infer N]
   : P extends Guard<infer S> ? Rest<T, S> : T;
 // Not an inference site: a callback such as (v: Post) => ... does not decide T. NoInfer would
 // stay visible in the result of a callback that returns its parameter.
-type Given<T, P> = [T][P extends any ? 0 : never];
+// The index is 0 either way. It has to ask for P: TypeScript does not look for T in a type that waits for P.
+type Given<T, P> = [T][[P] extends [never] ? 0 : 0];
+// For a function inside of another call, some((p) => ...) as the predicate or map((p) => ...) as a callback, TypeScript
+// asks what is wanted here before it has read the predicate. P is `never` then. Such a predicate takes nothing from T,
+// and each type here answers without P.
+type Open<P> = [P] extends [never] ? unknown : P;
+type Asked<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : P;
 // Whether T is `any`. Answer is what the caller hopes for: for a type parameter it is `false` at once either way,
 // where a plain conditional type would stay in the written type and double it at every step. P is there to
 // wait: without it the answer would be given for the T of the signature, before a call says what T is.
@@ -78,17 +84,39 @@ type Same<T, P, R> = IsAny<R, P, true> extends true
 type Annotated<F> = F extends (value: infer A) => unknown ? A : unknown;
 type NotAny<F> = 0 extends 1 & F ? never : unknown;
 
+// The first signatures without a value take T from the place of the call: a pipe knows its value, and a predicate for
+// more than that says nothing new. If the place says nothing, or `any`, they have to be out before TypeScript types a
+// callback for them. Their parameter `none` is there for this: one argument is missing then. An editor shows its name.
+// Explicit type arguments leave T `unknown`, so they mean what they did.
+type Unfit = { none: never };
+type Unsaid<T> = Is<T, { is: never }> | Is<T, { is: unknown }> | Is<T, { is: any }>;
+type Placed<T, P> = true extends Unsaid<P extends unknown ? { is: T } : never> ? [onlyWhereTheValueIsKnown: Unfit] : [];
+// A generic guard, such as <V>(value: V | undefined) => value is V, is for the other signatures as well. There
+// TypeScript fills in V first. A guard is generic if it is not the same as one with its types written out.
+type Generic<P> = P extends Guard<any>
+  ? P extends (value: infer A) => unknown
+    ? P extends Guard<infer S extends A> ? Is<P, (value: A) => value is S> extends true ? false : true : true
+    : false
+  : false;
+type First<T, P> = [P] extends [never] ? Predicate<Given<T, P>> : Generic<P> extends true ? Unfit : P;
+// What the place wants back does not say what T is: when(isNil, () => '') gives a string and takes null as well. It only
+// keeps `() => 'a'` from becoming a string while TypeScript looks at these signatures. Nothing is a Hint.
+type Hint<T, P, D> = D & Placed<T, P>[number];
+type Result<D, P, R> = P extends unknown ? R : D;
+
 type Unless = {
-  <T, P extends Predicate<T> = Predicate<T>>(predicate: P & Predicate<T>): <R>(fn: (value: Failed<T, P>) => R) => (value: T) => Passed<T, P> | R;
+  <P extends Predicate<T>, R extends NoInfer<T> | Hint<T, P, D>, D, T = unknown>(predicate: First<T, P>, fn: (value: Given<Failed<T, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Result<D, P, Same<Given<T, P>, P, R>>;
+  <P extends Predicate<T>, R, T = unknown>(predicate: First<T, P>, fn: (value: Given<Failed<T, P>, P>) => R, ...none: Placed<T, P>): (value: T) => Given<Passed<T, P>, P> | R;
+  <T, P extends Predicate<T> = Predicate<T>>(predicate: Open<P> & Predicate<T>): <R>(fn: (value: Failed<T, P>) => R) => (value: T) => Passed<T, P> | R;
   // Given in the result: `const name: string = pipe(maybeName, unless(...))` must not decide T either.
-  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Same<Given<T, P>, P, R>;
-  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Passed<T, P> | R;
-  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Same<T, P, R>;
-  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
+  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Same<Given<T, P>, P, R>;
+  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Passed<T, P> | R;
+  <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Same<T, P, R>;
+  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
-  <F, R, P extends Predicate<T>, T = Annotated<F>>(predicate: P, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;
-  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: P, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
+  <F, R, P extends Predicate<T>, T = Annotated<F>>(predicate: Asked<T, P>, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;
+  <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Asked<T, P>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
   // Explicit <T, R> type arguments from earlier versions.
   <T, R>(predicate: (value: T) => boolean): (fn: (value: T) => R) => (value: T) => T | R;
   <T, R>(predicate: (value: T) => boolean, fn: (value: T) => R): (value: T) => T | R;

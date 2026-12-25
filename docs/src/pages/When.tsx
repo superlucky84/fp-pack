@@ -123,6 +123,46 @@ normalizeEmail({ name: 'Jane', email: 'jane@example.com' });
 // { name: 'Jane', email: 'jane@example.com' } (unchanged)`}
     />
 
+    <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
+      Predicates from Other Helpers
+    </h3>
+
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      The predicate can come from another helper, such as <code>some</code> or <code>every</code>. In a pipe its
+      callback gets the type of the elements by itself. A function that you save first has no value to take the type
+      from, so annotate the parameter there. The same goes for <code>unless</code> and <code>ifElse</code>.
+    </p>
+
+    {/* inference-usability: when with a predicate from another helper */}
+    <CodeBlock
+      language="typescript"
+      code={`import { every, filter, map, pipe, some, unless, when } from 'fp-pack';
+
+type Post = { id: string; done: boolean };
+declare const posts: Post[];
+
+// In a pipe post is a Post without an annotation
+const open: Post[] = pipe(
+  posts,
+  when(
+    some((post) => post.done),
+    filter((post) => !post.done)
+  )
+);
+
+const ids: string[] = pipe(
+  posts,
+  unless(every((post) => post.done), () => []),
+  map((post) => post.id)
+);
+
+// Saved for later: say what the elements are
+const withoutDone = when(
+  some((post: Post) => post.done),
+  filter((post) => !post.done)
+);`}
+    />
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

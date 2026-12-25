@@ -1,5 +1,12 @@
 # MANUAL TEST CHECKLIST — Inference Usability
 
+## Predicates from other calls — 2026-12-25
+
+| ID | Check | Pass criterion |
+|---|---|---|
+| PC-MT-1 | In an editor, write `pipe(posts, when(some((p) => p), map((p) => p.title)))`, then type a `.` behind `=> p` in `some` and look at the suggestions (as long as `when` has only its first argument there are none, as before); hover both `p` and the result in `pipe(posts, when(some((p) => p.done), map((p) => p.title)))` | The properties of a `Post` are suggested; `p` is a `Post` and the result `string[] \| Post[]`, without a helper type |
+| PC-MT-2 | Read the new section on the page of `when`, English and Korean, on desktop and phone | The text reads naturally and the code is readable |
+
 ## `guard` and `cond` checks — 2026-12-24
 
 | ID | Check | Pass criterion |
@@ -66,6 +73,9 @@ arguments shows the same as before, and with one argument it shows `DeepMergeRig
 |---|---|---|
 | REL-MT-18 | After merge: Actions → Release to npm → Run workflow on main | npm shows 0.20.0 with provenance; tag `fp-pack@0.20.0` exists |
 | REL-MT-19 | In a new project install 0.20.0 and hover `name` and `p` in the README example "Upgrading to 0.20.0" | `string` and `{ title: string }`, without `null` |
+
+REL-MT-18 passed on 2026-12-25: npm shows 0.20.0 with provenance, its files are those of the package that was
+checked before the release, and the tag and the GitHub release exist.
 
 ## Release 0.19.0 checks — 2026-12-24
 

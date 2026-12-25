@@ -1,5 +1,48 @@
 # REQUIREMENTS — Inference Usability
 
+## Feature — `when`, `unless` and `ifElse` take a predicate from another call (2026-12-25)
+
+In 0.20.0 `guard` and `cond` can read a predicate that another helper makes. In `when`, `unless` and `ifElse` its
+callback did not know what it gets, and a predicate for more than the value made the value wider:
+
+```ts
+declare const posts: Post[];
+pipe(posts, when(some((p) => p.done), map((p) => p.title))); // 0.20.0: 'p' is of type 'unknown'
+declare const isPost: (value: unknown) => value is Post;
+pipe(post, when(isPost, (p) => ({ ...p, title: '' }))); // 0.20.0: unknown
+```
+
+| ID | Requirement | Validation |
+|---|---|---|
+| PC-01 | In a place that hands in the value, the callback of a predicate from another call gets the type of the value: `when(some((p) => p.done), ...)` with `some`, `every`, `complement` and nested ones, in a pipe, as a callback of `map` and `then`, for a function with a declared type, and in a function with a type parameter. The result is a plain array, `Post[]`, and not `readonly unknown[]` | `predicate-calls.type-test.ts` |
+| PC-02 | A wrong use of the element in such a callback, and of the result behind it, is an error | same file |
+| PC-03 | A predicate that takes more than the value, `unknown`, `any` or a part of it, does not change the type of the value for the callbacks and the result | same file |
+| PC-04 | Every other call keeps the type of 0.20.0: type guards, a saved function, one argument at a time, explicit type arguments, a value of type `any`, literals of a callback in `compose` and what such a composed function takes, without `strictNullChecks`. A new error is a mistake in the call. Exception: see the known limits. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.20.0; `predicates.loose.type-test.ts` |
+| PC-05 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
+
+Non-goals: `takeWhile` of arrays does not read a type guard.
+
+Known limits, all but the last two pinned in `predicate-calls.type-test.ts`:
+
+- Where nothing says what the value is, `p` in `some((p) => ...)` is `unknown`, as in 0.20.0: a function that is saved in
+  a variable, `when(some((p) => p.done), ...)`, one argument at a time, `when(some((p) => p.done))(...)`, the last
+  function of `compose`, which runs first, and an `evolve` without its value, also in a pipe:
+  `pipe(state, evolve({ posts: when(some((p) => p.done), ...) }))`. Annotate the parameter, `some((p: Post) => p.done)`.
+- In a function with a type parameter `map` does not take a value that is one of two kinds of arrays:
+  `<T>(xs: T[]) => pipe(xs, unless(some((x) => x === null), map((x) => [x])), map((x) => [x]))`. In 0.20.0 a plain
+  predicate had this limit; with `some(...)` both kinds were `unknown[]`, and the call was accepted.
+- In a branch that no value reaches, as far as the types say, the value keeps its type (GC-04). So
+  `pipe(shape, ifElse(complement(isText), () => '', identity), trim)` is rejected if the guard `isText` has a type for
+  its parameter that includes the shape. 0.20.0 rejected it with the value as the last argument only.
+- In a function with a type parameter a predicate for `unknown` still gives `unknown`:
+  `<T>(x: T) => pipe(x, when(isUnknown, ...))`. As in 0.20.0, and in `guard`.
+- For a value of type `any` the predicate says what the value is: `unknown` for one that takes `unknown`. As in 0.20.0.
+- A saved function whose predicate takes `any` still takes and gives `any`.
+- A predicate from another call with a wrong annotation, `pipe(posts, when(some((n: number) => n > 1), (p) => p))`: the
+  error is at the callback `(p) => p` and not at `when`, and names both types, `Post[]` and `readonly number[]`.
+- After an error in a call with the value as the last argument, TypeScript goes on with a function as the result. A
+  second message can say `(value: unknown) => unknown`. The first one is that of 0.20.0.
+
 ## Feature — `guard` and `cond` read a type guard (2026-12-24)
 
 0.19.0 made both sides of `isNil` and `complement(isNil)` known in `when`, `unless` and `ifElse`. `guard` and `cond`
@@ -276,7 +319,7 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
-## Active release — 0.20.0 (2026-12-25)
+## Release — 0.20.0 (2026-12-25)
 
 Owner decision: release the type guards in `guard` and `cond` as a minor version, because a narrower type can stop
 code from compiling. The README gets upgrade notes.

@@ -53,6 +53,7 @@ try {
     'src/implement/control/predicates.loose.type-test.ts',
     'src/implement/composition/complement.type-test.ts',
     'src/implement/control/guard-cond.type-test.ts',
+    'src/implement/control/predicate-calls.type-test.ts',
   ];
   const additionalFiles = usabilityFiles.map((path, index) => {
     const filename = `usability-${index}.ts`;

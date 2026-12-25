@@ -1,5 +1,51 @@
 # fp-pack Design Document
 
+## Predicates from other calls in `when`, `unless` and `ifElse` — 2026-12-25
+
+- [x] **PC-DC-1 — The type of the value comes from the place of the call.** The signatures of 0.20.0 look for T in the
+  predicate. In a pipe `some((p) => ...)` is typed before the pipe has its say, and `p` was `unknown`; a predicate for
+  `unknown` made T `unknown` too. The new signatures in front take T only from what the place hands in, the parameter
+  of the function that is wanted there, and the predicate has its own type P. Validate PC-01/PC-03.
+- [x] **PC-DC-2 — A signature that does not fit has to be out early.** TypeScript gives a callback its type once, from
+  the first signature that looks possible, and at that time it skips calls that make a function, such as `some(...)`.
+  So neither the predicate nor the callback can rule out a signature in time. The number of arguments can: the rest
+  parameter `...none` is `[]` if the place says what T is, and `[Unfit]` if it does not. One argument is missing then,
+  and the signatures of 0.20.0 answer. An editor lists the parameter when you type `when(` outside of a pipe, so it has
+  a name that says what it is for, `onlyWhereTheValueIsKnown`. Validate PC-04.
+- [x] **PC-DC-3 — What the place wants back does not decide T.** The first version read T from the result too, to help
+  the last function of `compose`. Then `compose(trim, unless(isText, String))` took a `string` and not `unknown`
+  any more, and `Promise<any>.then(unless((x) => ...))` gave `x` the type of the next step. Validate PC-04.
+- [x] **PC-DC-4 — The wanted result only protects literals.** TypeScript works out the type of `() => 'a'` once, also
+  for a signature that is out a moment later, and without a literal in sight it is `string`. `compose((v: 'a' | 'b') =>
+  v, when((v) => v === 'b', () => 'a'))` was rejected for that reason. `Hint` shows the wanted result to R in this case
+  only. Nothing has the type `Hint`, so R can still be no more than T there. Validate PC-04.
+- [x] **PC-DC-5 — The types answer before TypeScript knows the predicate.** As in GC-DC-14: P is `never` while TypeScript
+  asks what the callback in `some((p) => ...)` gets. `Open` and `Asked` keep the predicate out of the answer then.
+  This is what the old signatures needed for calls with the value as the last argument. Validate PC-01.
+- [x] **PC-DC-6 — A generic guard of your own is left to the old signatures.** `<V>(value: V | undefined) => value is V`
+  has to be filled in with the type of the value first, which only a parameter of the type `P & Predicate<T>` does.
+  `Generic` finds such a guard: it is not the same as the function with its types written out. `isNil` goes the same
+  way and gives what it did. Validate PC-04.
+- [x] **PC-DC-7 — A value of type `any` is left to them too.** Otherwise the result is `any` where 0.20.0 took the type of
+  the predicate. In a function with a type parameter TypeScript sometimes asks with `any` for T, so a predicate for
+  `unknown` gives `unknown` there, as before; recorded as a known limit. Validate PC-04.
+- [x] **PC-DC-8 — The old signatures stay, behind the new ones.** For everything that the place does not type. Explicit
+  type arguments leave T at its default, `unknown`, so the new signatures are out and `when<A, B>(...)` means what it
+  did. An extra type parameter as in GC-DC-9 is not needed. Validate PC-04.
+- [x] **PC-DC-9 — The helper types stay copied.** PRED-DC-7 as before; no type in the results needs a name outside.
+  Validate PC-05.
+- [x] **PC-DC-10 — A second message after an error can name a function.** For a call that fits no signature TypeScript
+  goes on with the first one that has a rest parameter, so the result of `when(check, change, value)` is
+  `(value: unknown) => unknown` then. The first message does not change, with one exception: for a predicate from another
+  call with a wrong annotation, `when(some((n: number) => ...), (p) => p)` on a `Post[]`, it is at the callback and not
+  at `when`. The callback has the type of the value by then, and the last signature, which follows the predicate, does
+  not take it. The message names both types. With the signatures for the value in front, a
+  wrong call in a pipe gives a value where a function belongs, and the steps behind it have errors as well: 37
+  messages instead of 32 for 18 typical mistakes, 31 in 0.20.0. Accepted.
+- [x] **PC-DC-11 — The cost is accepted.** Type instantiations for a file with 120 pipes of eight steps 199,000 → 268,000,
+  for 300 saved functions and 600 calls with the value 121,000 → 136,000. The check of such a file takes up to 0.4
+  seconds longer. Validate PC-05.
+
 ## Type guards in `guard` and `cond` — 2026-12-24
 
 - [x] **GC-DC-1 — `guard` answers with what is left of the value, in the words of `unless`.** The value goes on, so

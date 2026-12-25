@@ -1,5 +1,138 @@
 # IMPLEMENT — Inference Usability
 
+## Feature — `when`, `unless` and `ifElse` take a predicate from another call (2026-12-25)
+
+Branch `feat/predicates-from-calls`, from main after 0.20.0 (`04de0b5`).
+
+### PC Phase 1 — Types: done
+
+Refs: PC-01, PC-02, PC-03, PC-04, PC-DC-1, PC-DC-2, PC-DC-3, PC-DC-4, PC-DC-5, PC-DC-6, PC-DC-7, PC-DC-8, PC-DC-9
+
+Entry: main passes `release:check` (588 tests).
+
+- [x] New signatures in front of the old ones: two in `when` and `unless`, one in `ifElse`.
+- [x] The old signatures answer before TypeScript knows the predicate.
+- [x] `predicate-calls.type-test.ts`: made predicates in every kind of place, wrong uses, predicates for more than the
+  value, everything that stays, the known limits.
+
+Exit: in `pipe(posts, when(some((p) => p.done), map((p) => p.title)))` both `p` are a `Post`; existing type tests pass,
+except the one line that says `any` for an inline `complement` in `when`.
+
+Files:
+- `src/implement/composition/complement.type-test.ts` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicate-calls.type-test.ts` (added)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+
+### PC Phase 2 — Test hardening: done
+
+Refs: PC-01, PC-03, PC-04, PC-DC-3, PC-DC-4, PC-DC-6, PC-DC-7, PC-DC-8, PC-DC-10, PC-DC-11
+
+Entry: phase 1 passes the type tests.
+
+- [x] Generated calls compared with 0.20.0: plain calls in every form, predicates and callbacks from calls, 50 kinds of
+  places, functions with a type parameter, the last function of `compose`, and `compose` with a first step that takes
+  a member away.
+- [x] The same with `strict`, `strictNullChecks` and `strictFunctionTypes` off.
+- [x] Real results compared with their types.
+- [x] The form in a pipe compared with the form with the value as the last argument.
+- [x] Deliberate changes to the new types. Parts that no call needs were taken out.
+- [x] Defects of phase 1 that were found here and fixed:
+  - `compose(trim, unless(isText, String))` took only a `string` (PC-DC-3);
+  - a literal of a callback became a `string` in `compose` (PC-DC-4);
+  - a wrong signature gave `never`, which fits everywhere, and hid the error (PC-DC-2).
+
+Exit: no new error that is not a mistake in the call or a known limit.
+
+Evidence: 23,000 calls against 0.20.0: 1,136 errors less, 131 results without the `any` that they had, one new `any`
+(`Post & any[]` for `Array.isArray` on a value that is no array). 52 new errors, all read:
+
+- 16 calls with a predicate for `any` and 34 with an inline `complement((v) => ...)`. The value was `any` behind both, and
+  the call does something wrong with it: a property that is not there, or a result that does not fit where it goes.
+- one is the `map` over two kinds of arrays and one the branch that no value reaches, both in the known limits.
+
+Without `strict` 66 new errors in 6,200 calls, without `strictNullChecks` 3 and without `strictFunctionTypes` 8. With
+`strict: false` the result of `when((v) => ...)` in a pipe was `any` and has its type now; the errors are of the kinds
+above.
+
+Real results: 7,312 checked. 28 do not fit their type, each because of a type parameter that stays in the result of a
+generic predicate, and 0.20.0 has the same 28. The call in a pipe and in `map` has the type of the call with the value in
+4,442 of 4,632 comparisons, 3,164 in 0.20.0. Of 74 deliberate changes the type tests noticed 67; the other seven
+mean the same.
+
+Files:
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicate-calls.type-test.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+
+### PC Phase 3 — Integration test and documents: done
+
+Refs: PC-04, PC-05, PC-DC-9, PC-DC-11, PC-MT-1, PC-MT-2
+
+Entry: phase 2 is done.
+
+- [x] The new type tests in the packed consumer, and five exports with such predicates in the declaration files.
+- [x] The page of `when` in English and Korean, with an example that the packed check compiles; CHANGELOG.
+- [x] Records of the 0.20.0 release.
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass; the built JavaScript is that of 0.20.0.
+
+Evidence: vitest 588 passed; types, build, docs lint and docs build passed; the packed check passed on TS 5.9.3,
+6.0.3 and 7.0.2 with 86 documentation examples; no JavaScript file differs from the published 0.20.0. The 77 examples
+of the documentation with `when`, `unless` or `ifElse` have no new error. The new section was looked at in a browser, on
+a desktop and a phone size.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `docs/src/pages/When.tsx` (modified)
+- `docs/src/pages/When_ko.tsx` (modified)
+- `scripts/check-packed-pipe.mjs` (modified)
+- `src/implement/composition/declarations.type-test.ts` (modified)
+- `src/implement/composition/declarations.use.type-test.ts` (modified)
+
+### PC Phase 4 — Findings of the review: done
+
+Refs: PC-01, PC-04, PC-DC-2, PC-DC-10, PC-MT-1
+
+Entry: the review of `cdae86e` found no defect in the types, three gaps in the documents and two names to improve.
+
+- [x] Where the error is for a predicate from another call with a wrong annotation. The text said that no first message
+  changes.
+- [x] PC-MT-1 did not work in an editor that closes brackets: with one argument in `when` there are no suggestions.
+- [x] `evolve` without its value in the known limits, with type tests, and a type test for `evolve` with its value.
+- [x] The parameter that an editor lists outside of a pipe has a name that says what it is for.
+- [x] A comment on `Given`: the index is 0 either way, but without the question TypeScript reports 147 errors in this repository.
+
+Exit: `release:check` and the packed check on TS 6.0.3 and 7.0.2 pass; the built JavaScript is that of 0.20.0, and the
+generated calls have the results of phase 2.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `src/implement/control/ifElse.ts` (modified)
+- `src/implement/control/predicate-calls.type-test.ts` (modified)
+- `src/implement/control/unless.ts` (modified)
+- `src/implement/control/when.ts` (modified)
+
+Handoff:
+
+- done: phases 1 to 4: code, tests, documents, a review and the fixes for it.
+- next: merge, then the owner's decision on the version, PC-MT-1 and PC-MT-2.
+- blocked: nothing. Open, not started:
+  - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
+  - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
+    the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 to 0.20.0 too.
+  - In a function with a type parameter a predicate for `unknown` gives `unknown` (PC-DC-7), in `guard` too.
+
 ## Feature — `guard` and `cond` read a type guard (2026-12-24)
 
 Branch `feat/guard-cond-type-guard`, from main after 0.19.0 (`f9f1f46`).
@@ -191,13 +324,8 @@ Files:
 Handoff:
 
 - done: phases 1 to 6: code, tests, documents and the findings of two reviews.
-- next: release 0.20.0 (below), then GC-MT-1 and GC-MT-2. The pull request (#23) is merged as `9c85c1b`.
-- blocked: nothing. Open, not started:
-  - `when`, `unless` and `ifElse` with a predicate from another function, `when(some((p) => p.done), ...)` in a pipe:
-    `p` is `unknown`. In 0.17.4, 0.18.0 and 0.19.0 too. GC-DC-14 has the way to solve it.
-  - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
-  - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
-    the type `{} | null` the other side is `null`, but it can be a text (GC-DC-7). In 0.18.0 and 0.19.0 too.
+- next: GC-MT-1 and GC-MT-2. The pull request (#23) is merged as `9c85c1b` and released in 0.20.0.
+- blocked: nothing. The open points are in the handoff of the PC phases above.
 
 ## Feature — `complement` keeps a type guard (2026-12-24)
 
@@ -912,7 +1040,7 @@ Handoff:
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
 
-## Active release — 0.20.0 (2026-12-25)
+## Release — 0.20.0 (2026-12-25)
 
 Branch `release/0.20.0`.
 
@@ -934,8 +1062,9 @@ Files:
 
 Handoff:
 
-- done: the release branch.
-- next: merge; then the owner starts "Release to npm" on main (REL-MT-18).
+- done: merged as `04de0b5` (#24) and released on npm on 2026-12-25, with the tag `fp-pack@0.20.0` and the GitHub
+  release (REL-MT-18).
+- next: REL-MT-19.
 - blocked: nothing.
 
 ## Release — 0.19.0 (2026-12-24)

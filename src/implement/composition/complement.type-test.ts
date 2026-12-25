@@ -310,7 +310,6 @@ export const others = {
   nestedOwn: pipe(posts, find(complement(by((v) => v.done)))),
   nestedNull: pipe(maybePosts, filter(complement(by((v) => v === null)))),
   nestedTwice: pipe(posts, filter(complement(complement((v) => v.done)))),
-  // Nothing says what `v` is here. It is `any`, as before, and not `unknown`.
   callbackInWhen: pipe(post, when(complement((v) => v.done), (v) => v.id)),
   callbackInGuard: pipe(post, guard(complement((v) => v.done), post)),
   contextual: ((): ((value: Post) => boolean) => complement((v) => v.done))(),
@@ -338,7 +337,7 @@ export type Others = Expect<
       nestedOwn: Post | undefined;
       nestedNull: (Post | null | undefined)[];
       nestedTwice: Post[];
-      callbackInWhen: any;
+      callbackInWhen: string | Post;
       callbackInGuard: Post;
       contextual: (value: Post) => boolean;
       two: (a: number, b: number) => boolean;
