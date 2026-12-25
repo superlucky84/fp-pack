@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.20.0
 
 - `guard` uses what a type guard says: `guard(complement(isNil), 'anonymous')` on a `string | null` is a `string`,
   and was a `string | null` before. The same for a guard of your own and for a condition that TypeScript reads as

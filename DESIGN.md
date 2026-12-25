@@ -91,6 +91,8 @@
   result, so the value was a `string`. The new signatures do not take T from the result on purpose: `const f: (name:
   string | null) => string = guard(...)` must not make it `string`. So the type that is wanted has a type parameter of
   its own, W, and T is W when neither the place nor the predicate names T. Validate GC-05.
+- [x] **GC-DC-17 — Version 0.20.0.** Owner's decision on 2026-12-25. Not 0.19.1, because a narrower type can give new
+  compile errors. Validate REL-14.
 
 
 ## Type guards through `complement` — 2026-12-24
