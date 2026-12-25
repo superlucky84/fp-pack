@@ -126,7 +126,7 @@ Files:
 Handoff:
 
 - done: phases 1 to 4: code, tests, documents, a review and the fixes for it.
-- next: merge, then the owner's decision on the version, PC-MT-1 and PC-MT-2.
+- next: release 0.21.0 (below), then PC-MT-1 and PC-MT-2. The pull request (#25) is merged as `0f581bf`.
 - blocked: nothing. Open, not started:
   - `takeWhile` of arrays could read a type guard, like `filter`. For `dropWhile` there is nothing to say.
   - `ifElse`, `when`, `unless`, `partition` and `complement` rule out `{}` after a guard for `object`: for a value of
@@ -1039,6 +1039,32 @@ Handoff:
 - found while writing it, fixed before this branch was merged: the types did not resolve with
   `moduleResolution` `Node16` and `NodeNext` (0.17.1), and a saved pipeline used as a step
   lost its failure types (0.17.2). The example uses 0.17.2.
+
+## Active release — 0.21.0 (2026-12-25)
+
+Branch `release/0.21.0`.
+
+### REL Phase 13 — Version 0.21.0: done
+
+Refs: REL-15, PC-DC-12, REL-MT-20, REL-MT-21
+
+- [x] Version, CHANGELOG, upgrade notes in the README, records of PR 25.
+- [x] `release:check`; comparison with the 0.20.0 package.
+
+Files:
+- `CHANGELOG.md` (modified)
+- `DESIGN.md` (modified)
+- `IMPLEMENT.md` (modified)
+- `MANUAL_TEST_CHECKLIST.md` (modified)
+- `README.md` (modified)
+- `REQUIREMENTS.md` (modified)
+- `package.json` (modified)
+
+Handoff:
+
+- done: the release branch.
+- next: merge; then the owner starts "Release to npm" on main (REL-MT-20).
+- blocked: nothing.
 
 ## Release — 0.20.0 (2026-12-25)
 

@@ -319,6 +319,15 @@ home page open with a real workflow and its typed failures, next to three altern
 
 Scope: README, home page and the example folder. The library is unchanged.
 
+## Active release — 0.21.0 (2026-12-25)
+
+Owner decision: release the predicates from other calls in `when`, `unless` and `ifElse` as a minor version, because a
+value that was `any` has its type now and mistakes behind it show up. The README gets upgrade notes.
+
+| ID | Requirement | Validation |
+|---|---|---|
+| REL-15 | Version 0.21.0 in package.json and CHANGELOG, and upgrade notes in the README; the JavaScript files in the package are those of 0.20.0 | release:check, which compiles the README example; comparison of the two packages |
+
 ## Release — 0.20.0 (2026-12-25)
 
 Owner decision: release the type guards in `guard` and `cond` as a minor version, because a narrower type can stop
