@@ -1,6 +1,6 @@
 // What complement keeps of a type guard: CPL-01 to CPL-05 and CPL-07 in REQUIREMENTS.md.
 import {
-  complement, every, filter, find, guard, ifElse, isEmpty, isNil, map, partition, pipe, pipeAsync, pipeSideEffect, some, unless, when, SideEffect,
+  type GuardRest, complement, every, filter, find, guard, ifElse, isEmpty, isNil, map, partition, pipe, pipeAsync, pipeSideEffect, some, unless, when, SideEffect,
 } from '../../index';
 import * as stream from '../../stream/index';
 
@@ -403,7 +403,7 @@ export const wide = {
   ownOtherUnion: filter(hasIdOrIsText, circlesAndIds),
   // The guard is the narrower one.
   ownNarrower: filter(isLetterA, [] as string[]),
-  // Nothing in common: the guard decides, as before.
+  // Disjoint discriminants leave no element.
   ownNone: filter(isCircle, squares),
   // An array of one type or of another, and a tuple.
   eitherFilter: filter(isString, either),
@@ -438,10 +438,10 @@ export type Wide = Expect<
       ownOtherText: ({ id: string } & { done: boolean })[];
       ownOtherUnion: ({ id: string; n: number } | (Circle & { id: string }))[];
       ownNarrower: 'a'[];
-      ownNone: Circle[];
+      ownNone: never[];
       eitherFilter: string[];
       eitherFind: string | undefined;
-      eitherPartition: [string[], (string | number)[]];
+      eitherPartition: [string[], number[]];
       tuple: [string[], number[]];
       streamFilter: Promise<number[]>;
       streamFind: 'a' | 'b' | undefined;
@@ -453,7 +453,7 @@ export type Wide = Expect<
 export const wideFilter: (string | number)[] = filter(complement(isText), mixed);
 export const wideIfElse: string | number = ifElse(complement(isText), (v) => v, (v) => v, mixed[0]);
 export const wideLiterals: ('a' | 'b' | 5)[] = filter(complement(isNumeric), literals);
-// In a function with a type parameter the guard decides, at once and for its callers.
+// The result retains the input subtype in generic functions.
 export const wideGeneric = {
   filter: <T extends Shape>(xs: T[]) => filter(isCircle, xs),
   partition: <T extends Shape>(xs: T[]) => partition(isCircle, xs),
@@ -465,21 +465,19 @@ export type WideGeneric = Expect<
   Equal<
     typeof wideGeneric,
     {
-      filter: <T extends Shape>(xs: T[]) => Circle[];
-      partition: <T extends Shape>(xs: T[]) => [Circle[], Square[]];
-      list: <A extends Shape[]>(xs: A) => Circle | undefined;
+      filter: <T extends Shape>(xs: T[]) => (T & Circle)[];
+      partition: <T extends Shape>(xs: T[]) => [(T & Circle)[], GuardRest<T, Circle>[]];
+      list: <A extends Shape[]>(xs: A) => (A[number] & Circle) | undefined;
       present: <T>(xs: (T | null)[]) => ((T | null) & {})[];
       own: <T, S extends T>(xs: readonly T[], is: (value: T) => value is S) => S[];
     }
   >
 >;
-// Known limit: there the member that the value cannot have stays in the type.
+// The impossible null is removed in generic functions and pipes.
 export const wideGenericResult = <T extends string | number>(xs: T[]): (string | number)[] =>
-  // @ts-expect-error (number | null)[]
   filter(complement(isText), xs);
-// Known limit of 0.18.0: so it does in a pipe, where T comes from the guard.
 export const wideInPipe = pipe(mixed, filter(complement(isText)));
-export type WideInPipe = Expect<Equal<typeof wideInPipe, (number | null)[]>>;
+export type WideInPipe = Expect<Equal<typeof wideInPipe, number[]>>;
 // Known limit: and in a stream of one kind of array or another.
 export const wideEither = pipe(either, stream.takeWhile(complement(isText)), stream.toArray);
 export type WideEither = Expect<Equal<typeof wideEither, Promise<(number | null)[]>>>;

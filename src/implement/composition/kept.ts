@@ -25,3 +25,19 @@ export type Kept<T, S, Call> = (<G>() => G extends (Call extends unknown ? { is:
 export type GuardRest<T, S> = null extends 'none' ? Exclude<T, S> : T extends S
   ? [string | number] extends [T] ? [string | number] extends [S] ? never : NoInfer<T> : never
   : T;
+
+// Array.isArray names any[]. Keep known arrays (including tuples) and never
+// introduce any into an unknown element. A tuple guard still names its own slots.
+type AnyArray<S> = S extends (infer E)[] ? 0 extends 1 & E ? any[] extends S ? true : false : false : false;
+type Arrays<T> = 0 extends 1 & T ? unknown[] : T extends readonly unknown[] ? T
+  : unknown[] extends T ? unknown[] : T extends Primitive ? never : T & unknown[];
+
+// As in Kept, wait for the call, then decide even inside a generic function.
+// Unlike Kept, disjoint guards leave never. T & S retains a caller's subtype
+// when the relationship is still open, but any & S would lose S.
+export type ArrayKept<T, S, Call> = (<G>() => G extends (Call extends unknown ? { array: AnyArray<S> } : never) ? 1 : 2) extends
+  (<G>() => G extends { array: true } ? 1 : 2) ? Arrays<T>
+  : (<G>() => G extends (Call extends unknown ? { wider: [S] extends [T] ? false : true } : never) ? 1 : 2) extends
+    (<G>() => G extends { wider: true } ? 1 : 2) ? Overlap<T, S>
+    : (<G>() => G extends (Call extends unknown ? { any: 0 extends 1 & T ? true : false } : never) ? 1 : 2) extends
+      (<G>() => G extends { any: true } ? 1 : 2) ? S : T & S;

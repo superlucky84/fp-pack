@@ -1,5 +1,5 @@
 import {
-  complement, compose, evolve, filter, isNil, map, pipe, pipeAsync, pipeSideEffect, SideEffect, some, takeWhile, unless, when,
+  complement, compose, evolve, filter, find, partition, isNil, map, pipe, pipeAsync, pipeSideEffect, SideEffect, some, takeWhile, unless, when,
 } from '../../index';
 
 // TW-01 to TW-04: takeWhile reads a type guard, like filter. Every element that it takes has passed the predicate.
@@ -65,7 +65,7 @@ export const wide = {
   literals: takeWhile(isMaybeText, literals),
   rest: takeWhile(complement(isMaybeText), mixed),
   object: takeWhile(isObject, postsAndTexts),
-  // Array.isArray says any[], also in values.filter(Array.isArray).
+  // Array.isArray preserves the known array member.
   array: takeWhile(Array.isArray, listsAndTexts),
 };
 export const wideInFilter = {
@@ -76,7 +76,7 @@ export const wideInFilter = {
   array: filter(Array.isArray, listsAndTexts),
 };
 export type Wide = Expect<
-  Equal<typeof wide, { text: string[]; literals: ('a' | 'b')[]; rest: number[]; object: Post[]; array: any[][] }>
+  Equal<typeof wide, { text: string[]; literals: ('a' | 'b')[]; rest: number[]; object: Post[]; array: string[][] }>
 >;
 export type WideAsInFilter = Expect<Equal<typeof wide, typeof wideInFilter>>;
 
@@ -139,9 +139,30 @@ declared.concat(maybePosts).includes(maybePost);
 declared.indexOf(maybePost);
 // @ts-expect-error Property 'side' does not exist on type 'Circle'
 export const wrongMember = pipe(shapes, takeWhile((shape) => shape.kind === 'circle'), map((circle) => circle.side));
-// @ts-expect-error A text is never a post, as in filter.
-export const neverTrue: Post[] = takeWhile(isText, posts);
-// @ts-expect-error A guard for another type than T, as in filter. Without the annotation the result is a string[].
+export const neverTrue: never[] = takeWhile(isText, posts);
 export const neverT = <T,>(xs: T[]): T[] => takeWhile(isText, xs);
 // @ts-expect-error Property 'nope' does not exist on type 'Post'
 export const wrongProperty = pipe(posts, takeWhile((post) => post.nope));
+
+// Both direct calls and pipes intersect the guard with the actual input (#32, #33).
+declare const isTextOrNull: (v: string | number | null) => v is string | null;
+declare const numbersAndLists: (number | number[])[];
+const narrowed = {
+  text: pipe(mixed, filter(isTextOrNull)),
+  leading: pipe(mixed, takeWhile(isTextOrNull)),
+  first: pipe(mixed, find(isTextOrNull)),
+  parts: pipe(mixed, partition(isTextOrNull)),
+  arrays: pipe(numbersAndLists, filter(Array.isArray)),
+  direct: takeWhile(Array.isArray, numbersAndLists),
+  found: find(Array.isArray, numbersAndLists),
+  split: pipe(numbersAndLists, partition(Array.isArray)),
+  impossible: filter(isText, posts),
+};
+export type Narrowed = Expect<Equal<typeof narrowed, {
+  text: string[]; leading: string[]; first: string | undefined; parts: [string[], number[]];
+  arrays: number[][]; direct: number[][]; found: number[] | undefined; split: [number[][], number[]];
+  impossible: never[];
+}>>;
+// @ts-expect-error The inner element is a number.
+narrowed.arrays[0][0].titel;
+export const onlyText = <T,>(xs: T[]): T[] => filter(isText, xs);

@@ -39,7 +39,7 @@ export type { CurriedN, CurriedArgs, CurryArity } from './curryN';
 export { default as partial } from './partial';
 export { default as flip } from './flip';
 export { default as complement } from './complement';
-export type { Kept as GuardKept, GuardRest } from './kept';
+export type { Kept as GuardKept, GuardRest, ArrayKept } from './kept';
 export { default as identity } from './identity';
 export { default as constant } from './constant';
 export { default as from } from './from';
