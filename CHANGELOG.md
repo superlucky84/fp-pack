@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.25.0
 
 - `cond` narrows the first handler for inline `complement(isNil)` (#37).
 - Two-branch `cond` and `unless` accept named handlers after inferred null checks (#38).
   For example, `pipe(name, unless(v => v === null, trim))` preserves null and trims strings.
+- Named handlers in `when`, `ifElse`, `unless` and two-branch `cond` also work with
+  generic inputs such as `T | null` where `T extends string`.
+
+Runtime behavior is unchanged.
 
 ## 0.24.0
 
