@@ -317,7 +317,7 @@ export const Sidebar = mount(renew => {
                     return (
                       <li key={item.path}>
                         <a
-                          href={isExternal ? item.path : routeHref(item.path)}
+                          href={routeHref(item.path)}
                           onClick={(e: MouseEvent) => {
                             if (
                               !isExternal &&

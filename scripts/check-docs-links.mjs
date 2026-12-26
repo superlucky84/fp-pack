@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { basename } from 'node:path';
 import ts from 'typescript';
 
 const routes = new Set();
@@ -13,7 +14,7 @@ function parse(file) {
 function collect(node, file) {
   const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1;
   const source = `${file.fileName}:${line}`;
-  if (ts.isVariableDeclaration(node) && node.name.getText() === 'routes' && file.fileName.endsWith('/Layout.tsx')) {
+  if (ts.isVariableDeclaration(node) && node.name.getText() === 'routes' && basename(file.fileName) === 'Layout.tsx') {
     for (const property of node.initializer.properties) routes.add(property.name.text);
   }
   if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isStringLiteralLike(node.initializer)) {
@@ -38,7 +39,10 @@ function check(node, source, href = false) {
   }
   if (ts.isIdentifier(node) && indexes.has(node.text)) node = indexes.get(node.text);
   // The data backing sidebar and search items is checked at each path property.
-  if (ts.isPropertyAccessExpression(node) && node.name.text === 'path') return;
+  if (ts.isPropertyAccessExpression(node) && node.name.text === 'path') {
+    if (href) errors.push(`${source} use routeHref for ${node.getText()}`);
+    return;
+  }
   if (ts.isCallExpression(node) && node.expression.getText() === 'routeHref') return;
   if (!ts.isStringLiteralLike(node)) {
     errors.push(`${source} cannot verify ${node.getText()}`);
