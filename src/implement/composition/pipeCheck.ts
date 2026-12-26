@@ -136,8 +136,9 @@ type HeadOf<P extends PipeName, I, All> = I extends AnyFn
 interface NotInferredMark {
   readonly __pipe_not_inferred: true;
 }
-export type NotInferred = {} | null | undefined | NotInferredMark;
-type IsNotInferred<T> = 0 extends 1 & T ? false : [Extract<T, NotInferredMark>] extends [never] ? false : true;
+// Keep null outside the default so a generic T | null is immediately known to be an input.
+export type NotInferred = {} | undefined | NotInferredMark;
+type IsNotInferred<T> = Nils extends { n: T } ? false : 0 extends 1 & T ? false : [Extract<T, NotInferredMark>] extends [never] ? false : true;
 
 /**
  * The input of the first step. The indexed access is not an inference site, so the step's
@@ -154,6 +155,8 @@ export type First<P extends PipeName, I> = [Head<P, I>, never][IsNotInferred<I> 
  * parameter the type of the step stays one name, which TypeScript can compare and write.
  */
 export type Received<R, P extends PipeName = 'pipe'> = [R] extends [any] ? NextValue<P, R> : never;
+// Distribute over R | Promise<R> so an async caller can return the result of a synchronous pipe.
+export type SyncReceived<R> = R extends unknown ? R : never;
 
 /**
  * What a step of an async pipe returns: R, or a Promise of it when the type argument R is written at the

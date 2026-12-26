@@ -11,6 +11,10 @@ export const Unless = () => (
       Apply a function only when a condition is false
     </p>
 
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
+      For a string or null, use <code>unless(isNil, trim)</code>. If TypeScript checks the handler before narrowing the input, wrap <code>trim</code> in <code>(v) =&gt; trim(v)</code>.
+    </p>
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

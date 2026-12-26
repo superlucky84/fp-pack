@@ -1,5 +1,17 @@
 # fp-pack Design Document
 
+## 0.24.0 inference
+
+- Infer an array as a whole before indexing it with `A[number]`. When a saved mapper has no array context,
+  leave inference to the element-based overload so TypeScript can lift the callback's type parameters.
+  Keep the existing wide guard overloads before the boolean fallback in `filter`.
+- A nullable input is distinct from the default first-step marker. Only synchronous steps distribute the
+  identity type over unions. The other pipe families retain their own await and effect handling.
+- PredicateContext checks for a concrete `any` after reading the predicate. A generic input keeps its type.
+  The additional mapped type in `evolve` supplies field context without contributing inference candidates.
+- A short overload for inline `complement(isNil)` in `cond` widens declared literal returns on longer lists.
+  Keep the shared list signature and recommend a saved guard until those cases can coexist.
+
 ## 0.23.0 guard inference
 
 - A saved `when` with a plain predicate on `any` falls through to the callback annotation overload. In `cond`

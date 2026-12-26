@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.24.0
+
+- `map`, `filter` and `take` infer the element union for inputs such as `string[] | number[]` (#36).
+  Check the element type before using methods specific to one member.
+- In generic pipelines, predicates accepting `unknown` preserve the input type (#30). Nullable inputs,
+  user-defined guards for missing and defined values, and primitive guards in `cond` narrow more precisely (#34).
+  A default of type `T` works in `guard` on `T | null`. An async function can return a synchronous
+  pipeline that passes through `R | Promise<R>` (#35). Use `pipeAsync` to await between steps.
+- On `string | null`, `when((v) => v !== null, trim)` and the corresponding `ifElse` accept a named handler (#38).
+  For `unless` and `cond`, wrap the handler in a lambda if needed. Save `complement(isNil)` before using it
+  in a `cond` list (#37).
+- Nested predicates in `pipe(state, evolve(...))` get the field type (#39). A mismatched `some` inside
+  `when` now reports the error on the predicate. Move any diagnostic suppression to that argument (#40).
+
+Runtime behavior is unchanged.
+
 ## 0.23.0
 
 - Saved `when` and `cond` calls no longer infer `any` from a plain predicate on `any`. Annotate the predicate

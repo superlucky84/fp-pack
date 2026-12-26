@@ -90,6 +90,8 @@ type GuardFn = {
   <P extends Predicate<T>, U extends T, W, T = Annotated<P, W>>(...args: [predicate: Asked<T, P, W>, defaultValue: U]): Saved<T, P, U, W>;
   <P extends Predicate<T>, U extends T, T>(...args: [predicate: Asked<T, P, T>, defaultValue: U, value: T]): Valid<T, P, U>;
   <T, U extends T>(...args: [predicate: (value: T) => boolean]): (defaultValue: U) => (value: T) => T;
+  // A generic default may be unresolved while the caller supplies the value. Preserve both in Later.
+  <P extends Predicate<unknown>, D, _Third>(predicate: P, defaultValue: D & (Known<D, P> extends true ? never : unknown)): Later<P, D>;
   <T, U extends T>(...args: [predicate: (value: T) => boolean, defaultValue: U]): (value: T) => T;
   <T, U extends T>(...args: [predicate: (value: T) => boolean, defaultValue: U, value: T]): T;
 };

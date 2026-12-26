@@ -725,13 +725,9 @@ export type ByName = Expect<
     }
   >
 >;
-// A guard of your own takes nothing from the later branches of a value with a type parameter.
-export const limitOwn = <T extends string | number>(x: T) =>
-  // @ts-expect-error Property 'toFixed' does not exist
+export const genericRest = <T extends string | number>(x: T) =>
   pipe(x, cond([[isText, () => ''], [() => true, (v) => v.toFixed()]]));
-// In a pipe, a default with the type parameter of the function. Write the value as the last argument instead.
-// @ts-expect-error No overload matches this call
-export const limitDefault = <T,>(x: T | null, d: T) => pipe(x, guard(notNil, d));
+export const genericDefault = <T,>(x: T | null, d: T) => pipe(x, guard(notNil, d));
 // A saved list that starts with isNil: the value is known when it is called, and what the guards leave is not.
 const orZero = cond([[isNil, () => 0], [() => true, (v) => v]]);
 export const limitSaved = orZero(maybePost);

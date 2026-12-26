@@ -11,6 +11,10 @@ export const Cond = () => (
       Create conditional logic with multiple branches
     </p>
 
+    <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
+      Define <code>const notNil = complement(isNil)</code> before the list and use <code>[notNil, (v) =&gt; v.length]</code> so the handler gets a non-null value. If TypeScript checks the handler before narrowing the input, wrap <code>trim</code> in <code>(v) =&gt; trim(v)</code>.
+    </p>
+
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">

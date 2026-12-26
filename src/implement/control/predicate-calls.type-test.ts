@@ -1,6 +1,6 @@
 import {
   complement, compose, cond, every, evolve, filter, guard, identity, ifElse, isNil, join, map, mapValues, pipe, pipeAsync, pipeSideEffect,
-  SideEffect, some, sortBy, tap, trim, unless, when,
+  SideEffect, some, sortBy, take, tap, trim, unless, when,
 } from '../../index';
 
 // PC-01 to PC-04: when, unless and ifElse take the type of the value from the place of the call. So a predicate from
@@ -209,7 +209,7 @@ export type AsBefore = Expect<
       anyWhen: unknown;
       anyUnless: unknown;
       anyIfElse: number | unknown[];
-      generic: unknown;
+      generic: Post | number;
       explicit: (value: Post) => string | Post;
       explicitIfElse: (value: Post) => string | number;
       explicitInPipe: string | Post[];
@@ -244,16 +244,39 @@ export const savedUntyped = when(some((p) => p.done === true), () => 1);
 export const oneByOne = pipe(posts, when(some((p) => p.done === true))(() => 1));
 // @ts-expect-error 'p' is of type 'unknown'
 export const composeEnd = compose(join(','), ifElse(some((p) => p.done === true), () => ['a'], () => ['b']));
-// The same for every callback from another call in an evolve without its value, also in a pipe.
-// @ts-expect-error 'p' is of type 'unknown'
 export const evolvedInPipe = pipe({ posts }, evolve({ posts: when(some((p) => p.done === true), () => 1) }));
-// @ts-expect-error 'p' is of type 'unknown'
 export const evolvedPlain = pipe({ posts }, evolve({ posts: filter((p) => p.done === true) }));
-// In a generic function `map` does not take one of two kinds of arrays. Before, that was so for a plain predicate;
-// with some(...) both kinds were `unknown[]`.
-// @ts-expect-error No overload matches this call
+// #36. Infer the whole list before reading its element type.
+declare const lists: string[] | number[];
+declare const wide: (v: unknown) => v is string | null;
+declare const nullable: (number | null)[];
+export const arrayChoices = {
+  mapped: pipe(lists, map((x) => [x])),
+  direct: map((x) => [x], lists),
+  filtered: pipe(lists, filter((x) => x !== '')),
+  narrowed: pipe(lists, filter((x) => typeof x === 'string')),
+  wide: pipe(lists, filter(wide)),
+  wideDirect: filter(wide, lists),
+  taken: pipe(lists, take(1)),
+  directTake: take(1, lists),
+  explicit: take(1)<string>(['a']),
+  afterUnless: pipe(nullable, unless(some((x) => x === null), map((x) => String(x))), map((x) => [x])),
+};
+export type ArrayChoices = Expect<Equal<typeof arrayChoices, {
+  mapped: (string | number)[][];
+  direct: (string | number)[][];
+  filtered: (string | number)[];
+  narrowed: string[];
+  wide: string[];
+  wideDirect: string[];
+  taken: (string | number)[];
+  directTake: (string | number)[];
+  explicit: string[];
+  afterUnless: (string | number | null)[][];
+}>>;
+// @ts-expect-error The list may contain numbers.
+export const notOnlyText = pipe(lists, map((x) => x.toUpperCase()));
 export const unionOfArrays = <T,>(xs: T[]) => pipe(xs, unless((v) => v.length > 1, map((y) => [y])), map((y) => [y]));
-// @ts-expect-error No overload matches this call
 export const unionOfArraysMade = <T,>(xs: T[]) => pipe(xs, unless(some((y) => y === null), map((y) => [y])), map((y) => [y]));
 // In a branch that no value reaches the value keeps its type. Before, the guard said what the value is here: a string.
 // @ts-expect-error Argument of type '(str: string) => string' is not assignable
@@ -272,3 +295,49 @@ const checked = asBefore.savedAny(post);
 // @ts-expect-error The predicate alone does not establish a Post.
 checked.titel;
 export const annotatedCheck: Post | string = when(takesAny, (v: Post) => v.id)(post);
+
+// #30 and #34. Check both the body of the generic function and its instantiated result.
+declare const missing: <V>(value: V) => value is Extract<V, null | undefined>;
+export const genericSteps = <T extends HasId>(x: T, d: T, y: T | null) => ({
+  when: pipe(x, when(takesUnknown, (v) => v), (v) => v.id),
+  unless: pipe(x, unless(takesUnknown, (v) => v), (v) => v.id),
+  ifElse: pipe(x, ifElse(takesUnknown, (v) => v.id, (v) => v.id)),
+  guard: pipe(x, guard(takesUnknown, d), (v) => v.id),
+  boxed: pipe(y, unless(missing, (v) => [v]), (v) => v),
+});
+export const stepsForPost = genericSteps(post, post, maybePost);
+export type GenericSteps = Expect<Equal<typeof stepsForPost, {
+  when: string; unless: string; ifElse: string; guard: string; boxed: Post[] | null;
+}>>;
+
+// #38. A named callback must still accept every value that can reach it.
+declare const maybeText: string | null;
+export const namedSteps = {
+  when: pipe(maybeText, when((v) => v !== null, trim)),
+  ifElse: pipe(maybeText, ifElse((v) => v !== null, trim, () => '')),
+  opposite: pipe(maybeText, when(complement(isNil), trim)),
+  literal: pipe(maybeText, when((v) => v === 'a', (v: string) => v.length)),
+};
+export type NamedSteps = Expect<Equal<typeof namedSteps, {
+  when: string | null; ifElse: string; opposite: string | null; literal: number | string | null;
+}>>;
+// @ts-expect-error A plain predicate does not exclude null.
+pipe(maybeText, when(() => true, trim));
+// @ts-expect-error Other strings can also reach the false branch.
+pipe(maybeText, ifElse((v) => v === 'a', trim, (v: null) => v));
+
+// #39 and #40. Context reaches nested calls and errors point to the incompatible predicate.
+export const evolvedList = pipe({ posts }, evolve({ posts: when(some((p) => !!p.done), map((p) => p.id)) }));
+export type EvolvedList = Expect<Equal<typeof evolvedList.posts, Post[] | string[]>>;
+export type EvolvedPlain = Expect<Equal<typeof evolvedPlain.posts, Post[]>>;
+export type EvolvedConditional = Expect<Equal<typeof evolvedInPipe.posts, Post[] | number>>;
+pipe(posts, when(
+  // @ts-expect-error The predicate accepts numbers but the pipeline supplies posts.
+  some((n: number) => n > 1),
+  (ps) => ps
+));
+
+const savedIdentity = map(<T,>(x: T) => x);
+const savedBox = map(<T,>(x: T) => [x]);
+export const mappedNumbers: number[] = savedIdentity([1, 2]);
+export const boxedNumbers: number[][] = savedBox([1, 2]);

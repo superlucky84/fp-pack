@@ -1,5 +1,12 @@
 # REQUIREMENTS — Inference Usability
 
+## 0.24.0
+
+Array union inputs preserve their element union and wider guards retain narrowing (#36). Generic
+pipeline inputs keep their fields through broad predicates, nullable guards and defaults (#30, #34, #35).
+Callbacks in `evolve` receive field context (#39). A mismatched nested predicate is diagnosed at the
+predicate (#40). Named handlers work with inline non-null checks in `when` and `ifElse` (#38).
+
 ## Feature — `takeWhile` of arrays reads a type guard (2026-12-25)
 
 `filter`, `find`, `partition` and the `takeWhile` of a stream read a type guard. The `takeWhile` of arrays did not, and
@@ -49,24 +56,16 @@ pipe(post, when(isPost, (p) => ({ ...p, title: '' }))); // 0.20.0: unknown
 
 Non-goals: `takeWhile` of arrays does not read a type guard. It does since TW-01.
 
-Known limits, all but the last two pinned in `predicate-calls.type-test.ts`:
+Known limits in predicate calls:
 
 - Where nothing says what the value is, `p` in `some((p) => ...)` is `unknown`, as in 0.20.0: a function that is saved in
   a variable, `when(some((p) => p.done), ...)`, one argument at a time, `when(some((p) => p.done))(...)`, the last
-  function of `compose`, which runs first, and an `evolve` without its value, also in a pipe:
-  `pipe(state, evolve({ posts: when(some((p) => p.done), ...) }))`. Annotate the parameter, `some((p: Post) => p.done)`.
-- In a function with a type parameter `map` does not take a value that is one of two kinds of arrays:
-  `<T>(xs: T[]) => pipe(xs, unless(some((x) => x === null), map((x) => [x])), map((x) => [x]))`. In 0.20.0 a plain
-  predicate had this limit; with `some(...)` both kinds were `unknown[]`, and the call was accepted.
+  function of `compose`, which runs first. Annotate the parameter, `some((p: Post) => p.done)`.
 - In a branch that no value reaches, as far as the types say, the value keeps its type (GC-04). So
   `pipe(shape, ifElse(complement(isText), () => '', identity), trim)` is rejected if the guard `isText` has a type for
   its parameter that includes the shape. 0.20.0 rejected it with the value as the last argument only.
-- In a function with a type parameter a predicate for `unknown` still gives `unknown`:
-  `<T>(x: T) => pipe(x, when(isUnknown, ...))`. As in 0.20.0, and in `guard`.
 - For a value of type `any` the predicate says what the value is: `unknown` for one that takes `unknown`. As in 0.20.0.
 - In 0.23.0, a saved two-argument `when` with a plain predicate on `any` uses a callback annotation or falls back to `unknown` (#31).
-- A predicate from another call with a wrong annotation, `pipe(posts, when(some((n: number) => n > 1), (p) => p))`: the
-  error is at the callback `(p) => p` and not at `when`, and names both types, `Post[]` and `readonly number[]`.
 - After an error in a call with the value as the last argument, TypeScript goes on with a function as the result. A
   second message can say `(value: unknown) => unknown`. The first one is that of 0.20.0.
 
@@ -106,14 +105,10 @@ Known limits, each pinned in `guard-cond.type-test.ts`:
   behind it. 0.19.0 rejected most of these lists too.
 - A callback that is passed by name and takes only what its guard leaves is rejected when that guard is a function
   without an annotation: `cond([[(v) => v !== null, trim], ...])`. TypeScript compares `trim` with the list before it
-  reads the `(v) => ...`. The same behind such a guard, `[(v) => v === null, ...], [() => true, trim]`. As in 0.19.0, and
-  in `when`, `unless` and `ifElse`. Write `(v) => trim(v)`, use a guard with a name, such as `isNil`, or annotate
+  reads the predicate. This also affects named handlers in `unless`. Write `(v) => trim(v)` or annotate
   the parameter, `(v: string | null) => v !== null`.
 - `cond` follows the first sixteen branches. The branches after them share what the sixteenth leaves.
-- In a function with a type parameter, a guard of your own does not take anything from the later branches, and
-  `guard` gives `T & S` for it.
-- In a pipe inside such a function, a default of the type T is rejected, `pipe(x, guard(notNil, d))`, as in 0.19.0.
-  Write the value as the last argument, `guard(notNil, d, x)`.
+- In a generic function, structural guards can leave the whole input in later branches of `cond`.
 - A list of `cond` that is saved in a variable and starts with `isNil`, or with another predicate that does not say
   its type: the callbacks get the whole value, and a callback that puts it into an object, `(v) => ({ v })`, leaves
   a name `T` in the result. Both as in 0.19.0, where most of these lists were rejected. Annotate the first
@@ -159,9 +154,6 @@ Known limits, each pinned in `complement.type-test.ts`:
   `complement((v: Post | null) => v === null)`, or `filter(complement((v) => v === null))` on a known array. A
   guard that takes every value, `<T>(value: T): value is Extract<T, undefined>`, has no type for the rest.
 - `complement(complement(isNil))` is a plain predicate.
-- In a function with a type parameter, a guard of your own of the form `(value: T | null | undefined) => value is T`
-  is not accepted with a callback that uses the value, `pipe(x, when(isDefined, (v) => v.id))`, as in 0.18.0.
-  `complement(isNil)` and `value is NonNullable<T>` are.
 - In 0.23.0 the array cases of CPL-07 work in a generic function and in a pipe. In a stream of
   `string[] | number[]`, a guard can still leave a member that the value cannot have.
 - With a guard `(value: T | undefined) => value is T`, a callback in `unless` that uses the `undefined` is not
@@ -211,14 +203,7 @@ Known limits in strict mode, each pinned in `predicates.type-test.ts`:
   of the function, `const format: (v: number | null) => string = ...`, or annotate the predicate.
 - Outside of the helpers `isNil` narrows too. A value that cannot be `null` for TypeScript is `never` inside
   `if (isNil(value))`.
-- Inside a function with a type parameter, `<T extends Item>(x: T | null) => pipe(x, ...)`, a type guard that
-  you write in place, `(v): v is null => ...`, is not accepted. This is the same in 0.17.4.
-- In such a function `pipe`, the synchronous one, with a step that returns `R | Promise<R>` and another step
-  after it is not an `R` when it is awaited: `async <R>(step: (id: number) => R | Promise<R>): Promise<R> =>
-  pipe(1, step, (v) => v)`. This is new. Use `pipeAsync`.
-- In such a function a generic guard of your own, `<V>(value: V) => value is ...`, does not accept a
-  callback that returns the value in something else: `pipe(x, unless(isMissing, (v) => [v]), ...)`. This is
-  new. `isNil` is accepted. Annotate the parameter, `(v: T | null) => [v]`.
+- A generic guard for just `null` can still require a callback annotation in `unless` when returning an array.
 - A guard of your own of the form `<T>(value: T | null | undefined) => value is T`: a value whose type is
   only `null` is not accepted. (That it gave the last callback of a saved `ifElse` the whole value is fixed
   with CPL-02.)
