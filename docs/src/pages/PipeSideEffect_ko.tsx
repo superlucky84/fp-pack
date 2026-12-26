@@ -22,10 +22,12 @@ export const PipeSideEffect_ko = () => (
         pipeSideEffect
       </strong>{' '}
       는 <strong>pipe</strong>처럼 함수를 왼쪽에서 오른쪽으로 합성하지만,
-      <strong class="font-semibold">SideEffect</strong>를 반환하면 즉시 중단하고 그대로 반환합니다.
-      입력으로 SideEffect를 받으면 실행 없이 그대로 돌려줍니다.
-      타입 추론을 위해 <code class="text-sm">pipeSideEffect(data, ...)</code> 형태를 우선 사용하고,
-      재사용이 필요하면 함수만 넘기는 방식으로 구성하세요. 순수 파이프라인은 <strong>pipe</strong>를 사용하세요.
+      <strong class="font-semibold">SideEffect</strong>를 반환하면 즉시 중단하고
+      그대로 반환합니다. 입력으로 SideEffect를 받으면 실행 없이 그대로
+      돌려줍니다. 타입 추론을 위해{' '}
+      <code class="text-sm">pipeSideEffect(data, ...)</code> 형태를 우선
+      사용하고, 재사용이 필요하면 함수만 넘기는 방식으로 구성하세요. 순수
+      파이프라인은 <strong>pipe</strong>를 사용하세요.
     </p>
 
     <CodeBlock
@@ -58,7 +60,15 @@ runPipeResult(
         모든 단계가 동기이고, 실패할 수 있는 단계가 있을 때 사용합니다.
         <br />
         <br />
-        실패하는 단계가 없으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code>를, 비동기 단계가 하나라도 있으면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code>를 사용하세요.
+        실패하는 단계가 없으면{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          pipe
+        </code>
+        를, 비동기 단계가 하나라도 있으면{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          pipeAsyncSideEffect
+        </code>
+        를 사용하세요.
       </p>
     </div>
 
@@ -110,7 +120,8 @@ function pipeSideEffect<A, B, R>(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      각 단계는 일반 값 또는 SideEffect를 반환할 수 있습니다. SideEffect가 등장하면 파이프라인은 즉시 종료됩니다.
+      각 단계는 일반 값 또는 SideEffect를 반환할 수 있습니다. SideEffect가
+      등장하면 파이프라인은 즉시 종료됩니다.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4">
@@ -118,9 +129,11 @@ function pipeSideEffect<A, B, R>(
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">pipeSideEffect</code>는 각 단계가 반환할 수 있는 SideEffect의 정확한 유니온을
-      유지하므로 분기별로 타입을 정확히 좁힐 수 있습니다. 0.15.0 이전에는{' '}
-      <code class="text-sm">pipeSideEffectStrict</code>가 필요했지만, 이제는 deprecated 별칭입니다.
+      <code class="text-sm">pipeSideEffect</code>는 각 단계가 반환할 수 있는
+      SideEffect의 정확한 유니온을 유지하므로 분기별로 타입을 정확히 좁힐 수
+      있습니다. 0.15.0 이전에는{' '}
+      <code class="text-sm">pipeSideEffectStrict</code>가 필요했지만, 이제는
+      deprecated 별칭입니다.
     </p>
 
     <CodeBlock
@@ -140,7 +153,8 @@ const result = pipeSideEffect(
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      함수로 저장한 파이프라인은 다른 파이프라인의 단계가 될 수 있습니다. 결과 타입에는 그 실패도 모두 들어갑니다.
+      함수로 저장한 파이프라인은 다른 파이프라인의 단계가 될 수 있습니다. 결과
+      타입에는 그 실패도 모두 들어갑니다.
     </p>
 
     {/* inference-usability: saved pipelines as steps */}
@@ -168,26 +182,74 @@ type Parsed = ReturnType<typeof parse>; // string | SideEffect<'LOW'>`}
         <span class="font-medium">🚨 중요: runPipeResult 타입 안전성</span>
         <br />
         <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">runPipeResult&lt;T, R=any&gt;</code>는 기본 타입 매개변수로 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">R=any</code>를 사용합니다.
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+          runPipeResult&lt;T, R=any&gt;
+        </code>
+        는 기본 타입 매개변수로{' '}
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+          R=any
+        </code>
+        를 사용합니다.
         <br />
+        <br />✅ <strong>입력 타입이 정확하면 추론이 유지됩니다.</strong>
         <br />
-        ✅ <strong>입력 타입이 정확하면 추론이 유지됩니다.</strong>
+        ⚠️{' '}
+        <strong>
+          입력이{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            SideEffect&lt;any&gt;
+          </code>{' '}
+          또는{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            any
+          </code>
+          로 넓어지면(직접 넓은 타입으로 지정한 값 등) 결과가{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            any
+          </code>
+          가 됩니다.
+        </strong>
+        <br />✅{' '}
+        <strong>
+          입력이{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            SideEffect&lt;R&gt;
+          </code>
+          로 좁혀지면{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            runPipeResult
+          </code>
+          는{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            R
+          </code>
+          을 반환합니다.
+        </strong>
         <br />
-        ⚠️ <strong>입력이 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">SideEffect&lt;any&gt;</code> 또는 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">any</code>로 넓어지면(직접 넓은 타입으로 지정한 값 등) 결과가 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">any</code>가 됩니다.</strong>
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">
+          const result = runPipeResult(widenedValue); // result: any (입력이
+          넓어짐)
+        </code>
         <br />
-        ✅ <strong>입력이 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">SideEffect&lt;R&gt;</code>로 좁혀지면 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">runPipeResult</code>는 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">R</code>을 반환합니다.</strong>
+        <br />✅{' '}
+        <strong>
+          정확한 타입 안전성을 위해서는{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            isSideEffect
+          </code>{' '}
+          타입 가드를 사용하세요:
+        </strong>
         <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">const result = runPipeResult(widenedValue); // result: any (입력이 넓어짐)</code>
-        <br />
-        <br />
-        ✅ <strong>정확한 타입 안전성을 위해서는 <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">isSideEffect</code> 타입 가드를 사용하세요:</strong>
-        <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">if (!isSideEffect(result)) {'{'} /* 정확한 타입 */ {'}'}</code>
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">
+          if (!isSideEffect(result)) {'{'} /* 정확한 타입 */ {'}'}
+        </code>
         <br />
         <br />
         또는 명시적으로 타입 매개변수를 전달하세요:
         <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">runPipeResult&lt;성공타입, 에러타입&gt;(result)</code>
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">
+          runPipeResult&lt;성공타입, 에러타입&gt;(result)
+        </code>
       </p>
     </div>
 
@@ -343,17 +405,29 @@ console.log(result2);  // NaN`}
         <span class="font-medium">⚠️ 중요:</span>
         <br />
         <br />
-        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">runPipeResult()</code>와{' '}
-        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">matchSideEffect()</code>는{' '}
-        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">pipeSideEffect</code> 체인{' '}
-        <strong>밖에서</strong> 호출해야 합니다.
+        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">
+          runPipeResult()
+        </code>
+        와{' '}
+        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">
+          matchSideEffect()
+        </code>
+        는{' '}
+        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">
+          pipeSideEffect
+        </code>{' '}
+        체인 <strong>밖에서</strong> 호출해야 합니다.
         <br />
         <br />
-        SideEffect가 발생하면 이후 단계는 실행되지 않으므로, 체인 안의 결과 처리 함수는
-        해당 effect를 받지 못합니다. 파이프라인 실행이 끝난 경계에서 결과를 처리하세요.
+        SideEffect가 발생하면 이후 단계는 실행되지 않으므로, 체인 안의 결과 처리
+        함수는 해당 effect를 받지 못합니다. 파이프라인 실행이 끝난 경계에서
+        결과를 처리하세요.
         <br />
         <br />
-        항상: <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">runPipeResult(pipeline(input))</code>
+        항상:{' '}
+        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">
+          runPipeResult(pipeline(input))
+        </code>
       </p>
     </div>
 
@@ -366,10 +440,27 @@ console.log(result2);  // NaN`}
         <span class="font-medium">🔄 핵심 규칙: SideEffect의 전염성</span>
         <br />
         <br />
-        입력이나 단계에서 effect가 발생할 수 있으면 <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">pipeSideEffect</code>의 결과는 <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">T | SideEffect&lt;E&gt;</code>입니다. effect가 발생할 수 없으면 <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">T</code>를 반환합니다.
+        입력이나 단계에서 effect가 발생할 수 있으면{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          pipeSideEffect
+        </code>
+        의 결과는{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          T | SideEffect&lt;E&gt;
+        </code>
+        입니다. effect가 발생할 수 없으면{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          T
+        </code>
+        를 반환합니다.
         <br />
         <br />
-        결과에 SideEffect가 남아 있을 수 있다면 <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">pipeSideEffect</code>로 합성하세요. effect를 처리하거나 타입 가드로 제외한 뒤에는 일반 값을 순수 파이프에 전달할 수 있습니다.
+        결과에 SideEffect가 남아 있을 수 있다면{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          pipeSideEffect
+        </code>
+        로 합성하세요. effect를 처리하거나 타입 가드로 제외한 뒤에는 일반 값을
+        순수 파이프에 전달할 수 있습니다.
       </p>
     </div>
 
@@ -408,9 +499,10 @@ const correctPipeline = pipeSideEffect(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      비동기 작업 여부와 SideEffect 조기 종료 여부로 선택하세요. 네 파이프 모두 단계 간 타입을 검사하고,
-      첫 번째 인자 이후 32단계까지 콜백 타입을 추론합니다. 더 긴 인라인 체인은 작은 파이프로 나누세요.
-      가이드에서 추론 범위와 0.15.0 마이그레이션 방법을 확인할 수 있습니다.
+      비동기 작업 여부와 SideEffect 조기 종료 여부로 선택하세요. 네 파이프 모두
+      단계 간 타입을 검사하고, 첫 번째 인자 이후 32단계까지 콜백 타입을
+      추론합니다. 더 긴 인라인 체인은 작은 파이프로 나누세요. 가이드에서 추론
+      범위와 0.15.0 마이그레이션 방법을 확인할 수 있습니다.
     </p>
 
     <a
@@ -431,7 +523,8 @@ const correctPipeline = pipeSideEffect(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">pipeSideEffect</code>의 내부 구현을 GitHub에서 확인하세요.
+      <code class="text-sm">pipeSideEffect</code>의 내부 구현을 GitHub에서
+      확인하세요.
     </p>
 
     <a
@@ -440,8 +533,13 @@ const correctPipeline = pipeSideEffect(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>
@@ -468,7 +566,6 @@ const correctPipeline = pipeSideEffect(
           SideEffect 조기 종료 없이 순수하게 합성합니다.
         </p>
       </a>
-
 
       <a
         href="/async/pipeAsyncSideEffect"

@@ -21,9 +21,11 @@ export const StreamFlattenDeep_ko = () => (
       <strong class="font-semibold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/20 px-2 py-1 rounded">
         flattenDeep
       </strong>{' '}
-      는 중첩된 이터러블을 깊이에 상관없이 재귀적으로 평탄화하여, 모든 리프 값의 지연 스트림을 생성합니다.
-      한 단계만 평탄화하는 <code class="text-sm">flatten</code>과 달리, <code class="text-sm">flattenDeep</code>은{' '}
-      모든 중첩이 제거될 때까지 재귀적으로 계속 진행합니다.
+      는 중첩된 이터러블을 깊이에 상관없이 재귀적으로 평탄화하여, 모든 리프 값의
+      지연 스트림을 생성합니다. 한 단계만 평탄화하는{' '}
+      <code class="text-sm">flatten</code>과 달리,{' '}
+      <code class="text-sm">flattenDeep</code>은 모든 중첩이 제거될 때까지
+      재귀적으로 계속 진행합니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -57,12 +59,16 @@ const result = pipe(
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      문자열도 입력으로 사용할 수 있으며 중첩 문자열은 더 쪼개지지 않습니다. 리프 타입 추론은 16단계까지 계산합니다.
+      문자열도 입력으로 사용할 수 있으며 중첩 문자열은 더 쪼개지지 않습니다.
+      리프 타입 추론은 16단계까지 계산합니다.
     </p>
 
     {/* inference-usability: flattenDeep */}
@@ -76,8 +82,8 @@ const async = pipe([[1], [2, [3]]], toAsync, flattenDeep, toArray);`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      이 함수는 동기 및 비동기 이터러블을 모두 지원하며, 입력 타입을 자동으로 감지하여
-      적절한 이터레이터를 반환합니다.
+      이 함수는 동기 및 비동기 이터러블을 모두 지원하며, 입력 타입을 자동으로
+      감지하여 적절한 이터레이터를 반환합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -87,7 +93,8 @@ const async = pipe([[1], [2, [3]]], toAsync, flattenDeep, toArray);`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">flatten</code>과 <code class="text-sm">flattenDeep</code>을 언제 사용해야 하는지 이해하기:
+      <code class="text-sm">flatten</code>과{' '}
+      <code class="text-sm">flattenDeep</code>을 언제 사용해야 하는지 이해하기:
     </p>
 
     <CodeBlock
@@ -110,10 +117,19 @@ const allLevels = toArray(flattenDeep(nested));
         <span class="font-medium">💡 어떤 것을 사용해야 할까?</span>
         <br />
         <br />
-        구조가 한 단계의 중첩만 있다는 것을 알고 있고 정확한 제어를 원할 때는 <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">flatten</code>을 사용하세요.
+        구조가 한 단계의 중첩만 있다는 것을 알고 있고 정확한 제어를 원할 때는{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          flatten
+        </code>
+        을 사용하세요.
         <br />
         <br />
-        중첩 깊이를 알 수 없거나 가변적이거나, 구조에 상관없이 모든 리프 값이 필요할 때는 <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">flattenDeep</code>을 사용하세요.
+        중첩 깊이를 알 수 없거나 가변적이거나, 구조에 상관없이 모든 리프 값이
+        필요할 때는{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          flattenDeep
+        </code>
+        을 사용하세요.
       </p>
     </div>
 
@@ -240,14 +256,26 @@ const result = pipe(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">flattenDeep</code>은 지연 평가되며 메모리 효율적입니다:
+      <code class="text-sm">flattenDeep</code>은 지연 평가되며 메모리
+      효율적입니다:
     </p>
 
     <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>지연 평가:</strong> 반복하는 동안 요청 시 값이 평탄화됩니다</li>
-      <li><strong>메모리 효율적:</strong> 각 중첩 레벨에 대한 중간 배열을 생성하지 않습니다</li>
-      <li><strong>조기 종료:</strong> <code class="text-sm">take</code>와 결합하여 일찍 중단할 수 있습니다</li>
-      <li><strong>대용량 데이터셋:</strong> 메모리에 맞지 않는 깊이 중첩된 구조에서 잘 작동합니다</li>
+      <li>
+        <strong>지연 평가:</strong> 반복하는 동안 요청 시 값이 평탄화됩니다
+      </li>
+      <li>
+        <strong>메모리 효율적:</strong> 각 중첩 레벨에 대한 중간 배열을 생성하지
+        않습니다
+      </li>
+      <li>
+        <strong>조기 종료:</strong> <code class="text-sm">take</code>와 결합하여
+        일찍 중단할 수 있습니다
+      </li>
+      <li>
+        <strong>대용량 데이터셋:</strong> 메모리에 맞지 않는 깊이 중첩된
+        구조에서 잘 작동합니다
+      </li>
     </ul>
 
     <CodeBlock
@@ -278,7 +306,8 @@ const first5 = pipe(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">flattenDeep</code>의 내부 구현을 GitHub에서 확인하세요.
+      <code class="text-sm">flattenDeep</code>의 내부 구현을 GitHub에서
+      확인하세요.
     </p>
 
     <a
@@ -287,8 +316,13 @@ const first5 = pipe(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

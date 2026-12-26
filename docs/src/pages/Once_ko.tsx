@@ -25,11 +25,14 @@ export const Once_ko = () => (
       이후 모든 호출이 첫 번째 실행의 캐시된 결과를 반환합니다.
       <br />
       <br />
-      이는 <strong>초기화 함수</strong>, <strong>비용이 큰 작업</strong>,
-      그리고 <strong>부수 효과가 한 번만 발생</strong>하도록 보장하는 데 유용합니다.
+      이는 <strong>초기화 함수</strong>, <strong>비용이 큰 작업</strong>, 그리고{' '}
+      <strong>부수 효과가 한 번만 발생</strong>하도록 보장하는 데 유용합니다.
       <br />
-      <br />
-      첫 번째 반환 값은 <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">undefined</code>이더라도 메모이즈됩니다.
+      <br />첫 번째 반환 값은{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        undefined
+      </code>
+      이더라도 메모이즈됩니다.
     </p>
 
     <CodeBlock
@@ -315,7 +318,10 @@ add(5, 7);   // 5 반환 (인자 무시됨!)
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
       <strong>중요:</strong> 다른 인자에 대해 다른 결과가 필요하다면,
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">memoize</code>를 대신 사용하세요!
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        memoize
+      </code>
+      를 대신 사용하세요!
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -364,8 +370,14 @@ fn(2);  // 4 (캐시됨)`}
           언제 무엇을 사용할까요?
         </h4>
         <ul class="text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
-          <li><strong>once 사용</strong>: 초기화, 싱글톤, 일회성 설정, 부수 효과가 한 번만 발생하도록 보장</li>
-          <li><strong>memoize 사용</strong>: 순수 함수, 다양한 입력으로 비용이 큰 계산, API 응답 캐싱</li>
+          <li>
+            <strong>once 사용</strong>: 초기화, 싱글톤, 일회성 설정, 부수 효과가
+            한 번만 발생하도록 보장
+          </li>
+          <li>
+            <strong>memoize 사용</strong>: 순수 함수, 다양한 입력으로 비용이 큰
+            계산, API 응답 캐싱
+          </li>
         </ul>
       </div>
     </div>
@@ -399,10 +411,14 @@ fn(2);  // 4 (캐시됨)`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">called</code> 플래그는
-      함수가 한 번만 실행되도록 보장하고, <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">value</code>는
-      캐시된 결과를 저장합니다. <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">fn.apply(this, args)</code> 사용으로
-      this 컨텍스트가 보존됩니다.
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">called</code>{' '}
+      플래그는 함수가 한 번만 실행되도록 보장하고,{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">value</code>
+      는 캐시된 결과를 저장합니다.{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        fn.apply(this, args)
+      </code>{' '}
+      사용으로 this 컨텍스트가 보존됩니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -421,8 +437,13 @@ fn(2);  // 4 (캐시됨)`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

@@ -21,11 +21,29 @@ export const StreamFlatMap_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         flatMap
       </strong>{' '}
-      은 매핑과 평탄화 작업을 단일하고 효율적인 단계로 결합하는 스트림 유틸리티입니다. 입력 iterable의 각 값에 변환 함수를 적용하는데, 이 함수는 iterable을 반환하며, 그 다음 모든 결과 iterable들을 단일 출력 시퀀스로 평탄화합니다. 이는 일대다 관계를 다루거나 각 입력 값이 여러 출력 값을 생성해야 할 때 특히 유용합니다.
+      은 매핑과 평탄화 작업을 단일하고 효율적인 단계로 결합하는 스트림
+      유틸리티입니다. 입력 iterable의 각 값에 변환 함수를 적용하는데, 이 함수는
+      iterable을 반환하며, 그 다음 모든 결과 iterable들을 단일 출력 시퀀스로
+      평탄화합니다. 이는 일대다 관계를 다루거나 각 입력 값이 여러 출력 값을
+      생성해야 할 때 특히 유용합니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">map</code>을 수행한 다음 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatten</code>을 따로 수행하는 것과 달리, <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatMap</code>은 두 작업을 단일 패스에서 지연 방식으로 수행하여 대용량 또는 무한 시퀀스를 다룰 때 더 메모리 효율적입니다. 이 함수는 동기 및 비동기 iterable을 모두 지원하며, 추가 설정 없이 비동기 작업을 자동으로 처리합니다.
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        map
+      </code>
+      을 수행한 다음{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatten
+      </code>
+      을 따로 수행하는 것과 달리,{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatMap
+      </code>
+      은 두 작업을 단일 패스에서 지연 방식으로 수행하여 대용량 또는 무한
+      시퀀스를 다룰 때 더 메모리 효율적입니다. 이 함수는 동기 및 비동기
+      iterable을 모두 지원하며, 추가 설정 없이 비동기 작업을 자동으로
+      처리합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -34,8 +52,11 @@ export const StreamFlatMap_ko = () => (
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: flatMap */}
@@ -475,7 +496,8 @@ console.log(\`총 수익: $\${totalRevenue.toFixed(2)}\`);
           효율적인 일대다 매핑
         </h3>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          매핑과 평탄화를 단일 지연 작업으로 결합하여 중간 배열 할당을 방지하고, 각 입력이 여러 출력을 생성하는 변환에 이상적입니다.
+          매핑과 평탄화를 단일 지연 작업으로 결합하여 중간 배열 할당을 방지하고,
+          각 입력이 여러 출력을 생성하는 변환에 이상적입니다.
         </p>
       </div>
 
@@ -484,7 +506,9 @@ console.log(\`총 수익: $\${totalRevenue.toFixed(2)}\`);
           중첩 구조 탐색
         </h3>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          결과를 자동으로 평탄화하여 계층적이거나 중첩된 데이터 구조 작업을 단순화하여 복잡한 데이터 변환을 더 읽기 쉽고 유지보수하기 쉽게 만듭니다.
+          결과를 자동으로 평탄화하여 계층적이거나 중첩된 데이터 구조 작업을
+          단순화하여 복잡한 데이터 변환을 더 읽기 쉽고 유지보수하기 쉽게
+          만듭니다.
         </p>
       </div>
 
@@ -493,7 +517,9 @@ console.log(\`총 수익: $\${totalRevenue.toFixed(2)}\`);
           비동기 데이터 집계
         </h3>
         <p class="text-sm text-green-800 dark:text-green-200">
-          비동기 작업을 원활하게 처리하여 각 항목에 대한 관련 데이터를 가져오고 프로미스를 수동으로 관리하지 않고 결과를 단일 스트림으로 평탄화할 수 있습니다.
+          비동기 작업을 원활하게 처리하여 각 항목에 대한 관련 데이터를 가져오고
+          프로미스를 수동으로 관리하지 않고 결과를 단일 스트림으로 평탄화할 수
+          있습니다.
         </p>
       </div>
 
@@ -502,7 +528,8 @@ console.log(\`총 수익: $\${totalRevenue.toFixed(2)}\`);
           함수형 합성
         </h3>
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          커리된 형태는 pipe 및 compose 유틸리티와 완벽하게 통합되어 복잡한 중첩 구조를 처리하는 우아한 데이터 변환 파이프라인을 가능하게 합니다.
+          커리된 형태는 pipe 및 compose 유틸리티와 완벽하게 통합되어 복잡한 중첩
+          구조를 처리하는 우아한 데이터 변환 파이프라인을 가능하게 합니다.
         </p>
       </div>
     </div>
@@ -514,7 +541,11 @@ console.log(\`총 수익: $\${totalRevenue.toFixed(2)}\`);
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatMap</code> 함수는 매핑 함수를 적용하고 단일 패스에서 평탄화하는 지연 이터레이터로 구현됩니다:
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatMap
+      </code>{' '}
+      함수는 매핑 함수를 적용하고 단일 패스에서 평탄화하는 지연 이터레이터로
+      구현됩니다:
     </p>
 
     <CodeBlock
@@ -551,7 +582,16 @@ async function* flatMapAsync<T, R>(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      이 함수는 지연 방식으로 평가되며, 값이 소비될 때만 처리합니다. 이는 대용량 또는 무한 시퀀스에 대해 메모리 효율적이며, <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">take</code> 또는 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">find</code>와 같은 작업과 결합할 때 조기 종료를 허용합니다.
+      이 함수는 지연 방식으로 평가되며, 값이 소비될 때만 처리합니다. 이는 대용량
+      또는 무한 시퀀스에 대해 메모리 효율적이며,{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        take
+      </code>{' '}
+      또는{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        find
+      </code>
+      와 같은 작업과 결합할 때 조기 종료를 허용합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -570,8 +610,13 @@ async function* flatMapAsync<T, R>(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>
@@ -594,7 +639,8 @@ async function* flatMapAsync<T, R>(
           map
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          평탄화 없이 iterable의 각 값을 변환합니다. 간단한 일대일 변환이 필요할 때 사용하세요.
+          평탄화 없이 iterable의 각 값을 변환합니다. 간단한 일대일 변환이 필요할
+          때 사용하세요.
         </p>
       </div>
 
@@ -609,7 +655,8 @@ async function* flatMapAsync<T, R>(
           flatten
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          중첩된 iterable을 단일 시퀀스로 평탄화합니다. 이미 평탄화할 중첩 구조가 있을 때 사용하세요.
+          중첩된 iterable을 단일 시퀀스로 평탄화합니다. 이미 평탄화할 중첩
+          구조가 있을 때 사용하세요.
         </p>
       </div>
 
@@ -624,7 +671,8 @@ async function* flatMapAsync<T, R>(
           filter
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          조건을 만족하는 값을 선택합니다. 확장된 결과를 필터링하기 위해 flatMap과 자주 결합됩니다.
+          조건을 만족하는 값을 선택합니다. 확장된 결과를 필터링하기 위해
+          flatMap과 자주 결합됩니다.
         </p>
       </div>
 
@@ -639,7 +687,8 @@ async function* flatMapAsync<T, R>(
           concat
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          여러 iterable을 순차적으로 연결합니다. 변환 없이 별도의 시퀀스를 결합할 때 사용하세요.
+          여러 iterable을 순차적으로 연결합니다. 변환 없이 별도의 시퀀스를
+          결합할 때 사용하세요.
         </p>
       </div>
     </div>

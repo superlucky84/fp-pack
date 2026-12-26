@@ -31,10 +31,27 @@ export const PipeChoiceGuide = () => (
       </p>
       <PipeDecisionTable lang="en" />
       <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-6">
-        <li>A step fails by returning <code class="text-sm">SideEffect.of(() =&gt; failure)</code>. The pipe stops at that step.</li>
-        <li>Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="text-sm">SideEffect</code>.</li>
-        <li>Handle the result once, outside the pipeline: <code class="text-sm">matchSideEffect</code> handles success and failure separately, <code class="text-sm">runPipeResult</code> returns the value or the failure.</li>
-        <li>Choose the pipe of a nested pipeline by the same table. A plain <code class="text-sm">pipe</code> is fine as a step of the other two. The failures of a nested pipeline stop the outer one too, and its result type lists them.</li>
+        <li>
+          A step fails by returning{' '}
+          <code class="text-sm">SideEffect.of(() =&gt; failure)</code>. The pipe
+          stops at that step.
+        </li>
+        <li>
+          Pipes do not catch exceptions. Catch the ones you expect inside the
+          step and return a <code class="text-sm">SideEffect</code>.
+        </li>
+        <li>
+          Handle the result once, outside the pipeline:{' '}
+          <code class="text-sm">matchSideEffect</code> handles success and
+          failure separately, <code class="text-sm">runPipeResult</code> returns
+          the value or the failure.
+        </li>
+        <li>
+          Choose the pipe of a nested pipeline by the same table. A plain{' '}
+          <code class="text-sm">pipe</code> is fine as a step of the other two.
+          The failures of a nested pipeline stop the outer one too, and its
+          result type lists them.
+        </li>
       </ul>
       {/* inference-usability: golden-path */}
       <CodeBlock
@@ -168,16 +185,17 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
             If any step returns a <code class="text-sm">Promise</code>, use{' '}
-            <code class="text-sm">pipeAsyncSideEffect</code>, whether or not a step can fail.
-            Each step receives the awaited value of the previous one. When no
-            step returns a <code class="text-sm">SideEffect</code>, the result is a plain{' '}
-            <code class="text-sm">Promise&lt;T&gt;</code>, so there is no failure to handle.
+            <code class="text-sm">pipeAsyncSideEffect</code>, whether or not a
+            step can fail. Each step receives the awaited value of the previous
+            one. When no step returns a <code class="text-sm">SideEffect</code>,
+            the result is a plain <code class="text-sm">Promise&lt;T&gt;</code>,
+            so there is no failure to handle.
           </p>
 
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-            <code class="text-sm">pipeAsync</code> also runs async steps, but it does
-            not stop at a <code class="text-sm">SideEffect</code>: the next step receives it as a
-            value. Use it only when you want that.
+            <code class="text-sm">pipeAsync</code> also runs async steps, but it
+            does not stop at a <code class="text-sm">SideEffect</code>: the next
+            step receives it as a value. Use it only when you want that.
           </p>
         </div>
       </section>
@@ -198,14 +216,14 @@ const value = runPipeResult(result); // string | 'NOT_FOUND' | 'NO_EMAIL'`}
         <div class="ml-14 space-y-4">
           <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
             A step whose input does not accept the previous step&apos;s output
-            is a compile error. The error starts at that step and names the
-            type it receives and the type it accepts. When a Promise or a
-            SideEffect reaches the wrong pipe, it also names the pipe to use.
-            Inline callbacks and curried helpers receive
-            contextual types through 32 steps after the first argument.
-            Longer chains of already typed functions use a checked fallback;
-            split longer inline chains to keep inference. Explicit any and
-            unchecked assertions can still bypass TypeScript checks.
+            is a compile error. The error starts at that step and names the type
+            it receives and the type it accepts. When a Promise or a SideEffect
+            reaches the wrong pipe, it also names the pipe to use. Inline
+            callbacks and curried helpers receive contextual types through 32
+            steps after the first argument. Longer chains of already typed
+            functions use a checked fallback; split longer inline chains to keep
+            inference. Explicit any and unchecked assertions can still bypass
+            TypeScript checks.
           </p>
 
           <CodeBlock
@@ -258,9 +276,10 @@ pipe(1, (x) => x.toString(), toUpper); // ✅ string — inline → pre-defined 
                   <code class="text-sm">pipeAsyncStrict</code>,{' '}
                   <code class="text-sm">pipeSideEffectStrict</code> and{' '}
                   <code class="text-sm">pipeAsyncSideEffectStrict</code> are now
-                  aliases of their base pipes. Existing imports remain available,
-                  but previously hidden mismatches may now error under either
-                  name. Replace aliases with the base names before 1.0.
+                  aliases of their base pipes. Existing imports remain
+                  available, but previously hidden mismatches may now error
+                  under either name. Replace aliases with the base names before
+                  1.0.
                 </p>
               </div>
             </div>
@@ -273,10 +292,11 @@ pipe(1, (x) => x.toString(), toUpper); // ✅ string — inline → pre-defined 
           Upgrading to 0.15.0
         </h3>
         <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-          Pipeline execution is unchanged. New compile errors can reveal a mismatched
-          step or a generic-first pipeline with no input type to infer from. Start with
-          the value to anchor inference; for reuse, put that pipeline inside a function
-          with a typed input. You can also use pipeHint or an already typed first step.
+          Pipeline execution is unchanged. New compile errors can reveal a
+          mismatched step or a generic-first pipeline with no input type to
+          infer from. Start with the value to anchor inference; for reuse, put
+          that pipeline inside a function with a typed input. You can also use
+          pipeHint or an already typed first step.
         </p>
         <CodeBlock
           language="typescript"
@@ -288,14 +308,16 @@ const sortedUnique = (values: string[]) =>
 sortedUnique(['b', 'a', 'b']); // ['a', 'b']`}
         />
         <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-          SideEffect-aware results now retain the precise effect union. When neither
-          the input nor any step can produce an effect, the result is plain T (or Promise&lt;T&gt;).
-          runPipeResult infers the success/effect union without explicit generics.
+          SideEffect-aware results now retain the precise effect union. When
+          neither the input nor any step can produce an effect, the result is
+          plain T (or Promise&lt;T&gt;). runPipeResult infers the success/effect
+          union without explicit generics.
         </p>
         <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
-          pipeWithDeps infers intermediate values and intersects the dependency contracts
-          declared by individual steps. Its default and deprecated pipe variants share the
-          same checks, including from() entries. Optional/default first inputs stay optional.
+          pipeWithDeps infers intermediate values and intersects the dependency
+          contracts declared by individual steps. Its default and deprecated
+          pipe variants share the same checks, including from() entries.
+          Optional/default first inputs stay optional.
         </p>
       </section>
 
@@ -326,35 +348,74 @@ sortedUnique(['b', 'a', 'b']); // ['a', 'b']`}
             <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
               <tr>
                 <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeAsyncSideEffect</code>
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
+                    pipeAsyncSideEffect
+                  </code>
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync and async</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">stops at the first SideEffect</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">Promise&lt;T | SideEffect&lt;E&gt;&gt;</code>, or <code class="text-xs">Promise&lt;T&gt;</code> when no step can fail</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  sync and async
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  stops at the first SideEffect
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  <code class="text-xs">
+                    Promise&lt;T | SideEffect&lt;E&gt;&gt;
+                  </code>
+                  , or <code class="text-xs">Promise&lt;T&gt;</code> when no
+                  step can fail
+                </td>
               </tr>
               <tr>
                 <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipeSideEffect</code>
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
+                    pipeSideEffect
+                  </code>
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">stops at the first SideEffect</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">T | SideEffect&lt;E&gt;</code>, or <code class="text-xs">T</code> when no step can fail</td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  sync
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  stops at the first SideEffect
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  <code class="text-xs">T | SideEffect&lt;E&gt;</code>, or{' '}
+                  <code class="text-xs">T</code> when no step can fail
+                </td>
               </tr>
               <tr>
                 <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">pipe</code>
+                  <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
+                    pipe
+                  </code>
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">none: every step runs</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">T</code></td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  sync
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  none: every step runs
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  <code class="text-xs">T</code>
+                </td>
               </tr>
               <tr>
                 <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">pipeAsync</code><br />passes a SideEffect on
+                  <code class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                    pipeAsync
+                  </code>
+                  <br />
+                  passes a SideEffect on
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">sync and async</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">none: every step runs</td>
-                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">Promise&lt;T&gt;</code></td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  sync and async
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  none: every step runs
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  <code class="text-xs">Promise&lt;T&gt;</code>
+                </td>
               </tr>
             </tbody>
           </table>

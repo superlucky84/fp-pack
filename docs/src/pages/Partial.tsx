@@ -21,16 +21,18 @@ export const Partial = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         partial
       </strong>{' '}
-      creates a new function by fixing some leading arguments of an existing function.
+      creates a new function by fixing some leading arguments of an existing
+      function.
       <br />
       <br />
-      Unlike <strong>curry</strong> which enables sequential argument application, partial
-      lets you <strong>preset specific arguments</strong> all at once, creating a specialized
-      function that only needs the remaining parameters.
+      Unlike <strong>curry</strong> which enables sequential argument
+      application, partial lets you <strong>preset specific arguments</strong>{' '}
+      all at once, creating a specialized function that only needs the remaining
+      parameters.
       <br />
       <br />
-      This is perfect for configuration, dependency injection, and creating specialized
-      utility functions.
+      This is perfect for configuration, dependency injection, and creating
+      specialized utility functions.
     </p>
 
     <CodeBlock
@@ -72,8 +74,8 @@ sayHelloAlice('.');        // "Hello, Alice."`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      partial provides full TypeScript support with type inference for preset and remaining
-      arguments.
+      partial provides full TypeScript support with type inference for preset
+      and remaining arguments.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -327,8 +329,8 @@ processProducts(products);
           partial - Preset Arguments
         </h4>
         <p class="text-sm text-pink-800 dark:text-pink-200 mb-2">
-          Fix multiple leading arguments at once. Returns a regular function that takes
-          the remaining arguments.
+          Fix multiple leading arguments at once. Returns a regular function
+          that takes the remaining arguments.
         </p>
         <CodeBlock
           language="typescript"
@@ -343,8 +345,8 @@ add10and20(5);  // 35 (10 + 20 + 5)`}
           curry - Sequential Application
         </h4>
         <p class="text-sm text-purple-800 dark:text-purple-200 mb-2">
-          Apply arguments one at a time or all at once. Each partial application returns
-          another curried function.
+          Apply arguments one at a time or all at once. Each partial application
+          returns another curried function.
         </p>
         <CodeBlock
           language="typescript"
@@ -360,8 +362,14 @@ add3(10)(20, 5);     // 35`}
           When to use which?
         </h4>
         <ul class="text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
-          <li><strong>Use partial</strong>: Configuration, dependency injection, fixing multiple args</li>
-          <li><strong>Use curry</strong>: Flexible composition, point-free style, functional pipelines</li>
+          <li>
+            <strong>Use partial</strong>: Configuration, dependency injection,
+            fixing multiple args
+          </li>
+          <li>
+            <strong>Use curry</strong>: Flexible composition, point-free style,
+            functional pipelines
+          </li>
         </ul>
       </div>
     </div>
@@ -373,8 +381,9 @@ add3(10)(20, 5);     // 35`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      partial preserves the <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">this</code> context
-      and combines preset arguments with runtime arguments:
+      partial preserves the{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">this</code>{' '}
+      context and combines preset arguments with runtime arguments:
     </p>
 
     <CodeBlock
@@ -391,8 +400,11 @@ add3(10)(20, 5);     // 35`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      The use of <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">fn.apply(this, ...)</code> ensures
-      that method calls preserve their context.
+      The use of{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        fn.apply(this, ...)
+      </code>{' '}
+      ensures that method calls preserve their context.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -402,7 +414,8 @@ add3(10)(20, 5);     // 35`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">partial</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">partial</code> on GitHub
+      to see how it works internally.
     </p>
 
     <a
@@ -411,8 +424,13 @@ add3(10)(20, 5);     // 35`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>

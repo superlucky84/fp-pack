@@ -8,7 +8,8 @@ export const TypeUsage = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      Leverage fp-pack's helper types to maintain type inference when composing, currying, or building custom utilities
+      Leverage fp-pack's helper types to maintain type inference when composing,
+      currying, or building custom utilities
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -18,11 +19,20 @@ export const TypeUsage = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack exposes a carefully selected set of public TypeScript helper types that enable you to preserve type inference throughout your functional compositions. These types are designed to work seamlessly with the library's utilities while keeping your code type-safe and maintainable.
+      fp-pack exposes a carefully selected set of public TypeScript helper types
+      that enable you to preserve type inference throughout your functional
+      compositions. These types are designed to work seamlessly with the
+      library's utilities while keeping your code type-safe and maintainable.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      By using <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">import type</code>, these helpers add zero runtime overhead to your bundles while providing robust compile-time guarantees. This guide will walk you through each helper type and show you practical use cases.
+      By using{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        import type
+      </code>
+      , these helpers add zero runtime overhead to your bundles while providing
+      robust compile-time guarantees. This guide will walk you through each
+      helper type and show you practical use cases.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -32,7 +42,11 @@ export const TypeUsage = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      All type helpers are available as type-only imports from fp-pack. Use <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">import type</code> to ensure they don't add to your runtime bundle size.
+      All type helpers are available as type-only imports from fp-pack. Use{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        import type
+      </code>{' '}
+      to ensure they don't add to your runtime bundle size.
     </p>
 
     <CodeBlock
@@ -49,7 +63,8 @@ import type { AnyIterable, AnyIterableInput, PromiseLikeValue } from 'fp-pack/st
         💡 Type Declaration Files Location
       </h3>
       <p class="text-sm md:text-base text-blue-800 dark:text-blue-200 leading-relaxed mb-4">
-        When you need to inspect the generated type declarations directly, you can find them at these paths:
+        When you need to inspect the generated type declarations directly, you
+        can find them at these paths:
       </p>
       <CodeBlock
         language="text"
@@ -73,7 +88,16 @@ dist/stream/index.d.ts`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      When working with curried functions, fp-pack provides specialized types to maintain full type inference across all partial application steps. The <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">Curried</code> type works with any function, while specific types like <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">Curry3</code> provide optimized inference for functions with a known arity.
+      When working with curried functions, fp-pack provides specialized types to
+      maintain full type inference across all partial application steps. The{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        Curried
+      </code>{' '}
+      type works with any function, while specific types like{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        Curry3
+      </code>{' '}
+      provide optimized inference for functions with a known arity.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -144,16 +168,25 @@ const filteredUsers = filterUsers(users);
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      When a curried utility returns a generic function whose type is only determined by the <strong>data argument</strong>
-      (the last argument), TypeScript cannot infer that type inside <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipe</code> /
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipeAsync</code>. This is a TypeScript limitation,
-      not a runtime issue.
+      When a curried utility returns a generic function whose type is only
+      determined by the <strong>data argument</strong>
+      (the last argument), TypeScript cannot infer that type inside{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipe
+      </code>{' '}
+      /
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipeAsync
+      </code>
+      . This is a TypeScript limitation, not a runtime issue.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
       Use one of these workarounds: value-first input to anchor types,{' '}
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipeHint</code>, or an explicit type annotation
-      for the curried function.
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipeHint
+      </code>
+      , or an explicit type annotation for the curried function.
     </p>
 
     <CodeBlock
@@ -189,10 +222,32 @@ const withPipeHint = pipe(
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>Array</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code></li>
-      <li><strong>Object</strong>: <code class="text-sm">assoc</code>, <code class="text-sm">assocPath</code>, <code class="text-sm">dissocPath</code>, <code class="text-sm">evolve</code>, <code class="text-sm">mapValues</code>, <code class="text-sm">merge</code>, <code class="text-sm">mergeDeep</code>, <code class="text-sm">omit</code>, <code class="text-sm">path</code>, <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>, <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>, <code class="text-sm">propStrict</code></li>
-      <li><strong>Async</strong>: <code class="text-sm">timeout</code></li>
-      <li><strong>Stream</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code></li>
+      <li>
+        <strong>Array</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
+      </li>
+      <li>
+        <strong>Object</strong>: <code class="text-sm">assoc</code>,{' '}
+        <code class="text-sm">assocPath</code>,{' '}
+        <code class="text-sm">dissocPath</code>,{' '}
+        <code class="text-sm">evolve</code>,{' '}
+        <code class="text-sm">mapValues</code>,{' '}
+        <code class="text-sm">merge</code>,{' '}
+        <code class="text-sm">mergeDeep</code>,{' '}
+        <code class="text-sm">omit</code>, <code class="text-sm">path</code>,{' '}
+        <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>,{' '}
+        <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>,{' '}
+        <code class="text-sm">propStrict</code>
+      </li>
+      <li>
+        <strong>Async</strong>: <code class="text-sm">timeout</code>
+      </li>
+      <li>
+        <strong>Stream</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
+      </li>
     </ul>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -202,7 +257,21 @@ const withPipeHint = pipe(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">FromFn</code> type represents functions created with the <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">from</code> utility. When used as the first function in a pipeline, it allows the pipeline to be called without an initial input value. If you already have data, prefer <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipe(data, ...)</code>.
+      The{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        FromFn
+      </code>{' '}
+      type represents functions created with the{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        from
+      </code>{' '}
+      utility. When used as the first function in a pipeline, it allows the
+      pipeline to be called without an initial input value. If you already have
+      data, prefer{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipe(data, ...)
+      </code>
+      .
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -273,7 +342,10 @@ const finalValue = result instanceof SideEffect
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack's stream module provides flexible type helpers for working with synchronous and asynchronous iterables. These types enable you to write functions that accept multiple input formats while maintaining type safety.
+      fp-pack's stream module provides flexible type helpers for working with
+      synchronous and asynchronous iterables. These types enable you to write
+      functions that accept multiple input formats while maintaining type
+      safety.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -356,7 +428,13 @@ async function consumeStream(stream: AnyIterable<number>) {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">PathKey</code> type represents valid keys for accessing nested object properties. It can be a string, number, or symbol, making it perfect for deep property access and manipulation.
+      The{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        PathKey
+      </code>{' '}
+      type represents valid keys for accessing nested object properties. It can
+      be a string, number, or symbol, making it perfect for deep property access
+      and manipulation.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -442,7 +520,16 @@ console.log(getTheme(db));  // 'dark'`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">MatchHandlers</code> type ensures type-safe handling of union types that may contain <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">SideEffect</code> values. It provides a structured way to handle both value and effect cases.
+      The{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        MatchHandlers
+      </code>{' '}
+      type ensures type-safe handling of union types that may contain{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        SideEffect
+      </code>{' '}
+      values. It provides a structured way to handle both value and effect
+      cases.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -552,7 +639,9 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
           Zero Runtime Cost
         </h3>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          Type helpers are compile-time only constructs that add no code to your final bundle, ensuring optimal performance while maintaining type safety.
+          Type helpers are compile-time only constructs that add no code to your
+          final bundle, ensuring optimal performance while maintaining type
+          safety.
         </p>
       </div>
 
@@ -561,7 +650,8 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
           Better IDE Support
         </h3>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          Explicit type annotations provide superior autocomplete, inline documentation, and error messages in your development environment.
+          Explicit type annotations provide superior autocomplete, inline
+          documentation, and error messages in your development environment.
         </p>
       </div>
 
@@ -570,7 +660,8 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
           Preserved Inference
         </h3>
         <p class="text-sm text-green-800 dark:text-green-200">
-          Type helpers ensure that TypeScript can track types through complex compositions, currying, and transformations without losing precision.
+          Type helpers ensure that TypeScript can track types through complex
+          compositions, currying, and transformations without losing precision.
         </p>
       </div>
 
@@ -579,7 +670,8 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
           Reusable Patterns
         </h3>
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          Document and standardize common patterns in your codebase by using explicit type helpers as contracts for your functions and utilities.
+          Document and standardize common patterns in your codebase by using
+          explicit type helpers as contracts for your functions and utilities.
         </p>
       </div>
     </div>
@@ -617,7 +709,8 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
           from
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Initialize pipelines with fixed values for cleaner functional composition.
+          Initialize pipelines with fixed values for cleaner functional
+          composition.
         </p>
       </div>
 

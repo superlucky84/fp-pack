@@ -7,7 +7,8 @@ export const AIAgentSkills_ko = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      AI 코딩 어시스턴트가 fp-pack 스타일의 함수형 코드를 자동으로 작성하도록 도와줍니다
+      AI 코딩 어시스턴트가 fp-pack 스타일의 함수형 코드를 자동으로 작성하도록
+      도와줍니다
     </p>
 
     <div class="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-lg border border-purple-200 dark:border-purple-800 mb-8">
@@ -15,7 +16,8 @@ export const AIAgentSkills_ko = () => (
         실험적 설계 (Experimental by Design)
       </h3>
       <p class="text-sm text-purple-800 dark:text-purple-300">
-        이 명세는 fp-pack을 AI 코딩 에이전트의 일급 행동 제약으로 어떻게 적용할 수 있는지 탐구합니다.
+        이 명세는 fp-pack을 AI 코딩 에이전트의 일급 행동 제약으로 어떻게 적용할
+        수 있는지 탐구합니다.
       </p>
     </div>
 
@@ -26,7 +28,9 @@ export const AIAgentSkills_ko = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack에는 AI 코딩 어시스턴트(Claude Code, GitHub Copilot, Cursor 등)가 자동으로 fp-pack 스타일의 함수형 코드를 작성하도록 돕는 AI 에이전트 스킬 패키지가 포함되어 있습니다.
+      fp-pack에는 AI 코딩 어시스턴트(Claude Code, GitHub Copilot, Cursor 등)가
+      자동으로 fp-pack 스타일의 함수형 코드를 작성하도록 돕는 AI 에이전트 스킬
+      패키지가 포함되어 있습니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -34,11 +38,28 @@ export const AIAgentSkills_ko = () => (
     </p>
 
     <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      <li>한 가지 규칙으로 파이프 선택: 비동기 단계가 있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 동기 단계가 실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는 <code class="text-sm">pipe</code></li>
-      <li>타입 추론을 위해 <code class="text-sm">pipe(data, ...)</code> 형태를 우선 사용</li>
-      <li>모든 파이프가 각 단계를 검사하고 정확한 effect 유니온을 유지함 (<code class="text-sm">*Strict</code> 변형은 deprecated 별칭)</li>
-      <li>예상되는 실패는 <code class="text-sm">SideEffect.of(...)</code>로 반환하고 <code class="text-sm">matchSideEffect</code>나 <code class="text-sm">runPipeResult</code>로 한 번만 처리</li>
-      <li>대용량 데이터셋에는 <code class="text-sm">stream/*</code> 함수 선호</li>
+      <li>
+        한 가지 규칙으로 파이프 선택: 비동기 단계가 있으면{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code>, 동기 단계가 실패할 수
+        있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는{' '}
+        <code class="text-sm">pipe</code>
+      </li>
+      <li>
+        타입 추론을 위해 <code class="text-sm">pipe(data, ...)</code> 형태를
+        우선 사용
+      </li>
+      <li>
+        모든 파이프가 각 단계를 검사하고 정확한 effect 유니온을 유지함 (
+        <code class="text-sm">*Strict</code> 변형은 deprecated 별칭)
+      </li>
+      <li>
+        예상되는 실패는 <code class="text-sm">SideEffect.of(...)</code>로
+        반환하고 <code class="text-sm">matchSideEffect</code>나{' '}
+        <code class="text-sm">runPipeResult</code>로 한 번만 처리
+      </li>
+      <li>
+        대용량 데이터셋에는 <code class="text-sm">stream/*</code> 함수 선호
+      </li>
       <li>fp-pack 유틸리티를 사용해 선언적이고 함수형인 코드 작성</li>
     </ul>
 
@@ -49,7 +70,8 @@ export const AIAgentSkills_ko = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      skills 폴더를 프로젝트의 <code class="text-sm">.claude/skills/</code> 디렉토리로 복사하세요:
+      skills 폴더를 프로젝트의 <code class="text-sm">.claude/skills/</code>{' '}
+      디렉토리로 복사하세요:
     </p>
 
     <CodeBlock
@@ -68,7 +90,10 @@ cp -R node_modules/fp-pack/dist/skills/fp-pack/* .claude/skills/fp-pack/`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      단일 파일만 허용하는 도구라면 <code class="text-sm">.claude/skills/fp-pack/SKILL.md</code>를 가리키거나, 해당 파일을 <code class="text-sm">.claude/skills/fp-pack.md</code>로 링크하세요.
+      단일 파일만 허용하는 도구라면{' '}
+      <code class="text-sm">.claude/skills/fp-pack/SKILL.md</code>를 가리키거나,
+      해당 파일을 <code class="text-sm">.claude/skills/fp-pack.md</code>로
+      링크하세요.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -78,7 +103,9 @@ cp -R node_modules/fp-pack/dist/skills/fp-pack/* .claude/skills/fp-pack/`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      Codex skill을 프로젝트의 <code class="text-sm">$CODEX_HOME/skills/</code> 디렉토리(기본값: <code class="text-sm">~/.codex/skills</code>)로 복사하세요:
+      Codex skill을 프로젝트의 <code class="text-sm">$CODEX_HOME/skills/</code>{' '}
+      디렉토리(기본값: <code class="text-sm">~/.codex/skills</code>)로
+      복사하세요:
     </p>
 
     <CodeBlock
@@ -99,7 +126,10 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      더 안정적인 동작을 위해 프로젝트 루트에 <code class="text-sm">CLAUDE.md</code> 파일을 생성하세요. 이렇게 하면 AI 에이전트가 코드를 작성하기 전에 fp-pack 스킬 패키지를 읽도록 보장할 수 있습니다.
+      더 안정적인 동작을 위해 프로젝트 루트에{' '}
+      <code class="text-sm">CLAUDE.md</code> 파일을 생성하세요. 이렇게 하면 AI
+      에이전트가 코드를 작성하기 전에 fp-pack 스킬 패키지를 읽도록 보장할 수
+      있습니다.
     </p>
 
     <CodeBlock
@@ -124,7 +154,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-6">
-      이 파일을 프로젝트 루트에 <code class="text-sm">CLAUDE.md</code>로 저장하세요. Claude Code는 모든 대화 시작 시 이 파일을 자동으로 읽습니다.
+      이 파일을 프로젝트 루트에 <code class="text-sm">CLAUDE.md</code>로
+      저장하세요. Claude Code는 모든 대화 시작 시 이 파일을 자동으로 읽습니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -134,7 +165,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      설정이 완료되면 AI 어시스턴트가 코드 작성을 도울 때 자동으로 fp-pack 코딩 패턴을 적용합니다.
+      설정이 완료되면 AI 어시스턴트가 코드 작성을 도울 때 자동으로 fp-pack 코딩
+      패턴을 적용합니다.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-8">
@@ -182,7 +214,12 @@ const results = processUsers(users);`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      설치 후 스킬 패키지는 <code class="text-sm">node_modules/fp-pack/dist/skills/fp-pack/</code>에 있습니다 (여기에는 <code class="text-sm">SKILL.md</code>, <code class="text-sm">examples/</code>, <code class="text-sm">reference/</code>, <code class="text-sm">constraints/</code>가 포함됩니다).
+      설치 후 스킬 패키지는{' '}
+      <code class="text-sm">node_modules/fp-pack/dist/skills/fp-pack/</code>에
+      있습니다 (여기에는 <code class="text-sm">SKILL.md</code>,{' '}
+      <code class="text-sm">examples/</code>,{' '}
+      <code class="text-sm">reference/</code>,{' '}
+      <code class="text-sm">constraints/</code>가 포함됩니다).
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -200,7 +237,10 @@ const results = processUsers(users);`}
 
     <div class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-lg border border-blue-200 dark:border-blue-800 mt-6">
       <p class="text-sm md:text-base text-blue-900 dark:text-blue-200 leading-relaxed">
-        <span class="font-medium">💡 팁:</span> 스킬 패키지를 설정한 후 "이 코드를 fp-pack으로 리팩토링해줘" 또는 "pipe와 map을 사용해서 이 함수를 작성해줘"와 같이 AI 어시스턴트에게 질문하면 자동으로 패턴을 적용해줍니다.
+        <span class="font-medium">💡 팁:</span> 스킬 패키지를 설정한 후 "이
+        코드를 fp-pack으로 리팩토링해줘" 또는 "pipe와 map을 사용해서 이 함수를
+        작성해줘"와 같이 AI 어시스턴트에게 질문하면 자동으로 패턴을
+        적용해줍니다.
       </p>
     </div>
   </div>

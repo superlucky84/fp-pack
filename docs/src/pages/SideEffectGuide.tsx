@@ -8,8 +8,13 @@ export const SideEffectGuide = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      Use SideEffect pipelines when you need early exits or explicit side-effect handling without wrapper ceremony.
-      These pipelines short-circuit as soon as a step returns a <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">SideEffect</code>.
+      Use SideEffect pipelines when you need early exits or explicit side-effect
+      handling without wrapper ceremony. These pipelines short-circuit as soon
+      as a step returns a{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        SideEffect
+      </code>
+      .
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -24,7 +29,12 @@ export const SideEffectGuide = () => (
         <li>Side effects that should happen once and halt the flow</li>
       </ul>
       <p class="text-sm text-green-700 dark:text-green-300 m-0">
-        <strong>Note:</strong> Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">SideEffect</code>; let unexpected ones propagate.
+        <strong>Note:</strong> Pipes do not catch exceptions. Catch the ones you
+        expect inside the step and return a{' '}
+        <code class="px-1 py-0.5 bg-green-100 dark:bg-green-900/40 rounded">
+          SideEffect
+        </code>
+        ; let unexpected ones propagate.
       </p>
     </div>
 
@@ -39,25 +49,56 @@ export const SideEffectGuide = () => (
         <li class="flex items-start">
           <span class="text-blue-500 mr-3 mt-1">▸</span>
           <div>
-            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">pipeSideEffect</code>: sync pipelines that stop at the first <code class="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">SideEffect</code>.
+            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+              pipeSideEffect
+            </code>
+            : sync pipelines that stop at the first{' '}
+            <code class="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">
+              SideEffect
+            </code>
+            .
           </div>
         </li>
         <li class="flex items-start">
           <span class="text-purple-500 mr-3 mt-1">▸</span>
           <div>
-            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">pipeAsyncSideEffect</code>: the same when any step is async (each step receives the awaited value).
+            <code class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+              pipeAsyncSideEffect
+            </code>
+            : the same when any step is async (each step receives the awaited
+            value).
           </div>
         </li>
       </ul>
       <p class="text-sm text-gray-600 dark:text-gray-400 mt-4 mb-0">
-        Both check every step and keep the precise union of effects (e.g. <code class="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">SideEffect&lt;'NOT_FOUND' | 'INVALID'&gt;</code>). The old <code class="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">*Strict</code> variants are deprecated aliases.
+        Both check every step and keep the precise union of effects (e.g.{' '}
+        <code class="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">
+          SideEffect&lt;'NOT_FOUND' | 'INVALID'&gt;
+        </code>
+        ). The old{' '}
+        <code class="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">
+          *Strict
+        </code>{' '}
+        variants are deprecated aliases.
       </p>
     </div>
 
     <div class="border-l-4 border-slate-500 bg-slate-50 dark:bg-slate-900/30 p-6 rounded-r-lg mb-10">
       <p class="text-sm md:text-base text-slate-800 dark:text-slate-200 m-0">
-        💡 <strong>Key concept:</strong> <code class="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded">SideEffect</code> is lazy. It stores a function and never executes it until you
-        explicitly call <code class="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded">runPipeResult</code> or invoke <code class="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded">effect.effect()</code>.
+        💡 <strong>Key concept:</strong>{' '}
+        <code class="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded">
+          SideEffect
+        </code>{' '}
+        is lazy. It stores a function and never executes it until you explicitly
+        call{' '}
+        <code class="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded">
+          runPipeResult
+        </code>{' '}
+        or invoke{' '}
+        <code class="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded">
+          effect.effect()
+        </code>
+        .
       </p>
     </div>
 
@@ -124,8 +165,12 @@ const result = await loadUser(123);`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      Always handle SideEffect results outside the pipeline. Pipeline results keep precise types; if you widen a result yourself to <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">SideEffect&lt;any&gt;</code>,
-      provide generics to recover a safe union.
+      Always handle SideEffect results outside the pipeline. Pipeline results
+      keep precise types; if you widen a result yourself to{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        SideEffect&lt;any&gt;
+      </code>
+      , provide generics to recover a safe union.
     </p>
 
     <CodeBlock
@@ -150,8 +195,12 @@ const message = matchSideEffect<User, string, string>(result, {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">isSideEffect</code> is a runtime guard and a TypeScript type guard. Use it at the
-      boundary (right after the pipeline) to branch safely. The effect union stays precise.
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        isSideEffect
+      </code>{' '}
+      is a runtime guard and a TypeScript type guard. Use it at the boundary
+      (right after the pipeline) to branch safely. The effect union stays
+      precise.
     </p>
 
     <CodeBlock
@@ -180,9 +229,26 @@ if (isSideEffect(result)) {
         💡 Effect types stay precise
       </p>
       <p class="text-sm md:text-base text-blue-800 dark:text-blue-200 m-0">
-        <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">pipeSideEffect</code>/<code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">pipeAsyncSideEffect</code> return the exact
-        union of effects, so after <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">isSideEffect</code>, <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">runPipeResult</code> returns that union
-        directly. Explicit generics (<code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">runPipeResult&lt;T, E&gt;</code>) are only needed for values you widened yourself.
+        <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">
+          pipeSideEffect
+        </code>
+        /
+        <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">
+          pipeAsyncSideEffect
+        </code>{' '}
+        return the exact union of effects, so after{' '}
+        <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">
+          isSideEffect
+        </code>
+        ,{' '}
+        <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">
+          runPipeResult
+        </code>{' '}
+        returns that union directly. Explicit generics (
+        <code class="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/40 rounded">
+          runPipeResult&lt;T, E&gt;
+        </code>
+        ) are only needed for values you widened yourself.
       </p>
     </div>
 
@@ -210,8 +276,11 @@ const result = pipeline(5);`}
         ⚠️ runPipeResult inside the pipeline is not allowed
       </p>
       <p class="text-sm md:text-base text-amber-800 dark:text-amber-200 m-0">
-        <code class="px-2 py-1 bg-amber-100 dark:bg-amber-900/40 rounded">runPipeResult</code> should only be called after the pipeline completes.
-        This keeps control flow predictable and preserves type inference.
+        <code class="px-2 py-1 bg-amber-100 dark:bg-amber-900/40 rounded">
+          runPipeResult
+        </code>{' '}
+        should only be called after the pipeline completes. This keeps control
+        flow predictable and preserves type inference.
       </p>
     </div>
   </div>

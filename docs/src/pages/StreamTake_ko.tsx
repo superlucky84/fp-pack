@@ -13,8 +13,10 @@ export const StreamTake_ko = () => (
 
     <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
-        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한 내용은{' '}
+        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는
+        TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
+        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
+        내용은{' '}
         <a
           href="/guide/type-usage"
           onClick={(e: Event) => {
@@ -50,8 +52,9 @@ export const StreamTake_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         take
       </strong>{' '}
-      는 이터러블에서 처음 <code class="text-sm">N</code>개 값을 산출한 후 즉시 중단하는 지연 이터레이터를 생성합니다.
-      이는 무한 또는 매우 큰 스트림에서 제한된 수의 아이템만 필요할 때 매우 중요합니다.
+      는 이터러블에서 처음 <code class="text-sm">N</code>개 값을 산출한 후 즉시
+      중단하는 지연 이터레이터를 생성합니다. 이는 무한 또는 매우 큰 스트림에서
+      제한된 수의 아이템만 필요할 때 매우 중요합니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -91,8 +94,11 @@ const firstTwo = pipe(
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: take */}
@@ -107,8 +113,9 @@ const values = toArray(async);`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      이 함수는 커리된 스타일과 직접 호출 스타일을 모두 지원하며, 동기 및 비동기 이터러블을 자동으로 처리합니다.
-      이터레이터는 지정된 개수를 산출한 후 즉시 중단되어 불필요한 계산을 방지합니다.
+      이 함수는 커리된 스타일과 직접 호출 스타일을 모두 지원하며, 동기 및 비동기
+      이터러블을 자동으로 처리합니다. 이터레이터는 지정된 개수를 산출한 후 즉시
+      중단되어 불필요한 계산을 방지합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -338,10 +345,19 @@ const result = await pipe(
     </p>
 
     <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>지연 평가:</strong> 필요한 만큼만 아이템을 처리합니다</li>
-      <li><strong>즉시 종료:</strong> 개수에 도달하는 즉시 반복을 중단합니다</li>
-      <li><strong>중간 배열 없음:</strong> 소비될 때까지 값을 구체화하지 않습니다</li>
-      <li><strong>무한 스트림 안전:</strong> 무한 시퀀스를 안전하게 제한할 수 있습니다</li>
+      <li>
+        <strong>지연 평가:</strong> 필요한 만큼만 아이템을 처리합니다
+      </li>
+      <li>
+        <strong>즉시 종료:</strong> 개수에 도달하는 즉시 반복을 중단합니다
+      </li>
+      <li>
+        <strong>중간 배열 없음:</strong> 소비될 때까지 값을 구체화하지 않습니다
+      </li>
+      <li>
+        <strong>무한 스트림 안전:</strong> 무한 시퀀스를 안전하게 제한할 수
+        있습니다
+      </li>
     </ul>
 
     <CodeBlock
@@ -370,10 +386,17 @@ const inefficientExample = Array.from({ length: 1000000 }, (_, i) => i)
         <span class="font-medium">💡 성능 팁</span>
         <br />
         <br />
-        필요한 최대 아이템 수를 알고 있다면 파이프라인에서 <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">take</code>를
-        가능한 한 일찍 배치하세요. 이렇게 하면 다운스트림 작업이 불필요한 데이터를 처리하는 것을 방지합니다.
-        하지만 가져오기 전에 필터링하거나 변환해야 한다면,{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">take</code>를 그러한 작업 후에 배치하세요.
+        필요한 최대 아이템 수를 알고 있다면 파이프라인에서{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          take
+        </code>
+        를 가능한 한 일찍 배치하세요. 이렇게 하면 다운스트림 작업이 불필요한
+        데이터를 처리하는 것을 방지합니다. 하지만 가져오기 전에 필터링하거나
+        변환해야 한다면,{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          take
+        </code>
+        를 그러한 작업 후에 배치하세요.
       </p>
     </div>
 
@@ -393,8 +416,13 @@ const inefficientExample = Array.from({ length: 1000000 }, (_, i) => i)
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

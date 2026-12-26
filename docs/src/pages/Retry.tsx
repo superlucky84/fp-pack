@@ -21,11 +21,16 @@ export const Retry = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         retry
       </strong>{' '}
-      executes an async function and automatically retries it if it fails (throws an error). After the maximum number of retries is exhausted, it throws the last error encountered.
+      executes an async function and automatically retries it if it fails
+      (throws an error). After the maximum number of retries is exhausted, it
+      throws the last error encountered.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      This is essential for handling transient failures in network requests, database operations, or any async operation that might temporarily fail but could succeed on retry. You can optionally specify a delay between retry attempts.
+      This is essential for handling transient failures in network requests,
+      database operations, or any async operation that might temporarily fail
+      but could succeed on retry. You can optionally specify a delay between
+      retry attempts.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -416,7 +421,9 @@ try {
         1. Resilience Against Transient Failures
       </h3>
       <p class="text-sm md:text-base text-blue-800 dark:text-blue-200">
-        Automatically handles temporary network issues, server hiccups, and other transient failures that are common in distributed systems. Makes your application more robust without manual retry logic.
+        Automatically handles temporary network issues, server hiccups, and
+        other transient failures that are common in distributed systems. Makes
+        your application more robust without manual retry logic.
       </p>
     </div>
 
@@ -425,7 +432,9 @@ try {
         2. Simple API
       </h3>
       <p class="text-sm md:text-base text-purple-800 dark:text-purple-200">
-        Clean, declarative syntax that's easy to understand. Just specify how many retries and optional delay - no need to write complex retry loops or error handling logic.
+        Clean, declarative syntax that's easy to understand. Just specify how
+        many retries and optional delay - no need to write complex retry loops
+        or error handling logic.
       </p>
     </div>
 
@@ -434,7 +443,9 @@ try {
         3. Configurable Delays
       </h3>
       <p class="text-sm md:text-base text-green-800 dark:text-green-200">
-        Optional delay between retries prevents overwhelming a struggling service. Gives the remote system time to recover before the next attempt.
+        Optional delay between retries prevents overwhelming a struggling
+        service. Gives the remote system time to recover before the next
+        attempt.
       </p>
     </div>
 
@@ -443,7 +454,9 @@ try {
         4. Predictable Error Handling
       </h3>
       <p class="text-sm md:text-base text-orange-800 dark:text-orange-200">
-        After all retries are exhausted, throws the last error - making it easy to catch and handle failures in a consistent way. You always know what to expect.
+        After all retries are exhausted, throws the last error - making it easy
+        to catch and handle failures in a consistent way. You always know what
+        to expect.
       </p>
     </div>
 
@@ -497,22 +510,28 @@ try {
       </h3>
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>
-          <strong>Loop Through Attempts:</strong> Tries the function up to <code>times</code> times
+          <strong>Loop Through Attempts:</strong> Tries the function up to{' '}
+          <code>times</code> times
         </li>
         <li>
-          <strong>Execute Function:</strong> On each attempt, calls the provided async function
+          <strong>Execute Function:</strong> On each attempt, calls the provided
+          async function
         </li>
         <li>
-          <strong>Success Case:</strong> If the function succeeds, returns the result immediately
+          <strong>Success Case:</strong> If the function succeeds, returns the
+          result immediately
         </li>
         <li>
-          <strong>Failure Case:</strong> If the function throws, catches the error and saves it
+          <strong>Failure Case:</strong> If the function throws, catches the
+          error and saves it
         </li>
         <li>
-          <strong>Retry Logic:</strong> If not the last attempt, waits for <code>delayMs</code> (if specified) then retries
+          <strong>Retry Logic:</strong> If not the last attempt, waits for{' '}
+          <code>delayMs</code> (if specified) then retries
         </li>
         <li>
-          <strong>Final Failure:</strong> If all attempts fail, throws the last error encountered
+          <strong>Final Failure:</strong> If all attempts fail, throws the last
+          error encountered
         </li>
       </ol>
     </div>
@@ -524,7 +543,8 @@ try {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">retry</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">retry</code> on GitHub to
+      see how it works internally.
     </p>
 
     <a
@@ -533,8 +553,13 @@ try {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>

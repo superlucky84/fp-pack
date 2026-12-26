@@ -21,13 +21,16 @@ export const DebounceLeadingTrailing_ko = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         debounceLeadingTrailing
       </strong>{' '}
-      은{' '}
-      <strong class="font-semibold">debounceLeading</strong>과{' '}
-      <strong class="font-semibold">debounce</strong>의 장점을 결합한 함수입니다. 첫 호출을 즉시 실행하여 즉각적인 피드백을 제공하고, 연속 호출이 끝난 후 마지막 값으로 한 번 더 실행합니다.
+      은 <strong class="font-semibold">debounceLeading</strong>과{' '}
+      <strong class="font-semibold">debounce</strong>의 장점을 결합한
+      함수입니다. 첫 호출을 즉시 실행하여 즉각적인 피드백을 제공하고, 연속
+      호출이 끝난 후 마지막 값으로 한 번 더 실행합니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      이 패턴은 <strong>즉각적인 사용자 피드백</strong>(예: 로딩 인디케이터 시작)과 <strong>최종 상태 동기화</strong>(예: 최종 검색 쿼리 실행)가 모두 필요한 경우에 이상적입니다.
+      이 패턴은 <strong>즉각적인 사용자 피드백</strong>(예: 로딩 인디케이터
+      시작)과 <strong>최종 상태 동기화</strong>(예: 최종 검색 쿼리 실행)가 모두
+      필요한 경우에 이상적입니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -154,7 +157,8 @@ sliderInput.addEventListener('input', (e) => {
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      사용자가 입력을 시작하면 즉시 미리보기를 표시하고, 일시 정지하면 초안 저장:
+      사용자가 입력을 시작하면 즉시 미리보기를 표시하고, 일시 정지하면 초안
+      저장:
     </p>
 
     <CodeBlock
@@ -339,7 +343,9 @@ window.addEventListener('resize', handleResize);
         1. 양쪽의 장점
       </h3>
       <p class="text-sm md:text-base text-blue-800 dark:text-blue-200">
-        즉각적인 피드백(leading edge)과 최종 상태 동기화(trailing edge)를 결합합니다. 사용자는 즉각적인 응답을 받으면서, 최종 상태가 정확하게 유지됩니다.
+        즉각적인 피드백(leading edge)과 최종 상태 동기화(trailing edge)를
+        결합합니다. 사용자는 즉각적인 응답을 받으면서, 최종 상태가 정확하게
+        유지됩니다.
       </p>
     </div>
 
@@ -348,7 +354,9 @@ window.addEventListener('resize', handleResize);
         2. 성능 최적화
       </h3>
       <p class="text-sm md:text-base text-purple-800 dark:text-purple-200">
-        비용이 많이 드는 작업(API 호출, 데이터베이스 저장)을 단 두 번으로 줄입니다: 시작 시 한 번, 끝날 때 한 번. 중간의 모든 호출은 무시되어 리소스를 절약하면서도 반응성을 유지합니다.
+        비용이 많이 드는 작업(API 호출, 데이터베이스 저장)을 단 두 번으로
+        줄입니다: 시작 시 한 번, 끝날 때 한 번. 중간의 모든 호출은 무시되어
+        리소스를 절약하면서도 반응성을 유지합니다.
       </p>
     </div>
 
@@ -357,7 +365,8 @@ window.addEventListener('resize', handleResize);
         3. 향상된 사용자 경험
       </h3>
       <p class="text-sm md:text-base text-green-800 dark:text-green-200">
-        사용자는 작업을 시작할 때 즉각적인 피드백을 보고, 시스템은 정확한 결과로 마무리합니다. 이 패턴은 자연스럽고 반응적으로 느껴집니다.
+        사용자는 작업을 시작할 때 즉각적인 피드백을 보고, 시스템은 정확한 결과로
+        마무리합니다. 이 패턴은 자연스럽고 반응적으로 느껴집니다.
       </p>
     </div>
 
@@ -366,7 +375,9 @@ window.addEventListener('resize', handleResize);
         4. 상태 관리 단순화
       </h3>
       <p class="text-sm md:text-base text-orange-800 dark:text-orange-200">
-        복잡한 상태 추적 없이 빠른 사용자 상호작용에서 "시작"과 "종료" 이벤트를 쉽게 처리할 수 있습니다. 이 패턴은 로딩 상태, 진행 인디케이터, 최종 동기화를 자연스럽게 처리합니다.
+        복잡한 상태 추적 없이 빠른 사용자 상호작용에서 "시작"과 "종료" 이벤트를
+        쉽게 처리할 수 있습니다. 이 패턴은 로딩 상태, 진행 인디케이터, 최종
+        동기화를 자연스럽게 처리합니다.
       </p>
     </div>
 
@@ -417,19 +428,22 @@ window.addEventListener('resize', handleResize);
       </h3>
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>
-          <strong>첫 호출 감지:</strong> <code>isFirstCall</code> 플래그를 사용하여 버스트의 첫 호출인지 추적
+          <strong>첫 호출 감지:</strong> <code>isFirstCall</code> 플래그를
+          사용하여 버스트의 첫 호출인지 추적
         </li>
         <li>
           <strong>즉시 실행:</strong> 첫 호출이면 함수를 즉시 실행
         </li>
         <li>
-          <strong>타임아웃 리셋:</strong> 기존 타임아웃을 제거하여 대기 시간 재시작
+          <strong>타임아웃 리셋:</strong> 기존 타임아웃을 제거하여 대기 시간
+          재시작
         </li>
         <li>
           <strong>Trailing 실행:</strong> 마지막 인자로 실행할 새 타임아웃 설정
         </li>
         <li>
-          <strong>상태 리셋:</strong> trailing 실행 후 다음 버스트를 위해 플래그 리셋
+          <strong>상태 리셋:</strong> trailing 실행 후 다음 버스트를 위해 플래그
+          리셋
         </li>
       </ol>
     </div>
@@ -441,7 +455,8 @@ window.addEventListener('resize', handleResize);
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">debounceLeadingTrailing</code>의 내부 구현을 GitHub에서 확인하세요.
+      <code class="text-sm">debounceLeadingTrailing</code>의 내부 구현을
+      GitHub에서 확인하세요.
     </p>
 
     <a
@@ -450,8 +465,13 @@ window.addEventListener('resize', handleResize);
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

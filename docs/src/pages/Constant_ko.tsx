@@ -21,16 +21,17 @@ export const Constant_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         constant
       </strong>{' '}
-      는 받은 인자와 관계없이 (또는 인자를 받지 않더라도) 항상 같은 값을 반환하는 함수를 생성합니다.
+      는 받은 인자와 관계없이 (또는 인자를 받지 않더라도) 항상 같은 값을
+      반환하는 함수를 생성합니다.
       <br />
-      <br />
-      이 간단한 유틸리티는 함수형 프로그래밍에서 <strong>기본값 제공</strong>,{' '}
-      <strong>함수 인자 무시</strong>, 그리고 <strong>플레이스홀더 함수 생성</strong>에
-      놀랍도록 유용합니다.
+      <br />이 간단한 유틸리티는 함수형 프로그래밍에서{' '}
+      <strong>기본값 제공</strong>, <strong>함수 인자 무시</strong>, 그리고{' '}
+      <strong>플레이스홀더 함수 생성</strong>에 놀랍도록 유용합니다.
       <br />
       <br />
       일부 함수형 프로그래밍 라이브러리에서는{' '}
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">always</code>라고도 불립니다.
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">always</code>
+      라고도 불립니다.
     </p>
 
     <CodeBlock
@@ -64,7 +65,8 @@ alwaysHello();      // "hello"`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      반환된 함수는 모든 인자를 무시하고 항상 참조 동일성이 보존된 같은 값을 반환합니다.
+      반환된 함수는 모든 인자를 무시하고 항상 참조 동일성이 보존된 같은 값을
+      반환합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -365,9 +367,14 @@ const mockService: DataService = {
           1. 의도의 명확성
         </h4>
         <p class="text-sm text-pink-800 dark:text-pink-200">
-          <code class="px-1 py-0.5 bg-pink-200 dark:bg-pink-800 rounded text-xs">constant(value)</code>를 사용하면
-          람다인 <code class="px-1 py-0.5 bg-pink-200 dark:bg-pink-800 rounded text-xs">() =&gt; value</code>보다
-          "항상 같은 값을 반환한다"는 것을 더 명확하게 전달합니다.
+          <code class="px-1 py-0.5 bg-pink-200 dark:bg-pink-800 rounded text-xs">
+            constant(value)
+          </code>
+          를 사용하면 람다인{' '}
+          <code class="px-1 py-0.5 bg-pink-200 dark:bg-pink-800 rounded text-xs">
+            () =&gt; value
+          </code>
+          보다 "항상 같은 값을 반환한다"는 것을 더 명확하게 전달합니다.
         </p>
       </div>
 
@@ -376,7 +383,8 @@ const mockService: DataService = {
           2. 타입 안정성
         </h4>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          수동으로 작성한 함수보다 더 나은 타입 추론을 제공하며, 특히 복잡한 타입에서 그렇습니다.
+          수동으로 작성한 함수보다 더 나은 타입 추론을 제공하며, 특히 복잡한
+          타입에서 그렇습니다.
         </p>
       </div>
 
@@ -394,7 +402,8 @@ const mockService: DataService = {
           4. 참조 안정성
         </h4>
         <p class="text-sm text-green-800 dark:text-green-200">
-          매번 같은 값 인스턴스가 반환되므로 React deps 배열 및 동등성 검사에 유용합니다.
+          매번 같은 값 인스턴스가 반환되므로 React deps 배열 및 동등성 검사에
+          유용합니다.
         </p>
       </div>
     </div>
@@ -477,8 +486,13 @@ fn(100);    // 100`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

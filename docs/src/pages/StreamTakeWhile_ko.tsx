@@ -21,8 +21,10 @@ export const StreamTakeWhile_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         takeWhile
       </strong>{' '}
-      는 조건 함수가 <code class="text-sm">true</code>를 반환하는 동안 이터러블에서 값을 산출하는 지연 이터레이터를 생성합니다.
-      조건이 <code class="text-sm">false</code>를 반환하는 순간, 반복이 즉시 중단되며 더 이상의 값은 확인되지 않습니다.
+      는 조건 함수가 <code class="text-sm">true</code>를 반환하는 동안
+      이터러블에서 값을 산출하는 지연 이터레이터를 생성합니다. 조건이{' '}
+      <code class="text-sm">false</code>를 반환하는 순간, 반복이 즉시 중단되며
+      더 이상의 값은 확인되지 않습니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -62,8 +64,11 @@ const stopEarly = pipe(
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: takeWhile */}
@@ -78,8 +83,9 @@ const awaited = pipe([1, 2, 3], toAsync, takeWhile(async n => n < 3), toArray);`
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      이 함수는 커리된 스타일과 직접 호출 스타일을 모두 지원합니다. 조건은 동기 또는 비동기일 수 있습니다.
-      첫 번째 <code class="text-sm">false</code> 결과에서 반복이 즉시 중단되어 불필요한 평가를 방지합니다.
+      이 함수는 커리된 스타일과 직접 호출 스타일을 모두 지원합니다. 조건은 동기
+      또는 비동기일 수 있습니다. 첫 번째 <code class="text-sm">false</code>{' '}
+      결과에서 반복이 즉시 중단되어 불필요한 평가를 방지합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -116,10 +122,18 @@ toArray(filter((n: number) => n < 4, data));
         <span class="font-medium">💡 핵심 차이점</span>
         <br />
         <br />
-        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">takeWhile</code>은 첫 false 값에서
-        반복을 중단하는 반면, <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">filter</code>는{' '}
-        모든 값을 계속 확인합니다. 데이터가 정렬되어 있고 조기 종료를 원할 때{' '}
-        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">takeWhile</code>을 사용하세요.
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          takeWhile
+        </code>
+        은 첫 false 값에서 반복을 중단하는 반면,{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          filter
+        </code>
+        는 모든 값을 계속 확인합니다. 데이터가 정렬되어 있고 조기 종료를 원할 때{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          takeWhile
+        </code>
+        을 사용하세요.
       </p>
     </div>
 
@@ -403,10 +417,19 @@ const firstGroup = pipe(
     </p>
 
     <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>지연 평가:</strong> 조건이 실패할 때까지만 아이템을 처리합니다</li>
-      <li><strong>즉시 종료:</strong> 첫 false 조건 결과에서 중단합니다</li>
-      <li><strong>후처리 없음:</strong> 중단 후 남은 아이템을 확인하지 않습니다</li>
-      <li><strong>정렬된 데이터에 이상적:</strong> 조건에 명확한 경계가 있을 때 가장 효율적입니다</li>
+      <li>
+        <strong>지연 평가:</strong> 조건이 실패할 때까지만 아이템을 처리합니다
+      </li>
+      <li>
+        <strong>즉시 종료:</strong> 첫 false 조건 결과에서 중단합니다
+      </li>
+      <li>
+        <strong>후처리 없음:</strong> 중단 후 남은 아이템을 확인하지 않습니다
+      </li>
+      <li>
+        <strong>정렬된 데이터에 이상적:</strong> 조건에 명확한 경계가 있을 때
+        가장 효율적입니다
+      </li>
     </ul>
 
     <CodeBlock
@@ -437,9 +460,16 @@ const filterResult = pipe(
         <span class="font-medium">💡 성능 팁</span>
         <br />
         <br />
-        데이터가 정렬되어 있고 경계 조건이 있을 때 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">takeWhile</code>을
-        사용하세요. 모든 아이템을 확인해야 하는 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">filter</code>와 달리
-        즉시 반복을 중단합니다. 이는 대용량 데이터셋에서 엄청난 성능 향상을 제공할 수 있습니다.
+        데이터가 정렬되어 있고 경계 조건이 있을 때{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          takeWhile
+        </code>
+        을 사용하세요. 모든 아이템을 확인해야 하는{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          filter
+        </code>
+        와 달리 즉시 반복을 중단합니다. 이는 대용량 데이터셋에서 엄청난 성능
+        향상을 제공할 수 있습니다.
       </p>
     </div>
 
@@ -450,7 +480,8 @@ const filterResult = pipe(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">takeWhile</code>의 내부 구현을 GitHub에서 확인하세요.
+      <code class="text-sm">takeWhile</code>의 내부 구현을 GitHub에서
+      확인하세요.
     </p>
 
     <a
@@ -459,8 +490,13 @@ const filterResult = pipe(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

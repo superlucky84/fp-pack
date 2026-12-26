@@ -13,8 +13,10 @@ export const StreamZip_ko = () => (
 
     <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
-        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한 내용은{' '}
+        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는
+        TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
+        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
+        내용은{' '}
         <a
           href="/guide/type-usage"
           onClick={(e: Event) => {
@@ -50,7 +52,10 @@ export const StreamZip_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         zip
       </strong>{' '}
-      은 두 이터러블을 요소별로 결합하여 튜플 <code class="text-sm">[A, B]</code>로 만듭니다. 두 소스를 병렬로 처리하며 짧은 이터러블이 소진되면 중지됩니다. 이 함수는 지연 평가를 사용하므로 필요할 때만 쌍이 생성됩니다.
+      은 두 이터러블을 요소별로 결합하여 튜플{' '}
+      <code class="text-sm">[A, B]</code>로 만듭니다. 두 소스를 병렬로 처리하며
+      짧은 이터러블이 소진되면 중지됩니다. 이 함수는 지연 평가를 사용하므로
+      필요할 때만 쌍이 생성됩니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
@@ -83,8 +88,11 @@ const pairs = toArray(zip(ages, names));
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: zip */}
@@ -98,19 +106,26 @@ const async = pipe([1, 2, 3], toAsync, zip(['a', 'b']), toArray);`}
     />
 
     <div class="mt-6 space-y-3 text-sm md:text-base text-gray-700 dark:text-gray-300">
-      <p><strong>매개변수:</strong></p>
+      <p>
+        <strong>매개변수:</strong>
+      </p>
       <ul class="list-disc list-inside space-y-2 ml-4">
         <li>
-          <code class="text-sm">other: Iterable&lt;B&gt;</code> - 결합할 두 번째 이터러블 (튜플의 두 번째 요소 제공)
+          <code class="text-sm">other: Iterable&lt;B&gt;</code> - 결합할 두 번째
+          이터러블 (튜플의 두 번째 요소 제공)
         </li>
         <li>
-          <code class="text-sm">iterable: Iterable&lt;A&gt;</code> - 첫 번째 이터러블 (튜플의 첫 번째 요소 제공)
+          <code class="text-sm">iterable: Iterable&lt;A&gt;</code> - 첫 번째
+          이터러블 (튜플의 첫 번째 요소 제공)
         </li>
       </ul>
-      <p><strong>반환값:</strong></p>
+      <p>
+        <strong>반환값:</strong>
+      </p>
       <ul class="list-disc list-inside space-y-2 ml-4">
         <li>
-          <code class="text-sm">IterableIterator&lt;[A, B]&gt;</code> - 두 이터러블의 요소를 결합한 튜플을 산출하는 이터레이터
+          <code class="text-sm">IterableIterator&lt;[A, B]&gt;</code> - 두
+          이터러블의 요소를 결합한 튜플을 산출하는 이터레이터
         </li>
         <li>
           둘 중 하나의 이터러블이 소진되면 중지 (짧은 이터러블의 길이 사용)
@@ -167,7 +182,8 @@ toArray(zip(set2, set1));
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      열거를 위해 요소에 인덱스 추가 (Python의 <code class="text-sm">enumerate</code>와 유사):
+      열거를 위해 요소에 인덱스 추가 (Python의{' '}
+      <code class="text-sm">enumerate</code>와 유사):
     </p>
 
     <CodeBlock
@@ -463,7 +479,8 @@ const result = await pipeAsync(
         💡 지연 평가의 장점
       </p>
       <p class="text-sm md:text-base text-green-800 dark:text-green-200 mb-3">
-        <code class="text-sm">zip</code>은 지연 평가를 사용합니다 - 쌍은 소비될 때만 생성됩니다. 대용량 또는 무한 이터러블에 메모리 효율적입니다.
+        <code class="text-sm">zip</code>은 지연 평가를 사용합니다 - 쌍은 소비될
+        때만 생성됩니다. 대용량 또는 무한 이터러블에 메모리 효율적입니다.
       </p>
       <CodeBlock
         language="typescript"
@@ -492,10 +509,21 @@ const sample = pipe(
     </div>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>짧은 이터러블에서 중지:</strong> 오류 없이 길이 불일치를 자동 처리</li>
-      <li><strong>조합을 위한 커링:</strong> 파이프 체인에 완벽 - <code class="text-sm">pipe(data, zip(labels), ...)</code></li>
-      <li><strong>제너레이터와 작동:</strong> 무한 또는 지연 시퀀스를 효율적으로 zip 가능</li>
-      <li><strong>비동기 지원:</strong> Promise와 비동기 이터러블을 자동으로 처리</li>
+      <li>
+        <strong>짧은 이터러블에서 중지:</strong> 오류 없이 길이 불일치를 자동
+        처리
+      </li>
+      <li>
+        <strong>조합을 위한 커링:</strong> 파이프 체인에 완벽 -{' '}
+        <code class="text-sm">pipe(data, zip(labels), ...)</code>
+      </li>
+      <li>
+        <strong>제너레이터와 작동:</strong> 무한 또는 지연 시퀀스를 효율적으로
+        zip 가능
+      </li>
+      <li>
+        <strong>비동기 지원:</strong> Promise와 비동기 이터러블을 자동으로 처리
+      </li>
     </ul>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -514,8 +542,13 @@ const sample = pipe(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

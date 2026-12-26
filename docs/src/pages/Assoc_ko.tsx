@@ -13,8 +13,10 @@ export const Assoc_ko = () => (
 
     <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
-        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한 내용은{' '}
+        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는
+        TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
+        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
+        내용은{' '}
         <a
           href="/guide/type-usage"
           onClick={(e: Event) => {
@@ -50,16 +52,18 @@ export const Assoc_ko = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         assoc
       </strong>{' '}
-      는 객체나 배열의 얕은 복사본을 생성하고 단일 속성이나 요소를 업데이트합니다.
-      원본 데이터 구조를 절대 변경하지 않아, React, Redux 및 함수형 프로그래밍에서 일반적으로 사용되는
-      불변 업데이트 패턴에 완벽합니다.
+      는 객체나 배열의 얕은 복사본을 생성하고 단일 속성이나 요소를
+      업데이트합니다. 원본 데이터 구조를 절대 변경하지 않아, React, Redux 및
+      함수형 프로그래밍에서 일반적으로 사용되는 불변 업데이트 패턴에 완벽합니다.
       <br />
       <br />
-      이는 <strong>불변 상태 업데이트</strong>, <strong>함수형 데이터 변환</strong>,
-      <strong>Redux 리듀서</strong>, 그리고 <strong>React 상태 관리</strong>에 유용합니다.
+      이는 <strong>불변 상태 업데이트</strong>,{' '}
+      <strong>함수형 데이터 변환</strong>,<strong>Redux 리듀서</strong>, 그리고{' '}
+      <strong>React 상태 관리</strong>에 유용합니다.
       <br />
       <br />
-      "이 객체/배열의 하나의 속성만 변경된 새 버전을 만들어라"는 의미로 생각하면 됩니다.
+      "이 객체/배열의 하나의 속성만 변경된 새 버전을 만들어라"는 의미로 생각하면
+      됩니다.
     </p>
 
     <CodeBlock
@@ -593,7 +597,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           1. 불변성 보장
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          원본 데이터를 절대 변경하지 않아 예상치 못한 부작용으로 인한 버그를 방지하고 상태 변경을 예측 가능하게 만듭니다.
+          원본 데이터를 절대 변경하지 않아 예상치 못한 부작용으로 인한 버그를
+          방지하고 상태 변경을 예측 가능하게 만듭니다.
         </p>
       </div>
 
@@ -602,7 +607,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           2. 타입 안전성
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          완전한 TypeScript 지원으로 속성에 잘못된 타입을 실수로 할당할 수 없습니다.
+          완전한 TypeScript 지원으로 속성에 잘못된 타입을 실수로 할당할 수
+          없습니다.
         </p>
       </div>
 
@@ -611,7 +617,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           3. 객체와 배열 모두 지원
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          단일 함수가 객체 속성과 배열 요소를 모두 처리하여 인지 부하를 줄입니다.
+          단일 함수가 객체 속성과 배열 요소를 모두 처리하여 인지 부하를
+          줄입니다.
         </p>
       </div>
 
@@ -620,7 +627,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           4. 함수형 프로그래밍 패턴
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          깔끔한 함수형 업데이트 패턴을 가능하게 하며, Redux 리듀서와 React 상태 관리에 완벽합니다.
+          깔끔한 함수형 업데이트 패턴을 가능하게 하며, Redux 리듀서와 React 상태
+          관리에 완벽합니다.
         </p>
       </div>
 
@@ -629,7 +637,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           5. 조합 가능
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          여러 assoc 호출을 쉽게 체이닝하거나 pipe와 함께 사용하여 복잡한 변환을 수행할 수 있습니다.
+          여러 assoc 호출을 쉽게 체이닝하거나 pipe와 함께 사용하여 복잡한 변환을
+          수행할 수 있습니다.
         </p>
       </div>
     </div>
@@ -670,8 +679,14 @@ const updated = updateProduct('price', 799, product); // ✓ OK
       </p>
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>키, 값, 그리고 업데이트할 객체/배열을 받습니다</li>
-        <li>배열의 경우: slice()를 사용하여 얕은 복사본을 생성하고 인덱스를 업데이트합니다</li>
-        <li>객체의 경우: 스프레드 연산자를 사용하여 속성이 업데이트된 얕은 복사본을 생성합니다</li>
+        <li>
+          배열의 경우: slice()를 사용하여 얕은 복사본을 생성하고 인덱스를
+          업데이트합니다
+        </li>
+        <li>
+          객체의 경우: 스프레드 연산자를 사용하여 속성이 업데이트된 얕은
+          복사본을 생성합니다
+        </li>
         <li>원본을 변경하지 않고 새 데이터 구조를 반환합니다</li>
         <li>TypeScript 타입이 전반적으로 타입 안전성을 보장합니다</li>
       </ol>

@@ -21,15 +21,19 @@ export const Debounce = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         debounce
       </strong>{' '}
-      creates a debounced version of a function that delays its execution until after a specified wait time
-      has elapsed since the last time it was called. Only the last call during the wait period will be executed.
+      creates a debounced version of a function that delays its execution until
+      after a specified wait time has elapsed since the last time it was called.
+      Only the last call during the wait period will be executed.
       <br />
       <br />
-      This is useful for <strong>search input optimization</strong>, <strong>auto-save functionality</strong>,
-      <strong>resize/scroll event handling</strong>, and <strong>API call rate limiting</strong>.
+      This is useful for <strong>search input optimization</strong>,{' '}
+      <strong>auto-save functionality</strong>,
+      <strong>resize/scroll event handling</strong>, and{' '}
+      <strong>API call rate limiting</strong>.
       <br />
       <br />
-      Think of it as "wait until the user stops typing before executing this action."
+      Think of it as "wait until the user stops typing before executing this
+      action."
     </p>
 
     <CodeBlock
@@ -442,7 +446,8 @@ function renderPreview(preview: MarkdownPreview) {
           1. Performance Optimization
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Reduce the number of expensive operations by waiting until rapid events settle down.
+          Reduce the number of expensive operations by waiting until rapid
+          events settle down.
         </p>
       </div>
 
@@ -451,7 +456,8 @@ function renderPreview(preview: MarkdownPreview) {
           2. API Rate Limiting
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Prevent excessive API calls during rapid user input by waiting for a pause before making requests.
+          Prevent excessive API calls during rapid user input by waiting for a
+          pause before making requests.
         </p>
       </div>
 
@@ -460,7 +466,8 @@ function renderPreview(preview: MarkdownPreview) {
           3. Better User Experience
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Avoid jarring UI updates and provide smoother, more intentional responses to user actions.
+          Avoid jarring UI updates and provide smoother, more intentional
+          responses to user actions.
         </p>
       </div>
 
@@ -469,7 +476,8 @@ function renderPreview(preview: MarkdownPreview) {
           4. Resource Conservation
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Save CPU, memory, and network resources by executing only the final, meaningful action.
+          Save CPU, memory, and network resources by executing only the final,
+          meaningful action.
         </p>
       </div>
     </div>
@@ -511,7 +519,9 @@ function renderPreview(preview: MarkdownPreview) {
         <li>Takes a function and a wait time in milliseconds</li>
         <li>Returns a new function that manages timeout state</li>
         <li>Each call clears the previous timeout (if any)</li>
-        <li>Sets a new timeout to execute the function after the wait period</li>
+        <li>
+          Sets a new timeout to execute the function after the wait period
+        </li>
         <li>Only the last call within the wait period actually executes</li>
         <li>Preserves function arguments using rest parameters</li>
       </ol>
@@ -524,7 +534,8 @@ function renderPreview(preview: MarkdownPreview) {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">debounce</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">debounce</code> on GitHub
+      to see how it works internally.
     </p>
 
     <a
@@ -533,8 +544,13 @@ function renderPreview(preview: MarkdownPreview) {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>
@@ -558,7 +574,8 @@ function renderPreview(preview: MarkdownPreview) {
           throttle →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          Execute at most once per interval - complementary rate limiting pattern.
+          Execute at most once per interval - complementary rate limiting
+          pattern.
         </p>
       </a>
 

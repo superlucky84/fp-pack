@@ -16,9 +16,19 @@ export const Home = () => (
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
-    <a href="#/playground" onClick={(event: Event) => { event.preventDefault(); navigateTo('/playground'); }} class="block p-6 mb-8 bg-green-50 border border-green-200 rounded-xl text-green-900">
+    <a
+      href="#/playground"
+      onClick={(event: Event) => {
+        event.preventDefault();
+        navigateTo('/playground');
+      }}
+      class="block p-6 mb-8 bg-green-50 border border-green-200 rounded-xl text-green-900"
+    >
       <strong>Get hands-on with fp-pack →</strong>
-      <p class="text-sm mt-2">From the curry bar to the type laboratory. Change inputs and inspect actual results and type inference in six interactive experiments.</p>
+      <p class="text-sm mt-2">
+        From the curry bar to the type laboratory. Change inputs and inspect
+        actual results and type inference in six interactive experiments.
+      </p>
     </a>
 
     <h2 class="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -30,35 +40,57 @@ export const Home = () => (
         <span class="text-blue-500 font-bold mr-3 text-2xl">🔄</span>
         <div>
           <strong class="text-lg">Pipe-First Composition</strong>
-          <p class="mt-1">Clean, left-to-right data transformations. If you know functions, pipes, and currying, you can use it immediately.</p>
+          <p class="mt-1">
+            Clean, left-to-right data transformations. If you know functions,
+            pipes, and currying, you can use it immediately.
+          </p>
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-purple-500 font-bold mr-3 text-2xl">⚡</span>
         <div>
           <strong class="text-lg">SideEffect Pattern</strong>
-          <p class="mt-1">Handle errors and side effects declaratively in SideEffect-aware pipelines. Use <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code> to short-circuit on <code class="text-sm">SideEffect</code> without breaking composition. Focus on business logic, not error plumbing. Effect types stay precise: you get the exact union of everything that can short-circuit.</p>
+          <p class="mt-1">
+            Handle errors and side effects declaratively in SideEffect-aware
+            pipelines. Use <code class="text-sm">pipeSideEffect</code> /{' '}
+            <code class="text-sm">pipeAsyncSideEffect</code> to short-circuit on{' '}
+            <code class="text-sm">SideEffect</code> without breaking
+            composition. Focus on business logic, not error plumbing. Effect
+            types stay precise: you get the exact union of everything that can
+            short-circuit.
+          </p>
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-orange-500 font-bold mr-3 text-2xl">🔀</span>
         <div>
           <strong class="text-lg">Async First-Class</strong>
-          <p class="mt-1"><code class="text-sm">pipeAsyncSideEffect</code> takes sync and async functions in the same pipeline. Each step receives the awaited value of the one before it.</p>
+          <p class="mt-1">
+            <code class="text-sm">pipeAsyncSideEffect</code> takes sync and
+            async functions in the same pipeline. Each step receives the awaited
+            value of the one before it.
+          </p>
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-pink-500 font-bold mr-3 text-2xl">🎯</span>
         <div>
           <strong class="text-lg">Curried by Design</strong>
-          <p class="mt-1">All multi-argument utility functions are curried or behave like curried functions, enabling partial application and point-free style for elegant composition in pipes.</p>
+          <p class="mt-1">
+            All multi-argument utility functions are curried or behave like
+            curried functions, enabling partial application and point-free style
+            for elegant composition in pipes.
+          </p>
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-gray-500 font-bold mr-3 text-2xl">📦</span>
         <div>
           <strong class="text-lg">Stream Processing</strong>
-          <p class="mt-1">Lazy evaluation with <code class="text-sm">stream/*</code> functions for working with large datasets.</p>
+          <p class="mt-1">
+            Lazy evaluation with <code class="text-sm">stream/*</code> functions
+            for working with large datasets.
+          </p>
         </div>
       </li>
     </ul>
@@ -73,25 +105,32 @@ export const Home = () => (
       <li class="flex items-start">
         <span class="text-blue-500 font-bold mr-3">🎯</span>
         <div>
-          <strong>Practical & Real-World</strong> - Solutions for everyday async operations, data pipelines, and error handling that actually ship
+          <strong>Practical & Real-World</strong> - Solutions for everyday async
+          operations, data pipelines, and error handling that actually ship
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-blue-500 font-bold mr-3">🧩</span>
         <div>
-          <strong>Pragmatic Abstraction</strong> - Avoids traditional monad patterns in favor of lightweight <code class="text-sm">SideEffect</code> markers for error handling. No need to wrap every function
+          <strong>Pragmatic Abstraction</strong> - Avoids traditional monad
+          patterns in favor of lightweight{' '}
+          <code class="text-sm">SideEffect</code> markers for error handling. No
+          need to wrap every function
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-blue-500 font-bold mr-3">📘</span>
         <div>
-          <strong>JavaScript & TypeScript</strong> - Works seamlessly in JavaScript. Written in TypeScript for robust type inference when you need it
+          <strong>JavaScript & TypeScript</strong> - Works seamlessly in
+          JavaScript. Written in TypeScript for robust type inference when you
+          need it
         </div>
       </li>
       <li class="flex items-start">
         <span class="text-blue-500 font-bold mr-3">🪶</span>
         <div>
-          <strong>Lightweight & Modular</strong> - Zero dependencies, fully tree-shakeable, ~5KB footprint
+          <strong>Lightweight & Modular</strong> - Zero dependencies, fully
+          tree-shakeable, ~5KB footprint
         </div>
       </li>
     </ul>
@@ -108,8 +147,10 @@ export const Home = () => (
           Standard Pipe Operations
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          <code class="text-xs md:text-sm">pipe</code> composes functions whose steps are all sync and cannot fail. Prefer value-first
-          <code class="text-xs md:text-sm">pipe(data, ...)</code> for inference. Every step is type-checked, so a mismatched step is a compile error.
+          <code class="text-xs md:text-sm">pipe</code> composes functions whose
+          steps are all sync and cannot fail. Prefer value-first
+          <code class="text-xs md:text-sm">pipe(data, ...)</code> for inference.
+          Every step is type-checked, so a mismatched step is a compile error.
         </p>
         <CodeBlock
           language="typescript"
@@ -135,7 +176,11 @@ process(); // [2, 4]`}
           SideEffect for Error Handling
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          Successful values stay plain values. A step that fails returns a <code class="text-xs md:text-sm">SideEffect</code>, which stops <code class="text-xs md:text-sm">pipeSideEffect</code>/<code class="text-xs md:text-sm">pipeAsyncSideEffect</code> pipelines. The result type is the exact union of the value and every failure.
+          Successful values stay plain values. A step that fails returns a{' '}
+          <code class="text-xs md:text-sm">SideEffect</code>, which stops{' '}
+          <code class="text-xs md:text-sm">pipeSideEffect</code>/
+          <code class="text-xs md:text-sm">pipeAsyncSideEffect</code> pipelines.
+          The result type is the exact union of the value and every failure.
         </p>
         <CodeBlock
           language="typescript"
@@ -159,7 +204,8 @@ process(); // [2, 4]`}
           Async Pipeline with pipeAsyncSideEffect
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-3">
-          Sync and async functions work in the same pipeline. When no step can fail, the result is a plain Promise.
+          Sync and async functions work in the same pipeline. When no step can
+          fail, the result is a plain Promise.
         </p>
         <CodeBlock
           language="typescript"
@@ -202,9 +248,42 @@ const first100 = pipe(
     </h2>
 
     <p class="text-gray-700 dark:text-gray-300 mb-6">
-      In JavaScript functional programming, handling exceptions without breaking pipelines is challenging. Using <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">try-catch</code> breaks composition. Wrapping every function in <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">Either</code>/<code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">Result</code> requires explicit <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">map</code>/<code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">chain</code> at every step—a lot of ceremony for simple error handling.
-      <br /><br />
-      The <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">SideEffect</code> pattern solves this: write normal functions that compose in pipeSideEffect/pipeAsyncSideEffect pipelines, and only mark exceptional paths where you need early termination or side effects. These pipelines automatically short-circuit when they encounter a <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">SideEffect</code>—clean error handling without breaking flow.
+      In JavaScript functional programming, handling exceptions without breaking
+      pipelines is challenging. Using{' '}
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        try-catch
+      </code>{' '}
+      breaks composition. Wrapping every function in{' '}
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        Either
+      </code>
+      /
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        Result
+      </code>{' '}
+      requires explicit{' '}
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        map
+      </code>
+      /
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        chain
+      </code>{' '}
+      at every step—a lot of ceremony for simple error handling.
+      <br />
+      <br />
+      The{' '}
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        SideEffect
+      </code>{' '}
+      pattern solves this: write normal functions that compose in
+      pipeSideEffect/pipeAsyncSideEffect pipelines, and only mark exceptional
+      paths where you need early termination or side effects. These pipelines
+      automatically short-circuit when they encounter a{' '}
+      <code class="text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        SideEffect
+      </code>
+      —clean error handling without breaking flow.
     </p>
 
     <div class="space-y-6 mb-8">
@@ -213,7 +292,12 @@ const first100 = pipe(
           Short-Circuit on Error
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-4">
-          When a function returns <code class="text-xs md:text-sm bg-blue-100 dark:bg-blue-800 px-1 rounded">SideEffect</code>, the pipeline immediately stops. No more functions execute—the effect is returned directly to the caller.
+          When a function returns{' '}
+          <code class="text-xs md:text-sm bg-blue-100 dark:bg-blue-800 px-1 rounded">
+            SideEffect
+          </code>
+          , the pipeline immediately stops. No more functions execute—the effect
+          is returned directly to the caller.
         </p>
         <CodeBlock
           language="typescript"
@@ -243,7 +327,12 @@ const result = runPipeResult(
           Optional Chaining Pattern
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-4">
-          Return <code class="text-xs md:text-sm bg-purple-100 dark:bg-purple-800 px-1 rounded">null</code> from an effect to gracefully terminate the flow—like JavaScript's optional chaining, but explicit and composable.
+          Return{' '}
+          <code class="text-xs md:text-sm bg-purple-100 dark:bg-purple-800 px-1 rounded">
+            null
+          </code>{' '}
+          from an effect to gracefully terminate the flow—like JavaScript's
+          optional chaining, but explicit and composable.
         </p>
         <CodeBlock
           language="typescript"
@@ -272,7 +361,8 @@ const email = runPipeResult(
           Practical: User Notification Flow
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-4">
-          Combine validation, side effects, and business logic in a single readable pipeline. Alert the user and terminate cleanly when needed.
+          Combine validation, side effects, and business logic in a single
+          readable pipeline. Alert the user and terminate cleanly when needed.
         </p>
         <CodeBlock
           language="typescript"
@@ -303,9 +393,46 @@ const result = runPipeResult(
           Why This Matters
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          <strong>The JavaScript exception problem:</strong> In functional pipelines, throwing exceptions breaks composition—control jumps out of the pipe. To avoid this, you need <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">try-catch</code> (which breaks flow) or wrap every function in <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">Either</code>/<code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">Result</code> (which requires <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">map</code>/<code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">chain</code> everywhere). Both solutions make you think about <em>error plumbing</em> instead of business logic.
-          <br /><br />
-          <strong>The SideEffect solution:</strong> Write <strong>normal functions</strong> that compose naturally. When you need to terminate early (validation failure, missing data, errors), return <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">SideEffect.of(() =&gt; ...)</code>. The pipeSideEffect/pipeAsyncSideEffect pipeline automatically stops—no ceremony, no wrappers, no plumbing. You mark exceptional paths explicitly and handle them once at the end with <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">runPipeResult</code>.
+          <strong>The JavaScript exception problem:</strong> In functional
+          pipelines, throwing exceptions breaks composition—control jumps out of
+          the pipe. To avoid this, you need{' '}
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            try-catch
+          </code>{' '}
+          (which breaks flow) or wrap every function in{' '}
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            Either
+          </code>
+          /
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            Result
+          </code>{' '}
+          (which requires{' '}
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            map
+          </code>
+          /
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            chain
+          </code>{' '}
+          everywhere). Both solutions make you think about{' '}
+          <em>error plumbing</em> instead of business logic.
+          <br />
+          <br />
+          <strong>The SideEffect solution:</strong> Write{' '}
+          <strong>normal functions</strong> that compose naturally. When you
+          need to terminate early (validation failure, missing data, errors),
+          return{' '}
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            SideEffect.of(() =&gt; ...)
+          </code>
+          . The pipeSideEffect/pipeAsyncSideEffect pipeline automatically
+          stops—no ceremony, no wrappers, no plumbing. You mark exceptional
+          paths explicitly and handle them once at the end with{' '}
+          <code class="text-xs md:text-sm bg-orange-100 dark:bg-orange-800 px-1 rounded">
+            runPipeResult
+          </code>
+          .
         </p>
       </div>
     </div>
@@ -317,7 +444,9 @@ const result = runPipeResult(
     </h2>
 
     <p class="text-gray-700 dark:text-gray-300 mb-4">
-      fp-pack includes an AI agent skills package that helps AI coding assistants (Claude Code, GitHub Copilot, Cursor, etc.) automatically write fp-pack-style functional code.
+      fp-pack includes an AI agent skills package that helps AI coding
+      assistants (Claude Code, GitHub Copilot, Cursor, etc.) automatically write
+      fp-pack-style functional code.
     </p>
 
     <div class="border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20 p-4 md:p-6 mb-6 rounded-r">
@@ -327,19 +456,47 @@ const result = runPipeResult(
       <ul class="space-y-2 text-sm md:text-base text-green-800 dark:text-green-200">
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>Choose the pipe by one rule: <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeAsyncSideEffect</code> with any async step, <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipeSideEffect</code> when a sync step can fail, <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">pipe</code> otherwise</span>
+          <span>
+            Choose the pipe by one rule:{' '}
+            <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">
+              pipeAsyncSideEffect
+            </code>{' '}
+            with any async step,{' '}
+            <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">
+              pipeSideEffect
+            </code>{' '}
+            when a sync step can fail,{' '}
+            <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">
+              pipe
+            </code>{' '}
+            otherwise
+          </span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>Return <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">SideEffect.of(...)</code> for expected failures and handle them once at the boundary</span>
+          <span>
+            Return{' '}
+            <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">
+              SideEffect.of(...)
+            </code>{' '}
+            for expected failures and handle them once at the boundary
+          </span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>Prefer <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">stream/*</code> functions for large datasets</span>
+          <span>
+            Prefer{' '}
+            <code class="text-xs md:text-sm bg-green-100 dark:bg-green-800 px-1 rounded">
+              stream/*
+            </code>{' '}
+            functions for large datasets
+          </span>
         </li>
         <li class="flex items-start">
           <span class="mr-2">•</span>
-          <span>Write declarative, functional code using fp-pack utilities</span>
+          <span>
+            Write declarative, functional code using fp-pack utilities
+          </span>
         </li>
       </ul>
     </div>
@@ -349,11 +506,18 @@ const result = runPipeResult(
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-4">
-      If your AI coding assistant supports skills packages, copy the <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">skills/fp-pack</code> folder to the appropriate directory.
+      If your AI coding assistant supports skills packages, copy the{' '}
+      <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        skills/fp-pack
+      </code>{' '}
+      folder to the appropriate directory.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-4">
-      <strong>For Claude Code:</strong> Copy to <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">.claude/skills/</code>
+      <strong>For Claude Code:</strong> Copy to{' '}
+      <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        .claude/skills/
+      </code>
     </p>
 
     <CodeBlock
@@ -372,11 +536,22 @@ cp -R node_modules/fp-pack/dist/skills/fp-pack/* .claude/skills/fp-pack/`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mt-3 mb-4">
-      If your tool expects a single file, point it to <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">.claude/skills/fp-pack/SKILL.md</code> or link it as <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">.claude/skills/fp-pack.md</code>.
+      If your tool expects a single file, point it to{' '}
+      <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        .claude/skills/fp-pack/SKILL.md
+      </code>{' '}
+      or link it as{' '}
+      <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        .claude/skills/fp-pack.md
+      </code>
+      .
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-4">
-      <strong>For Codex:</strong> Copy to <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">~/.codex/skills/fp-pack/</code>
+      <strong>For Codex:</strong> Copy to{' '}
+      <code class="text-xs md:text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+        ~/.codex/skills/fp-pack/
+      </code>
     </p>
 
     <CodeBlock
@@ -391,11 +566,13 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mt-4 mb-2">
-      <strong>For other AI assistants:</strong> Consult your tool's documentation for where to place skills/instructions files.
+      <strong>For other AI assistants:</strong> Consult your tool's
+      documentation for where to place skills/instructions files.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      Once configured, your AI assistant will automatically apply fp-pack coding patterns when helping you write code.
+      Once configured, your AI assistant will automatically apply fp-pack coding
+      patterns when helping you write code.
     </p>
 
     <div class="bg-indigo-50 dark:bg-indigo-900/20 p-4 md:p-6 rounded-lg border border-indigo-200 dark:border-indigo-800 mb-6">
@@ -403,7 +580,9 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
         🌐 AI Agent Role Add-on (Global)
       </h3>
       <p class="text-sm text-indigo-800 dark:text-indigo-300 mb-2">
-        For agents with system prompt support (OpenCode, custom agents), fp-pack provides a <strong>reusable behavior module</strong> that conditionally enforces patterns when fp-pack is detected in the project.
+        For agents with system prompt support (OpenCode, custom agents), fp-pack
+        provides a <strong>reusable behavior module</strong> that conditionally
+        enforces patterns when fp-pack is detected in the project.
       </p>
       <p class="text-sm text-indigo-800 dark:text-indigo-300">
         <a
@@ -426,7 +605,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
     </h2>
 
     <p class="text-gray-700 dark:text-gray-300 mb-6">
-      Explore the core composition utilities to build powerful, type-safe pipelines:
+      Explore the core composition utilities to build powerful, type-safe
+      pipelines:
     </p>
 
     <div class="grid gap-6 mt-6">
@@ -442,7 +622,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
           pipe →
         </h3>
         <p class="text-gray-700 dark:text-gray-300">
-          Compose functions from left to right for readable data transformations.
+          Compose functions from left to right for readable data
+          transformations.
         </p>
       </a>
 
@@ -458,7 +639,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
           compose →
         </h3>
         <p class="text-gray-700 dark:text-gray-300">
-          Compose functions from right to left in traditional mathematical style.
+          Compose functions from right to left in traditional mathematical
+          style.
         </p>
       </a>
 
@@ -474,7 +656,8 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
           curry →
         </h3>
         <p class="text-gray-700 dark:text-gray-300">
-          Transform functions to support partial application for flexible composition.
+          Transform functions to support partial application for flexible
+          composition.
         </p>
       </a>
     </div>

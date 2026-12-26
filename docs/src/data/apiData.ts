@@ -5,14 +5,34 @@ export interface ApiItem {
 }
 
 export const apiData = [
-  { title: 'Playground · 플레이그라운드 · interactive demo', path: '/playground', category: 'Getting Started' },
+  {
+    title: 'Playground · 플레이그라운드 · interactive demo',
+    path: '/playground',
+    category: 'Getting Started',
+  },
   // Composition
   { title: 'pipe', path: '/composition/pipe', category: 'Composition' },
-  { title: 'pipeStrict (deprecated)', path: '/composition/pipeStrict', category: 'Composition' },
+  {
+    title: 'pipeStrict (deprecated)',
+    path: '/composition/pipeStrict',
+    category: 'Composition',
+  },
   { title: 'pipeHint', path: '/composition/pipeHint', category: 'Composition' },
-  { title: 'pipeWithDeps', path: '/composition/pipeWithDeps', category: 'Composition' },
-  { title: 'pipeSideEffect', path: '/composition/pipeSideEffect', category: 'Composition' },
-  { title: 'pipeSideEffectStrict (deprecated)', path: '/composition/pipeSideEffectStrict', category: 'Composition' },
+  {
+    title: 'pipeWithDeps',
+    path: '/composition/pipeWithDeps',
+    category: 'Composition',
+  },
+  {
+    title: 'pipeSideEffect',
+    path: '/composition/pipeSideEffect',
+    category: 'Composition',
+  },
+  {
+    title: 'pipeSideEffectStrict (deprecated)',
+    path: '/composition/pipeSideEffectStrict',
+    category: 'Composition',
+  },
   { title: 'compose', path: '/composition/compose', category: 'Composition' },
   { title: 'curry', path: '/composition/curry', category: 'Composition' },
   { title: 'curryN', path: '/composition/curryN', category: 'Composition' },
@@ -21,15 +41,35 @@ export const apiData = [
   { title: 'identity', path: '/composition/identity', category: 'Composition' },
   { title: 'constant', path: '/composition/constant', category: 'Composition' },
   { title: 'from', path: '/composition/from', category: 'Composition' },
-  { title: 'complement', path: '/composition/complement', category: 'Composition' },
+  {
+    title: 'complement',
+    path: '/composition/complement',
+    category: 'Composition',
+  },
   { title: 'memoize', path: '/composition/memoize', category: 'Composition' },
   { title: 'once', path: '/composition/once', category: 'Composition' },
   { title: 'tap', path: '/composition/tap', category: 'Composition' },
   { title: 'tap0', path: '/composition/tap0', category: 'Composition' },
-  { title: 'sideEffect', path: '/composition/sideEffect', category: 'Composition' },
-  { title: 'isSideEffect', path: '/composition/isSideEffect', category: 'Composition' },
-  { title: 'matchSideEffect', path: '/composition/matchSideEffect', category: 'Composition' },
-  { title: 'runPipeResult', path: '/composition/runPipeResult', category: 'Composition' },
+  {
+    title: 'sideEffect',
+    path: '/composition/sideEffect',
+    category: 'Composition',
+  },
+  {
+    title: 'isSideEffect',
+    path: '/composition/isSideEffect',
+    category: 'Composition',
+  },
+  {
+    title: 'matchSideEffect',
+    path: '/composition/matchSideEffect',
+    category: 'Composition',
+  },
+  {
+    title: 'runPipeResult',
+    path: '/composition/runPipeResult',
+    category: 'Composition',
+  },
 
   // Control
   { title: 'when', path: '/control/when', category: 'Control' },
@@ -46,16 +86,36 @@ export const apiData = [
 
   // Async
   { title: 'pipeAsync', path: '/async/pipeAsync', category: 'Async' },
-  { title: 'pipeAsyncStrict (deprecated)', path: '/async/pipeAsyncStrict', category: 'Async' },
-  { title: 'pipeAsyncSideEffect', path: '/async/pipeAsyncSideEffect', category: 'Async' },
-  { title: 'pipeAsyncSideEffectStrict (deprecated)', path: '/async/pipeAsyncSideEffectStrict', category: 'Async' },
+  {
+    title: 'pipeAsyncStrict (deprecated)',
+    path: '/async/pipeAsyncStrict',
+    category: 'Async',
+  },
+  {
+    title: 'pipeAsyncSideEffect',
+    path: '/async/pipeAsyncSideEffect',
+    category: 'Async',
+  },
+  {
+    title: 'pipeAsyncSideEffectStrict (deprecated)',
+    path: '/async/pipeAsyncSideEffectStrict',
+    category: 'Async',
+  },
   { title: 'delay', path: '/async/delay', category: 'Async' },
   { title: 'timeout', path: '/async/timeout', category: 'Async' },
   { title: 'retry', path: '/async/retry', category: 'Async' },
   { title: 'throttle', path: '/async/throttle', category: 'Async' },
   { title: 'debounce', path: '/async/debounce', category: 'Async' },
-  { title: 'debounceLeading', path: '/async/debounceLeading', category: 'Async' },
-  { title: 'debounceLeadingTrailing', path: '/async/debounceLeadingTrailing', category: 'Async' },
+  {
+    title: 'debounceLeading',
+    path: '/async/debounceLeading',
+    category: 'Async',
+  },
+  {
+    title: 'debounceLeadingTrailing',
+    path: '/async/debounceLeadingTrailing',
+    category: 'Async',
+  },
 
   // Stream
   { title: 'concat', path: '/stream/concat', category: 'Stream' },
@@ -65,12 +125,24 @@ export const apiData = [
   { title: 'filter (stream)', path: '/stream/filter', category: 'Stream' },
   { title: 'flatMap (stream)', path: '/stream/flatMap', category: 'Stream' },
   { title: 'flatten (stream)', path: '/stream/flatten', category: 'Stream' },
-  { title: 'flattenDeep (stream)', path: '/stream/flattenDeep', category: 'Stream' },
+  {
+    title: 'flattenDeep (stream)',
+    path: '/stream/flattenDeep',
+    category: 'Stream',
+  },
   { title: 'range (stream)', path: '/stream/range', category: 'Stream' },
   { title: 'take (stream)', path: '/stream/take', category: 'Stream' },
-  { title: 'takeWhile (stream)', path: '/stream/takeWhile', category: 'Stream' },
+  {
+    title: 'takeWhile (stream)',
+    path: '/stream/takeWhile',
+    category: 'Stream',
+  },
   { title: 'drop (stream)', path: '/stream/drop', category: 'Stream' },
-  { title: 'dropWhile (stream)', path: '/stream/dropWhile', category: 'Stream' },
+  {
+    title: 'dropWhile (stream)',
+    path: '/stream/dropWhile',
+    category: 'Stream',
+  },
   { title: 'chunk (stream)', path: '/stream/chunk', category: 'Stream' },
   { title: 'zip (stream)', path: '/stream/zip', category: 'Stream' },
   { title: 'zipWith (stream)', path: '/stream/zipWith', category: 'Stream' },
@@ -123,7 +195,11 @@ export const apiData = [
   { title: 'init', path: '/array/init', category: 'Array' },
   { title: 'range (array)', path: '/array/range', category: 'Array' },
   { title: 'partition', path: '/array/partition', category: 'Array' },
-  { title: 'flattenDeep (array)', path: '/array/flattenDeep', category: 'Array' },
+  {
+    title: 'flattenDeep (array)',
+    path: '/array/flattenDeep',
+    category: 'Array',
+  },
 
   // Object
   { title: 'assoc', path: '/object/assoc', category: 'Object' },

@@ -21,14 +21,19 @@ export const Every_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         every
       </strong>{' '}
-      는 배열의 모든 요소가 제공된 조건 함수를 만족하는지 테스트합니다.
-      모든 요소가 테스트를 통과하면 <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code>를,
-      어떤 요소라도 실패하면 <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">false</code>를 반환합니다.
-      빈 배열의 경우 <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code>를 반환합니다 (공허한 참).
+      는 배열의 모든 요소가 제공된 조건 함수를 만족하는지 테스트합니다. 모든
+      요소가 테스트를 통과하면{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code>
+      를, 어떤 요소라도 실패하면{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">false</code>
+      를 반환합니다. 빈 배열의 경우{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code>를
+      반환합니다 (공허한 참).
       <br />
       <br />
       이는 <strong>유효성 검사</strong>, <strong>타입 체크</strong>,
-      <strong>데이터 검증</strong>, 그리고 <strong>제약 조건 확인</strong>에 유용합니다.
+      <strong>데이터 검증</strong>, 그리고 <strong>제약 조건 확인</strong>에
+      유용합니다.
     </p>
 
     <CodeBlock
@@ -66,8 +71,8 @@ allPositive([1, -2, 3]);   // false`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      조건 함수는 하나가 false를 반환하거나 모든 요소가 테스트될 때까지 각 요소에 대해 호출됩니다.
-      빈 배열에 대해서는 true를 반환합니다 (공허한 참).
+      조건 함수는 하나가 false를 반환하거나 모든 요소가 테스트될 때까지 각
+      요소에 대해 호출됩니다. 빈 배열에 대해서는 true를 반환합니다 (공허한 참).
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -380,7 +385,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           1. 선언적 유효성 검사
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          검증 로직을 명확하게 표현: "모든 사용자가 성인"이 수동 루프보다 읽기 쉽습니다.
+          검증 로직을 명확하게 표현: "모든 사용자가 성인"이 수동 루프보다 읽기
+          쉽습니다.
         </p>
       </div>
 
@@ -389,7 +395,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           2. 간단하고 직관적
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          직관적인 함수 시그니처로 추가적인 인지 부담 없이 쉽게 이해하고 사용할 수 있습니다.
+          직관적인 함수 시그니처로 추가적인 인지 부담 없이 쉽게 이해하고 사용할
+          수 있습니다.
         </p>
       </div>
 
@@ -407,7 +414,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           4. 함수형 패턴과 조합 가능
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          pipe, compose 및 다른 함수형 유틸리티와 완벽하게 작동하여 복잡한 검증 파이프라인을 만들 수 있습니다.
+          pipe, compose 및 다른 함수형 유틸리티와 완벽하게 작동하여 복잡한 검증
+          파이프라인을 만들 수 있습니다.
         </p>
       </div>
     </div>
@@ -453,8 +461,13 @@ const allTruthy = async (promises: Promise<any>[]) => {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

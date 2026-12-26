@@ -113,7 +113,8 @@ export const AIAgentAddon = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      A reusable behavior module that conditionally guides fp-pack patterns in AI coding agents
+      A reusable behavior module that conditionally guides fp-pack patterns in
+      AI coding agents
     </p>
 
     <div class="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-lg border border-purple-200 dark:border-purple-800 mb-8">
@@ -121,7 +122,8 @@ export const AIAgentAddon = () => (
         Experimental by Design
       </h3>
       <p class="text-sm text-purple-800 dark:text-purple-300">
-        This specification explores how fp-pack can be applied as a first-class behavioral constraint for AI coding agents.
+        This specification explores how fp-pack can be applied as a first-class
+        behavioral constraint for AI coding agents.
       </p>
     </div>
 
@@ -132,12 +134,18 @@ export const AIAgentAddon = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The fp-pack Agent Role Add-on is a copy-paste ready behavior extension for AI coding agents (OpenCode, custom agents, IDE extensions, etc.). Unlike skills packages that are project-specific, this add-on is attached directly to your agent's system prompt, making it work across all your projects.
+      The fp-pack Agent Role Add-on is a copy-paste ready behavior extension for
+      AI coding agents (OpenCode, custom agents, IDE extensions, etc.). Unlike
+      skills packages that are project-specific, this add-on is attached
+      directly to your agent's system prompt, making it work across all your
+      projects.
     </p>
 
     <div class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-lg border border-blue-200 dark:border-blue-800 mb-6">
       <p class="text-sm md:text-base text-blue-900 dark:text-blue-200 leading-relaxed">
-        <span class="font-medium">💡 Key Difference:</span> Skills files are per-project configurations. Agent add-ons are global agent behaviors that activate conditionally based on project context.
+        <span class="font-medium">💡 Key Difference:</span> Skills files are
+        per-project configurations. Agent add-ons are global agent behaviors
+        that activate conditionally based on project context.
       </p>
     </div>
 
@@ -146,11 +154,27 @@ export const AIAgentAddon = () => (
     </h3>
 
     <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      <li><strong>Conditional Activation:</strong> Only suggests fp-pack patterns when fp-pack is detected in the project</li>
-      <li><strong>Auto-Detection:</strong> Checks <code class="text-sm">package.json</code>, <code class="text-sm">node_modules</code>, and existing imports</li>
-      <li><strong>Respects Non-fp-pack Projects:</strong> Uses standard coding practices when fp-pack isn't installed</li>
-      <li><strong>Single Configuration:</strong> Works across multiple projects with different technology stacks</li>
-      <li><strong>Copy-Paste Ready:</strong> No complex setup, just paste into your agent's system prompt</li>
+      <li>
+        <strong>Conditional Activation:</strong> Only suggests fp-pack patterns
+        when fp-pack is detected in the project
+      </li>
+      <li>
+        <strong>Auto-Detection:</strong> Checks{' '}
+        <code class="text-sm">package.json</code>,{' '}
+        <code class="text-sm">node_modules</code>, and existing imports
+      </li>
+      <li>
+        <strong>Respects Non-fp-pack Projects:</strong> Uses standard coding
+        practices when fp-pack isn't installed
+      </li>
+      <li>
+        <strong>Single Configuration:</strong> Works across multiple projects
+        with different technology stacks
+      </li>
+      <li>
+        <strong>Copy-Paste Ready:</strong> No complex setup, just paste into
+        your agent's system prompt
+      </li>
     </ul>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -164,10 +188,14 @@ export const AIAgentAddon = () => (
     </h3>
 
     <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      <li>You work across multiple projects, some using fp-pack and others not</li>
+      <li>
+        You work across multiple projects, some using fp-pack and others not
+      </li>
       <li>You want automatic pattern guidance when fp-pack is detected</li>
       <li>Your team adopts fp-pack selectively per project</li>
-      <li>You need a single agent configuration that adapts to project context</li>
+      <li>
+        You need a single agent configuration that adapts to project context
+      </li>
     </ul>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
@@ -187,7 +215,8 @@ export const AIAgentAddon = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      Copy the behavioral constraints block below and paste it into your AI agent's system prompt or configuration.
+      Copy the behavioral constraints block below and paste it into your AI
+      agent's system prompt or configuration.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-4 mt-6">
@@ -198,10 +227,7 @@ export const AIAgentAddon = () => (
       Click the "Copy" button to copy the entire add-on configuration:
     </p>
 
-    <CodeBlockWithCopy
-      language="text"
-      code={ADDON_CODE}
-    />
+    <CodeBlockWithCopy language="text" code={ADDON_CODE} />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
@@ -256,7 +282,8 @@ export const AIAgentAddon = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The add-on uses conditional logic to adapt its behavior based on the project context:
+      The add-on uses conditional logic to adapt its behavior based on the
+      project context:
     </p>
 
     <div class="space-y-6 mb-6">
@@ -265,7 +292,9 @@ export const AIAgentAddon = () => (
           ✅ When fp-pack is installed
         </h4>
         <p class="text-sm text-green-800 dark:text-green-300">
-          The agent suggests fp-pack patterns, explains benefits of functional approaches, and respects user preferences while prioritizing composition for clarity.
+          The agent suggests fp-pack patterns, explains benefits of functional
+          approaches, and respects user preferences while prioritizing
+          composition for clarity.
         </p>
       </div>
 
@@ -274,7 +303,8 @@ export const AIAgentAddon = () => (
           ⚪ When fp-pack is NOT installed
         </h4>
         <p class="text-sm text-gray-700 dark:text-gray-400">
-          The agent uses standard coding practices appropriate for the project, never mentions fp-pack, and respects existing conventions.
+          The agent uses standard coding practices appropriate for the project,
+          never mentions fp-pack, and respects existing conventions.
         </p>
       </div>
     </div>
@@ -288,8 +318,14 @@ export const AIAgentAddon = () => (
     </p>
 
     <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      <li><code class="text-sm">package.json</code> dependency declarations (most reliable)</li>
-      <li><code class="text-sm">node_modules</code> directory presence (installation confirmation)</li>
+      <li>
+        <code class="text-sm">package.json</code> dependency declarations (most
+        reliable)
+      </li>
+      <li>
+        <code class="text-sm">node_modules</code> directory presence
+        (installation confirmation)
+      </li>
       <li>Existing import statements (usage confirmation)</li>
     </ul>
 
@@ -300,7 +336,11 @@ export const AIAgentAddon = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The complete add-on documentation is available at <code class="text-sm">node_modules/fp-pack/dist/ai-addons/fp-pack-agent-addon.md</code> after installation.
+      The complete add-on documentation is available at{' '}
+      <code class="text-sm">
+        node_modules/fp-pack/dist/ai-addons/fp-pack-agent-addon.md
+      </code>{' '}
+      after installation.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -312,12 +352,22 @@ export const AIAgentAddon = () => (
         class="text-blue-600 dark:text-blue-400 hover:underline"
       >
         GitHub repository
-      </a>.
+      </a>
+      .
     </p>
 
     <div class="bg-yellow-50 dark:bg-yellow-900/20 p-6 rounded-lg border border-yellow-200 dark:border-yellow-800 mt-6">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-200 leading-relaxed">
-        <span class="font-medium">⚠️ Important:</span> This add-on is designed for agents with system prompt support. For project-specific AI assistance (like Claude Code's skills), use the <a href="/ai-agent-skills" class="text-yellow-700 dark:text-yellow-300 hover:underline">AI Agent Skills</a> file instead.
+        <span class="font-medium">⚠️ Important:</span> This add-on is designed
+        for agents with system prompt support. For project-specific AI
+        assistance (like Claude Code's skills), use the{' '}
+        <a
+          href="/ai-agent-skills"
+          class="text-yellow-700 dark:text-yellow-300 hover:underline"
+        >
+          AI Agent Skills
+        </a>{' '}
+        file instead.
       </p>
     </div>
   </div>

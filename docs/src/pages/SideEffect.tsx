@@ -21,11 +21,15 @@ export const SideEffect = () => (
       <strong class="font-semibold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/20 px-2 py-1 rounded">
         SideEffect
       </strong>{' '}
-      is a container that wraps an effect (function) for deferred execution. When a function in a pipeSideEffect/pipeAsyncSideEffect returns a SideEffect,
-      the pipeline immediately stops and returns the SideEffect without executing it. The effect only runs when you explicitly
-      call <code class="text-sm">runPipeResult()</code> or <code class="text-sm">sideEffect.effect()</code>.
-      Prefer value-first <code class="text-sm">pipeSideEffect(data, ...)</code> for inference when composing pipelines.
-      This pattern enables clean error handling and early termination in functional pipelines without wrapper types everywhere.
+      is a container that wraps an effect (function) for deferred execution.
+      When a function in a pipeSideEffect/pipeAsyncSideEffect returns a
+      SideEffect, the pipeline immediately stops and returns the SideEffect
+      without executing it. The effect only runs when you explicitly call{' '}
+      <code class="text-sm">runPipeResult()</code> or{' '}
+      <code class="text-sm">sideEffect.effect()</code>. Prefer value-first{' '}
+      <code class="text-sm">pipeSideEffect(data, ...)</code> for inference when
+      composing pipelines. This pattern enables clean error handling and early
+      termination in functional pipelines without wrapper types everywhere.
     </p>
 
     <CodeBlock
@@ -57,10 +61,24 @@ runPipeResult(
         <span class="font-medium">✅ When to use SideEffect?</span>
         <br />
         <br />
-        Return one from a step that can fail, when the caller has to handle the failure: failed validation, missing data, a declined payment, or an expected exception caught inside the step.
+        Return one from a step that can fail, when the caller has to handle the
+        failure: failed validation, missing data, a declined payment, or an
+        expected exception caught inside the step.
         <br />
         <br />
-        Then use <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeSideEffect</code>, or <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipeAsyncSideEffect</code> if any step is async. If no step can fail and all are sync, <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">pipe</code> is enough.
+        Then use{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          pipeSideEffect
+        </code>
+        , or{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          pipeAsyncSideEffect
+        </code>{' '}
+        if any step is async. If no step can fail and all are sync,{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          pipe
+        </code>{' '}
+        is enough.
       </p>
     </div>
 
@@ -130,24 +148,74 @@ function runPipeResult<T, R = any>(result: T | SideEffect<R>): T | R;`}
         <span class="font-medium">🚨 Critical: runPipeResult Type Safety</span>
         <br />
         <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">runPipeResult&lt;T, R=any&gt;</code> has a default type parameter <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">R=any</code>.
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+          runPipeResult&lt;T, R=any&gt;
+        </code>{' '}
+        has a default type parameter{' '}
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+          R=any
+        </code>
+        .
         <br />
+        <br />✅{' '}
+        <strong>If the input type is precise, inference is preserved.</strong>
         <br />
-        ✅ <strong>If the input type is precise, inference is preserved.</strong>
+        ⚠️{' '}
+        <strong>
+          If the input is widened to{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            SideEffect&lt;any&gt;
+          </code>{' '}
+          or{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            any
+          </code>
+          , the result becomes{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            any
+          </code>
+          .
+        </strong>
+        <br />✅{' '}
+        <strong>
+          If the input is narrowed to{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            SideEffect&lt;R&gt;
+          </code>{' '}
+          (e.g. after{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            isSideEffect
+          </code>
+          ),{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            runPipeResult
+          </code>{' '}
+          returns{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            R
+          </code>
+          .
+        </strong>
         <br />
-        ⚠️ <strong>If the input is widened to <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">SideEffect&lt;any&gt;</code> or <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">any</code>, the result becomes <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">any</code>.</strong>
+        <br />✅{' '}
+        <strong>
+          For precise type safety, use{' '}
+          <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">
+            isSideEffect
+          </code>{' '}
+          type guard:
+        </strong>
         <br />
-        ✅ <strong>If the input is narrowed to <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">SideEffect&lt;R&gt;</code> (e.g. after <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">isSideEffect</code>), <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">runPipeResult</code> returns <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">R</code>.</strong>
-        <br />
-        <br />
-        ✅ <strong>For precise type safety, use <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">isSideEffect</code> type guard:</strong>
-        <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">if (!isSideEffect(result)) {'{'} /* exact type */ {'}'}</code>
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">
+          if (!isSideEffect(result)) {'{'} /* exact type */ {'}'}
+        </code>
         <br />
         <br />
         Or explicitly provide type parameters:
         <br />
-        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">runPipeResult&lt;SuccessType, ErrorType&gt;(result)</code>
+        <code class="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded text-xs">
+          runPipeResult&lt;SuccessType, ErrorType&gt;(result)
+        </code>
       </p>
     </div>
 
@@ -317,9 +385,11 @@ console.log(output); // "Division by zero"`}
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">isSideEffect</code> provides <strong>precise type narrowing</strong> for handling pipeline results.
-      Unlike <code class="text-sm">runPipeResult</code> or <code class="text-sm">matchSideEffect</code>, it narrows the type
-      in both branches, giving you exact type inference for success and error paths.
+      <code class="text-sm">isSideEffect</code> provides{' '}
+      <strong>precise type narrowing</strong> for handling pipeline results.
+      Unlike <code class="text-sm">runPipeResult</code> or{' '}
+      <code class="text-sm">matchSideEffect</code>, it narrows the type in both
+      branches, giving you exact type inference for success and error paths.
     </p>
 
     <CodeBlock
@@ -371,21 +441,60 @@ if (isSideEffect(literalResult)) {
         <span class="font-medium">💡 When to use isSideEffect:</span>
         <br />
         <br />
-        <strong>Use <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">isSideEffect</code></strong> when you need{' '}
-        <strong>precise type inference</strong> for both success and error paths.
+        <strong>
+          Use{' '}
+          <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+            isSideEffect
+          </code>
+        </strong>{' '}
+        when you need <strong>precise type inference</strong> for both success
+        and error paths.
         <br />
         <br />
-        ⚠️ <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">runPipeResult</code> returns <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">any</code> when the input is widened to{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">SideEffect&lt;any&gt;</code> or{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">any</code> due to the default{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">R=any</code> parameter. If the input is narrowed to{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">SideEffect&lt;R&gt;</code>, it returns{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">R</code>.
+        ⚠️{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          runPipeResult
+        </code>{' '}
+        returns{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          any
+        </code>{' '}
+        when the input is widened to{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          SideEffect&lt;any&gt;
+        </code>{' '}
+        or{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          any
+        </code>{' '}
+        due to the default{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          R=any
+        </code>{' '}
+        parameter. If the input is narrowed to{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          SideEffect&lt;R&gt;
+        </code>
+        , it returns{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          R
+        </code>
+        .
         <br />
-        Only use <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">runPipeResult</code> when you don't need precise types or when you provide explicit type parameters.
+        Only use{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          runPipeResult
+        </code>{' '}
+        when you don't need precise types or when you provide explicit type
+        parameters.
         <br />
         <br />
-        Use <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">matchSideEffect</code> for pattern matching when you want to transform both cases to the same return type.
+        Use{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          matchSideEffect
+        </code>{' '}
+        for pattern matching when you want to transform both cases to the same
+        return type.
       </p>
     </div>
 
@@ -398,13 +507,21 @@ if (isSideEffect(literalResult)) {
         <span class="font-medium">🔄 Critical Rule: SideEffect Contagion</span>
         <br />
         <br />
-        When the input or a step can produce an effect, <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">pipeSideEffect</code> returns{' '}
-        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">T | SideEffect&lt;E&gt;</code>; the async variant wraps this in a Promise. With no possible effect, the result is plain T (or Promise&lt;T&gt;).
+        When the input or a step can produce an effect,{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          pipeSideEffect
+        </code>{' '}
+        returns{' '}
+        <code class="bg-purple-100 dark:bg-purple-900/40 px-1 py-0.5 rounded">
+          T | SideEffect&lt;E&gt;
+        </code>
+        ; the async variant wraps this in a Promise. With no possible effect,
+        the result is plain T (or Promise&lt;T&gt;).
         <br />
         <br />
-        While a result can contain a SideEffect, continue with SideEffect-aware pipes.
-        After handling or narrowing away the effect at the boundary, choose the next pipe
-        from its own steps again.
+        While a result can contain a SideEffect, continue with SideEffect-aware
+        pipes. After handling or narrowing away the effect at the boundary,
+        choose the next pipe from its own steps again.
       </p>
     </div>
 
@@ -446,14 +563,21 @@ const finalPipeline = pipeSideEffect(
         <span class="font-medium">⚠️ Important:</span>
         <br />
         <br />
-        SideEffect is <strong>never auto-executed</strong>. When a pipeSideEffect/pipeAsyncSideEffect encounters a SideEffect, it stops and returns it.
-        You must explicitly call{' '}
-        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">runPipeResult()</code> or{' '}
-        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">sideEffect.effect()</code> to execute it.
+        SideEffect is <strong>never auto-executed</strong>. When a
+        pipeSideEffect/pipeAsyncSideEffect encounters a SideEffect, it stops and
+        returns it. You must explicitly call{' '}
+        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">
+          runPipeResult()
+        </code>{' '}
+        or{' '}
+        <code class="bg-orange-100 dark:bg-orange-900/40 px-1 py-0.5 rounded">
+          sideEffect.effect()
+        </code>{' '}
+        to execute it.
         <br />
         <br />
-        This gives you complete control over when and how side effects run, enabling clean error handling
-        without breaking functional composition.
+        This gives you complete control over when and how side effects run,
+        enabling clean error handling without breaking functional composition.
       </p>
     </div>
 
@@ -462,8 +586,10 @@ const finalPipeline = pipeSideEffect(
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">pipeSideEffect</code> and <code class="text-sm">pipeAsyncSideEffect</code> keep the exact
-      union of effects across branches. The former <code class="text-sm">*Strict</code> variants are now deprecated aliases.
+      <code class="text-sm">pipeSideEffect</code> and{' '}
+      <code class="text-sm">pipeAsyncSideEffect</code> keep the exact union of
+      effects across branches. The former <code class="text-sm">*Strict</code>{' '}
+      variants are now deprecated aliases.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -473,7 +599,8 @@ const finalPipeline = pipeSideEffect(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">sideEffect</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">sideEffect</code> on
+      GitHub to see how it works internally.
     </p>
 
     <a
@@ -482,8 +609,13 @@ const finalPipeline = pipeSideEffect(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>
@@ -511,7 +643,6 @@ const finalPipeline = pipeSideEffect(
         </p>
       </a>
 
-
       <a
         href="/async/pipeAsyncSideEffect"
         onClick={(e: Event) => {
@@ -528,7 +659,6 @@ const finalPipeline = pipeSideEffect(
         </p>
       </a>
 
-
       <a
         href="/control/tryCatch"
         onClick={(e: Event) => {
@@ -541,7 +671,8 @@ const finalPipeline = pipeSideEffect(
           tryCatch →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          Handle exceptions functionally - alternative to SideEffect for simple cases.
+          Handle exceptions functionally - alternative to SideEffect for simple
+          cases.
         </p>
       </a>
     </div>

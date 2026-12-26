@@ -55,81 +55,81 @@ export const Header = mount(renew => {
                     ⌘K
                   </kbd>
                 </button>
-              {/* Language toggle */}
-              <div class="flex items-center border border-gray-200 dark:border-gray-700 rounded-full text-xs font-semibold overflow-hidden">
-                <button
-                  type="button"
-                  class={`px-3 py-1 transition-colors ${
-                    isKorean
-                      ? 'text-gray-600 dark:text-gray-400'
-                      : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                  }`}
-                  aria-pressed={!isKorean}
-                  onClick={() => setLanguage('en')}
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  class={`px-3 py-1 transition-colors ${
-                    isKorean
-                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                      : 'text-gray-600 dark:text-gray-400'
-                  }`}
-                  aria-pressed={isKorean}
-                  onClick={() => setLanguage('ko')}
-                >
-                  KO
-                </button>
-              </div>
+                {/* Language toggle */}
+                <div class="flex items-center border border-gray-200 dark:border-gray-700 rounded-full text-xs font-semibold overflow-hidden">
+                  <button
+                    type="button"
+                    class={`px-3 py-1 transition-colors ${
+                      isKorean
+                        ? 'text-gray-600 dark:text-gray-400'
+                        : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
+                    }`}
+                    aria-pressed={!isKorean}
+                    onClick={() => setLanguage('en')}
+                  >
+                    EN
+                  </button>
+                  <button
+                    type="button"
+                    class={`px-3 py-1 transition-colors ${
+                      isKorean
+                        ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
+                        : 'text-gray-600 dark:text-gray-400'
+                    }`}
+                    aria-pressed={isKorean}
+                    onClick={() => setLanguage('ko')}
+                  >
+                    KO
+                  </button>
+                </div>
 
-              <a
-                href="https://github.com/superlucky84/fp-pack"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hidden sm:block text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-              >
-                GitHub
-              </a>
-
-              {/* Mobile menu toggle */}
-              <button
-                class="md:hidden hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md p-2"
-                onClick={() => {
-                  store.sidebarOpen = !store.sidebarOpen;
-                }}
-                aria-label="Toggle sidebar"
-              >
-                <svg
-                  class="w-6 h-6 text-gray-600 dark:text-gray-300"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
+                <a
+                  href="https://github.com/superlucky84/fp-pack"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hidden sm:block text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
                 >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              </button>
-            </nav>
+                  GitHub
+                </a>
+
+                {/* Mobile menu toggle */}
+                <button
+                  class="md:hidden hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md p-2"
+                  onClick={() => {
+                    store.sidebarOpen = !store.sidebarOpen;
+                  }}
+                  aria-label="Toggle sidebar"
+                >
+                  <svg
+                    class="w-6 h-6 text-gray-600 dark:text-gray-300"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  </svg>
+                </button>
+              </nav>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Search Modal */}
-      {store.searchOpen ? (
-        <SearchModal
-          isOpen={store.searchOpen}
-          onClose={() => {
-            store.searchOpen = false;
-          }}
-        />
-      ) : null}
-    </>
+        {/* Search Modal */}
+        {store.searchOpen ? (
+          <SearchModal
+            isOpen={store.searchOpen}
+            onClose={() => {
+              store.searchOpen = false;
+            }}
+          />
+        ) : null}
+      </>
     );
   };
 });

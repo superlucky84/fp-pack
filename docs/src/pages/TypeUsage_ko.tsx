@@ -8,7 +8,8 @@ export const TypeUsage_ko = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      fp-pack의 헬퍼 타입을 활용하여 조합, 커링, 커스텀 유틸리티 작성 시 타입 추론을 유지하세요
+      fp-pack의 헬퍼 타입을 활용하여 조합, 커링, 커스텀 유틸리티 작성 시 타입
+      추론을 유지하세요
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -18,11 +19,19 @@ export const TypeUsage_ko = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack은 함수형 조합 전반에 걸쳐 타입 추론을 유지할 수 있도록 신중하게 선별된 공개 TypeScript 헬퍼 타입 세트를 제공합니다. 이러한 타입들은 라이브러리의 유틸리티와 원활하게 작동하도록 설계되었으며, 코드를 타입 안전하고 유지보수 가능하게 만들어줍니다.
+      fp-pack은 함수형 조합 전반에 걸쳐 타입 추론을 유지할 수 있도록 신중하게
+      선별된 공개 TypeScript 헬퍼 타입 세트를 제공합니다. 이러한 타입들은
+      라이브러리의 유틸리티와 원활하게 작동하도록 설계되었으며, 코드를 타입
+      안전하고 유지보수 가능하게 만들어줍니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">import type</code>을 사용하면 이러한 헬퍼들이 런타임 오버헤드를 전혀 추가하지 않으면서도 강력한 컴파일 타임 보장을 제공합니다. 이 가이드는 각 헬퍼 타입과 실용적인 사용 사례를 안내합니다.
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        import type
+      </code>
+      을 사용하면 이러한 헬퍼들이 런타임 오버헤드를 전혀 추가하지 않으면서도
+      강력한 컴파일 타임 보장을 제공합니다. 이 가이드는 각 헬퍼 타입과 실용적인
+      사용 사례를 안내합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -32,7 +41,11 @@ export const TypeUsage_ko = () => (
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      모든 타입 헬퍼는 fp-pack에서 타입 전용 import로 사용할 수 있습니다. <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">import type</code>을 사용하여 런타임 번들 크기에 영향을 주지 않도록 하세요.
+      모든 타입 헬퍼는 fp-pack에서 타입 전용 import로 사용할 수 있습니다.{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        import type
+      </code>
+      을 사용하여 런타임 번들 크기에 영향을 주지 않도록 하세요.
     </p>
 
     <CodeBlock
@@ -73,7 +86,17 @@ dist/stream/index.d.ts`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      커리 함수를 다룰 때 fp-pack은 모든 부분 적용 단계에서 완전한 타입 추론을 유지할 수 있는 특수 타입을 제공합니다. <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">Curried</code> 타입은 모든 함수와 작동하며, <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">Curry3</code>와 같은 특정 타입은 알려진 인자 수를 가진 함수에 최적화된 추론을 제공합니다.
+      커리 함수를 다룰 때 fp-pack은 모든 부분 적용 단계에서 완전한 타입 추론을
+      유지할 수 있는 특수 타입을 제공합니다.{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        Curried
+      </code>{' '}
+      타입은 모든 함수와 작동하며,{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        Curry3
+      </code>
+      와 같은 특정 타입은 알려진 인자 수를 가진 함수에 최적화된 추론을
+      제공합니다.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -144,15 +167,25 @@ const filteredUsers = filterUsers(users);
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      data-last로 부분 적용된 유틸이 제네릭 함수를 반환하고, 그 타입이 <strong>마지막 데이터 인자</strong>에서만
-      결정되는 경우 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipe</code> /
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipeAsync</code> 안에서 타입 추론이 깨질 수 있습니다.
-      이는 TypeScript 한계이며 런타임 문제가 아닙니다.
+      data-last로 부분 적용된 유틸이 제네릭 함수를 반환하고, 그 타입이{' '}
+      <strong>마지막 데이터 인자</strong>에서만 결정되는 경우{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipe
+      </code>{' '}
+      /
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipeAsync
+      </code>{' '}
+      안에서 타입 추론이 깨질 수 있습니다. 이는 TypeScript 한계이며 런타임
+      문제가 아닙니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      해결책은 데이터 값을 먼저 넘겨 타입을 고정하는 방법, <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipeHint</code>,
-      또는 커리 함수의 명시적 타입 힌트/캐스팅입니다.
+      해결책은 데이터 값을 먼저 넘겨 타입을 고정하는 방법,{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipeHint
+      </code>
+      , 또는 커리 함수의 명시적 타입 힌트/캐스팅입니다.
     </p>
 
     <CodeBlock
@@ -188,10 +221,32 @@ const withPipeHint = pipe(
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>Array</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code></li>
-      <li><strong>Object</strong>: <code class="text-sm">assoc</code>, <code class="text-sm">assocPath</code>, <code class="text-sm">dissocPath</code>, <code class="text-sm">evolve</code>, <code class="text-sm">mapValues</code>, <code class="text-sm">merge</code>, <code class="text-sm">mergeDeep</code>, <code class="text-sm">omit</code>, <code class="text-sm">path</code>, <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>, <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>, <code class="text-sm">propStrict</code></li>
-      <li><strong>Async</strong>: <code class="text-sm">timeout</code></li>
-      <li><strong>Stream</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code></li>
+      <li>
+        <strong>Array</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
+      </li>
+      <li>
+        <strong>Object</strong>: <code class="text-sm">assoc</code>,{' '}
+        <code class="text-sm">assocPath</code>,{' '}
+        <code class="text-sm">dissocPath</code>,{' '}
+        <code class="text-sm">evolve</code>,{' '}
+        <code class="text-sm">mapValues</code>,{' '}
+        <code class="text-sm">merge</code>,{' '}
+        <code class="text-sm">mergeDeep</code>,{' '}
+        <code class="text-sm">omit</code>, <code class="text-sm">path</code>,{' '}
+        <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>,{' '}
+        <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>,{' '}
+        <code class="text-sm">propStrict</code>
+      </li>
+      <li>
+        <strong>Async</strong>: <code class="text-sm">timeout</code>
+      </li>
+      <li>
+        <strong>Stream</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
+      </li>
     </ul>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -201,7 +256,19 @@ const withPipeHint = pipe(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">FromFn</code> 타입은 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">from</code> 유틸리티로 생성된 함수를 나타냅니다. 파이프라인의 첫 번째 함수로 사용될 때 초기 입력 값 없이 파이프라인을 호출할 수 있습니다. 이미 값이 있다면 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">pipe(data, ...)</code>를 우선 사용하세요.
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        FromFn
+      </code>{' '}
+      타입은{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        from
+      </code>{' '}
+      유틸리티로 생성된 함수를 나타냅니다. 파이프라인의 첫 번째 함수로 사용될 때
+      초기 입력 값 없이 파이프라인을 호출할 수 있습니다. 이미 값이 있다면{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        pipe(data, ...)
+      </code>
+      를 우선 사용하세요.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -272,7 +339,9 @@ const finalValue = result instanceof SideEffect
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack의 스트림 모듈은 동기 및 비동기 iterable을 다루기 위한 유연한 타입 헬퍼를 제공합니다. 이러한 타입을 사용하면 타입 안전성을 유지하면서 여러 입력 형식을 받는 함수를 작성할 수 있습니다.
+      fp-pack의 스트림 모듈은 동기 및 비동기 iterable을 다루기 위한 유연한 타입
+      헬퍼를 제공합니다. 이러한 타입을 사용하면 타입 안전성을 유지하면서 여러
+      입력 형식을 받는 함수를 작성할 수 있습니다.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -355,7 +424,11 @@ async function consumeStream(stream: AnyIterable<number>) {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">PathKey</code> 타입은 중첩된 객체 속성에 접근하기 위한 유효한 키를 나타냅니다. 문자열, 숫자 또는 심볼이 될 수 있어 깊은 속성 접근 및 조작에 완벽합니다.
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        PathKey
+      </code>{' '}
+      타입은 중첩된 객체 속성에 접근하기 위한 유효한 키를 나타냅니다. 문자열,
+      숫자 또는 심볼이 될 수 있어 깊은 속성 접근 및 조작에 완벽합니다.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -441,7 +514,15 @@ console.log(getTheme(db));  // 'dark'`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">MatchHandlers</code> 타입은 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">SideEffect</code> 값을 포함할 수 있는 유니온 타입의 타입 안전한 처리를 보장합니다. 값과 효과 케이스를 모두 처리하는 구조화된 방법을 제공합니다.
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        MatchHandlers
+      </code>{' '}
+      타입은{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        SideEffect
+      </code>{' '}
+      값을 포함할 수 있는 유니온 타입의 타입 안전한 처리를 보장합니다. 값과 효과
+      케이스를 모두 처리하는 구조화된 방법을 제공합니다.
     </p>
 
     <h3 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white mb-3">
@@ -551,7 +632,8 @@ console.log(userName);  // '에러: NOT_FOUND'`}
           런타임 비용 제로
         </h3>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          타입 헬퍼는 컴파일 타임 전용 구조로 최종 번들에 코드를 추가하지 않아 타입 안전성을 유지하면서 최적의 성능을 보장합니다.
+          타입 헬퍼는 컴파일 타임 전용 구조로 최종 번들에 코드를 추가하지 않아
+          타입 안전성을 유지하면서 최적의 성능을 보장합니다.
         </p>
       </div>
 
@@ -560,7 +642,8 @@ console.log(userName);  // '에러: NOT_FOUND'`}
           향상된 IDE 지원
         </h3>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          명시적 타입 주석은 개발 환경에서 우수한 자동완성, 인라인 문서, 오류 메시지를 제공합니다.
+          명시적 타입 주석은 개발 환경에서 우수한 자동완성, 인라인 문서, 오류
+          메시지를 제공합니다.
         </p>
       </div>
 
@@ -569,7 +652,8 @@ console.log(userName);  // '에러: NOT_FOUND'`}
           타입 추론 유지
         </h3>
         <p class="text-sm text-green-800 dark:text-green-200">
-          타입 헬퍼는 TypeScript가 복잡한 조합, 커링, 변환을 통해 정밀도를 잃지 않고 타입을 추적할 수 있도록 보장합니다.
+          타입 헬퍼는 TypeScript가 복잡한 조합, 커링, 변환을 통해 정밀도를 잃지
+          않고 타입을 추적할 수 있도록 보장합니다.
         </p>
       </div>
 
@@ -578,7 +662,8 @@ console.log(userName);  // '에러: NOT_FOUND'`}
           재사용 가능한 패턴
         </h3>
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          명시적 타입 헬퍼를 함수와 유틸리티의 계약으로 사용하여 코드베이스의 공통 패턴을 문서화하고 표준화하세요.
+          명시적 타입 헬퍼를 함수와 유틸리티의 계약으로 사용하여 코드베이스의
+          공통 패턴을 문서화하고 표준화하세요.
         </p>
       </div>
     </div>

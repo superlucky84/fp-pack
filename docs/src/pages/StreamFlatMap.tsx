@@ -8,7 +8,8 @@ export const StreamFlatMap = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      Lazily map each value to an iterable and flatten the results into a single sequence
+      Lazily map each value to an iterable and flatten the results into a single
+      sequence
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -21,11 +22,32 @@ export const StreamFlatMap = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         flatMap
       </strong>{' '}
-      is a stream utility that combines mapping and flattening operations in a single, efficient step. It applies a transformation function to each value in the input iterable, where the function returns an iterable, and then flattens all the resulting iterables into a single output sequence. This is particularly useful when working with one-to-many relationships or when each input value should produce multiple output values.
+      is a stream utility that combines mapping and flattening operations in a
+      single, efficient step. It applies a transformation function to each value
+      in the input iterable, where the function returns an iterable, and then
+      flattens all the resulting iterables into a single output sequence. This
+      is particularly useful when working with one-to-many relationships or when
+      each input value should produce multiple output values.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      Unlike performing <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">map</code> followed by <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatten</code> separately, <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatMap</code> performs both operations lazily in a single pass, making it more memory-efficient when working with large or infinite sequences. The function supports both synchronous and asynchronous iterables, awaiting async callbacks when the input is async or promised. Use toAsync before async callbacks over ordinary iterables.
+      Unlike performing{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        map
+      </code>{' '}
+      followed by{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatten
+      </code>{' '}
+      separately,{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatMap
+      </code>{' '}
+      performs both operations lazily in a single pass, making it more
+      memory-efficient when working with large or infinite sequences. The
+      function supports both synchronous and asynchronous iterables, awaiting
+      async callbacks when the input is async or promised. Use toAsync before
+      async callbacks over ordinary iterables.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -34,10 +56,11 @@ export const StreamFlatMap = () => (
       Input modes and inference
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      Sync sources use sync iteration; async or promised sources use async iteration. The source anchors inline
-      pipe callbacks; saved steps without callbacks infer elements when supplied an input. Async predicates,
-      flatMap callbacks and accumulators require an async source: use toAsync once before those steps. toArray
-      returns a Promise in either mode.
+      Sync sources use sync iteration; async or promised sources use async
+      iteration. The source anchors inline pipe callbacks; saved steps without
+      callbacks infer elements when supplied an input. Async predicates, flatMap
+      callbacks and accumulators require an async source: use toAsync once
+      before those steps. toArray returns a Promise in either mode.
     </p>
 
     {/* inference-usability: flatMap */}
@@ -177,7 +200,8 @@ for (const emp of allEmployees) {
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Fetch related data for each item and flatten the results into a single stream.
+      Fetch related data for each item and flatten the results into a single
+      stream.
     </p>
 
     <CodeBlock
@@ -286,7 +310,8 @@ for await (const file of projectFiles) {
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Process text data by splitting, tokenizing, and analyzing at different granularities.
+      Process text data by splitting, tokenizing, and analyzing at different
+      granularities.
     </p>
 
     <CodeBlock
@@ -332,7 +357,8 @@ for (const [word, count] of wordCount) {
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Traverse graph structures by exploring neighbors and flattening the traversal path.
+      Traverse graph structures by exploring neighbors and flattening the
+      traversal path.
     </p>
 
     <CodeBlock
@@ -400,7 +426,8 @@ console.log(\`Total value: \${totalValue}\`);
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Flatten normalized database results into a denormalized format for reporting.
+      Flatten normalized database results into a denormalized format for
+      reporting.
     </p>
 
     <CodeBlock
@@ -477,7 +504,9 @@ console.log(\`Total Revenue: $\${totalRevenue.toFixed(2)}\`);
           Efficient One-to-Many Mapping
         </h3>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          Combines mapping and flattening in a single lazy operation, avoiding intermediate array allocations and making it ideal for transformations where each input produces multiple outputs.
+          Combines mapping and flattening in a single lazy operation, avoiding
+          intermediate array allocations and making it ideal for transformations
+          where each input produces multiple outputs.
         </p>
       </div>
 
@@ -486,7 +515,9 @@ console.log(\`Total Revenue: $\${totalRevenue.toFixed(2)}\`);
           Nested Structure Navigation
         </h3>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          Simplifies working with hierarchical or nested data structures by automatically flattening results, making complex data transformations more readable and maintainable.
+          Simplifies working with hierarchical or nested data structures by
+          automatically flattening results, making complex data transformations
+          more readable and maintainable.
         </p>
       </div>
 
@@ -495,7 +526,9 @@ console.log(\`Total Revenue: $\${totalRevenue.toFixed(2)}\`);
           Async Data Aggregation
         </h3>
         <p class="text-sm text-green-800 dark:text-green-200">
-          Seamlessly handles async operations, allowing you to fetch related data for each item and flatten the results into a single stream without managing promises manually.
+          Seamlessly handles async operations, allowing you to fetch related
+          data for each item and flatten the results into a single stream
+          without managing promises manually.
         </p>
       </div>
 
@@ -504,7 +537,9 @@ console.log(\`Total Revenue: $\${totalRevenue.toFixed(2)}\`);
           Functional Composition
         </h3>
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          The curried form integrates perfectly with pipe and compose utilities, enabling elegant data transformation pipelines that process complex nested structures.
+          The curried form integrates perfectly with pipe and compose utilities,
+          enabling elegant data transformation pipelines that process complex
+          nested structures.
         </p>
       </div>
     </div>
@@ -516,7 +551,12 @@ console.log(\`Total Revenue: $\${totalRevenue.toFixed(2)}\`);
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      The <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatMap</code> function is implemented as a lazy iterator that applies the mapping function and flattens in a single pass:
+      The{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatMap
+      </code>{' '}
+      function is implemented as a lazy iterator that applies the mapping
+      function and flattens in a single pass:
     </p>
 
     <CodeBlock
@@ -553,7 +593,17 @@ async function* flatMapAsync<T, R>(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      The function evaluates lazily, meaning it only processes values as they are consumed. This makes it memory-efficient for large or infinite sequences, and allows early termination when combined with operations like <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">take</code> or <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">find</code>.
+      The function evaluates lazily, meaning it only processes values as they
+      are consumed. This makes it memory-efficient for large or infinite
+      sequences, and allows early termination when combined with operations like{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        take
+      </code>{' '}
+      or{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        find
+      </code>
+      .
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -563,7 +613,8 @@ async function* flatMapAsync<T, R>(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">flatMap</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">flatMap</code> on GitHub
+      to see how it works internally.
     </p>
 
     <a
@@ -572,8 +623,13 @@ async function* flatMapAsync<T, R>(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>
@@ -596,7 +652,8 @@ async function* flatMapAsync<T, R>(
           map
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Transform each value in an iterable without flattening. Use when you need simple one-to-one transformations.
+          Transform each value in an iterable without flattening. Use when you
+          need simple one-to-one transformations.
         </p>
       </div>
 
@@ -611,7 +668,8 @@ async function* flatMapAsync<T, R>(
           flatten
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Flatten nested iterables into a single sequence. Use when you already have nested structures to flatten.
+          Flatten nested iterables into a single sequence. Use when you already
+          have nested structures to flatten.
         </p>
       </div>
 
@@ -626,7 +684,8 @@ async function* flatMapAsync<T, R>(
           filter
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Select values that satisfy a predicate. Often combined with flatMap to filter expanded results.
+          Select values that satisfy a predicate. Often combined with flatMap to
+          filter expanded results.
         </p>
       </div>
 
@@ -641,7 +700,8 @@ async function* flatMapAsync<T, R>(
           concat
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Concatenate multiple iterables sequentially. Use when combining separate sequences without transformation.
+          Concatenate multiple iterables sequentially. Use when combining
+          separate sequences without transformation.
         </p>
       </div>
     </div>

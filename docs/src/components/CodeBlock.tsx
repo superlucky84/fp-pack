@@ -25,7 +25,8 @@ export const CodeBlock = lmount<CodeBlockProps>(() => {
   mountCallback(() => {
     if (!codeRef.value) return;
 
-    const lang = codeRef.value.className.match(/language-(\w+)/)?.[1] || 'typescript';
+    const lang =
+      codeRef.value.className.match(/language-(\w+)/)?.[1] || 'typescript';
 
     // Skip highlighting for plain text
     if (lang === 'text' || lang === 'plaintext') {

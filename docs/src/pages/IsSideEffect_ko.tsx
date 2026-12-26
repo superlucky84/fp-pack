@@ -21,9 +21,10 @@ export const IsSideEffect_ko = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         isSideEffect
       </strong>{' '}
-      는 값이 SideEffect 인스턴스인지 확인하는 타입 가드 함수입니다. 양쪽 분기 모두에서{' '}
-      <strong>정확한 타입 좁히기</strong>를 제공하여, 성공 및 에러 경로에 대한 정확한 타입 추론을 제공합니다.
-      타입 안전한 분기 처리가 필요할 때 권장되는 방법입니다.
+      는 값이 SideEffect 인스턴스인지 확인하는 타입 가드 함수입니다. 양쪽 분기
+      모두에서 <strong>정확한 타입 좁히기</strong>를 제공하여, 성공 및 에러
+      경로에 대한 정확한 타입 추론을 제공합니다. 타입 안전한 분기 처리가 필요할
+      때 권장되는 방법입니다.
     </p>
 
     <CodeBlock
@@ -57,23 +58,73 @@ if (!isSideEffect(result)) {
         <span class="font-medium">✅ 왜 isSideEffect를 사용하나요?</span>
         <br />
         <br />
-        <strong>정확한 타입 좁히기:</strong> 유니온 타입을 반환하는 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">runPipeResult</code>는
-        입력이 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">SideEffect&lt;any&gt;</code> 또는 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">any</code>로 넓어지면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">any</code>를 반환하고,
-        입력이 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">SideEffect&lt;R&gt;</code>로 좁혀지면 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">R</code>을 반환합니다.
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">isSideEffect</code>는
-        성공과 에러 분기 모두에서 타입을 좁혀줍니다.
+        <strong>정확한 타입 좁히기:</strong> 유니온 타입을 반환하는{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          runPipeResult
+        </code>
+        는 입력이{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          SideEffect&lt;any&gt;
+        </code>{' '}
+        또는{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          any
+        </code>
+        로 넓어지면{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          any
+        </code>
+        를 반환하고, 입력이{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          SideEffect&lt;R&gt;
+        </code>
+        로 좁혀지면{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          R
+        </code>
+        을 반환합니다.
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          isSideEffect
+        </code>
+        는 성공과 에러 분기 모두에서 타입을 좁혀줍니다.
         <br />
         <br />
-        <strong>타입 안전성:</strong> <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">runPipeResult</code>는
-        입력이 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">SideEffect&lt;any&gt;</code> 또는{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">any</code>로 넓어지면 기본{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">R=any</code> 파라미터 때문에 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">any</code>를 반환합니다.
-        입력이 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">SideEffect&lt;R&gt;</code>로 좁혀지면
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">R</code>을 반환합니다.
+        <strong>타입 안전성:</strong>{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          runPipeResult
+        </code>
+        는 입력이{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          SideEffect&lt;any&gt;
+        </code>{' '}
+        또는{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          any
+        </code>
+        로 넓어지면 기본{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          R=any
+        </code>{' '}
+        파라미터 때문에{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          any
+        </code>
+        를 반환합니다. 입력이{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          SideEffect&lt;R&gt;
+        </code>
+        로 좁혀지면
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          R
+        </code>
+        을 반환합니다.
         <br />
         <br />
-        성공 및 에러 처리 경로 모두에서 정확한 타입이 필요할 때 <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">isSideEffect</code>를
-        사용하세요.
+        성공 및 에러 처리 경로 모두에서 정확한 타입이 필요할 때{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          isSideEffect
+        </code>
+        를 사용하세요.
       </p>
     </div>
 
@@ -89,8 +140,10 @@ if (!isSideEffect(result)) {
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      비동기 파이프라인은 먼저 await 한 뒤 <code class="text-sm">isSideEffect</code>에 넘기세요. Promise는 SideEffect가
-      아니므로, 실패할 수 있는 파이프라인의 Promise를 그대로 넘기면 컴파일 에러가 납니다.
+      비동기 파이프라인은 먼저 await 한 뒤{' '}
+      <code class="text-sm">isSideEffect</code>에 넘기세요. Promise는
+      SideEffect가 아니므로, 실패할 수 있는 파이프라인의 Promise를 그대로 넘기면
+      컴파일 에러가 납니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -262,17 +315,25 @@ if (!isSideEffect(result)) {
         <br />
         <br />
         정확한 타입으로 성공 및 에러 케이스를 모두 처리해야 할 때는 항상{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">runPipeResult</code>보다{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">isSideEffect</code>를 선호하세요.
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          runPipeResult
+        </code>
+        보다{' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          isSideEffect
+        </code>
+        를 선호하세요.
         <br />
         <br />
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">runPipeResult</code>는 다음의 경우에만 사용:
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          runPipeResult
+        </code>
+        는 다음의 경우에만 사용:
         <br />
         • SideEffect에 신경 쓰지 않고 단순히 값을 추출하고 싶을 때
         <br />
         • 결과가 항상 성공이거나 항상 에러인 것을 아는 컨텍스트일 때
-        <br />
-        • 명시적인 타입 파라미터를 제공할 때
+        <br />• 명시적인 타입 파라미터를 제공할 때
       </p>
     </div>
 
@@ -283,7 +344,8 @@ if (!isSideEffect(result)) {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">isSideEffect</code>의 내부 구현을 GitHub에서 확인하세요.
+      <code class="text-sm">isSideEffect</code>의 내부 구현을 GitHub에서
+      확인하세요.
     </p>
 
     <a
@@ -292,8 +354,13 @@ if (!isSideEffect(result)) {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

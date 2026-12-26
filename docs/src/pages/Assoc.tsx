@@ -13,8 +13,9 @@ export const Assoc = () => (
 
     <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-        <strong class="font-semibold">Note:</strong> In data-last pipelines, TypeScript may not infer the final data type for this utility.
-        Use pipeHint, a small type hint, or a data-first wrapper. See{' '}
+        <strong class="font-semibold">Note:</strong> In data-last pipelines,
+        TypeScript may not infer the final data type for this utility. Use
+        pipeHint, a small type hint, or a data-first wrapper. See{' '}
         <a
           href="/guide/type-usage"
           onClick={(e: Event) => {
@@ -35,7 +36,8 @@ export const Assoc = () => (
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Detailed Guide
-        </a>.
+        </a>
+        .
       </p>
     </div>
 
@@ -49,16 +51,20 @@ export const Assoc = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         assoc
       </strong>{' '}
-      creates a shallow copy of an object or array with a single property or element updated.
-      It never mutates the original data structure, making it perfect for immutable update patterns
-      commonly used in React, Redux, and functional programming.
+      creates a shallow copy of an object or array with a single property or
+      element updated. It never mutates the original data structure, making it
+      perfect for immutable update patterns commonly used in React, Redux, and
+      functional programming.
       <br />
       <br />
-      This is useful for <strong>immutable state updates</strong>, <strong>functional data transformation</strong>,
-      <strong>Redux reducers</strong>, and <strong>React state management</strong>.
+      This is useful for <strong>immutable state updates</strong>,{' '}
+      <strong>functional data transformation</strong>,
+      <strong>Redux reducers</strong>, and{' '}
+      <strong>React state management</strong>.
       <br />
       <br />
-      Think of it as "create a new version of this object/array with this one property changed."
+      Think of it as "create a new version of this object/array with this one
+      property changed."
     </p>
 
     <CodeBlock
@@ -592,7 +598,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           1. Immutability Guaranteed
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Never mutates the original data, preventing bugs from unexpected side effects and making state changes predictable.
+          Never mutates the original data, preventing bugs from unexpected side
+          effects and making state changes predictable.
         </p>
       </div>
 
@@ -601,7 +608,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           2. Type Safety
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Full TypeScript support ensures you can't accidentally assign wrong types to properties.
+          Full TypeScript support ensures you can't accidentally assign wrong
+          types to properties.
         </p>
       </div>
 
@@ -610,7 +618,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           3. Works with Objects and Arrays
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Single function handles both object properties and array elements, reducing cognitive load.
+          Single function handles both object properties and array elements,
+          reducing cognitive load.
         </p>
       </div>
 
@@ -619,7 +628,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           4. Functional Programming Pattern
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Enables clean functional update patterns, perfect for Redux reducers and React state management.
+          Enables clean functional update patterns, perfect for Redux reducers
+          and React state management.
         </p>
       </div>
 
@@ -628,7 +638,8 @@ const updated = updateProduct('price', 799, product); // ✓ OK
           5. Composable
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Easily chain multiple assoc calls or use with pipe for complex transformations.
+          Easily chain multiple assoc calls or use with pipe for complex
+          transformations.
         </p>
       </div>
     </div>
@@ -669,8 +680,13 @@ const updated = updateProduct('price', 799, product); // ✓ OK
       </p>
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>Takes a key, value, and object/array to update</li>
-        <li>For arrays: creates a shallow copy using slice() and updates the index</li>
-        <li>For objects: uses spread operator to create a shallow copy with the property updated</li>
+        <li>
+          For arrays: creates a shallow copy using slice() and updates the index
+        </li>
+        <li>
+          For objects: uses spread operator to create a shallow copy with the
+          property updated
+        </li>
         <li>Returns the new data structure without mutating the original</li>
         <li>TypeScript types ensure type safety throughout</li>
       </ol>

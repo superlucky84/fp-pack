@@ -8,7 +8,8 @@ export const DebounceLeadingTrailing = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      Execute immediately on first call and again with the final value after calls stop
+      Execute immediately on first call and again with the final value after
+      calls stop
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -23,11 +24,17 @@ export const DebounceLeadingTrailing = () => (
       </strong>{' '}
       combines the benefits of both{' '}
       <strong class="font-semibold">debounceLeading</strong> and{' '}
-      <strong class="font-semibold">debounce</strong>. It executes immediately on the first call to provide instant feedback, then executes once more with the final value after the burst of calls stops.
+      <strong class="font-semibold">debounce</strong>. It executes immediately
+      on the first call to provide instant feedback, then executes once more
+      with the final value after the burst of calls stops.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      This pattern is ideal when you need <strong>immediate user feedback</strong> (like starting a loading indicator) while also ensuring the <strong>final state is synchronized</strong> (like executing the final search query).
+      This pattern is ideal when you need{' '}
+      <strong>immediate user feedback</strong> (like starting a loading
+      indicator) while also ensuring the{' '}
+      <strong>final state is synchronized</strong> (like executing the final
+      search query).
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -115,7 +122,8 @@ search('react h'); // Ignored
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Update the UI immediately when the user starts dragging, then save to the server when they finish:
+      Update the UI immediately when the user starts dragging, then save to the
+      server when they finish:
     </p>
 
     <CodeBlock
@@ -154,7 +162,8 @@ sliderInput.addEventListener('input', (e) => {
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Show preview immediately when user starts typing, save draft when they pause:
+      Show preview immediately when user starts typing, save draft when they
+      pause:
     </p>
 
     <CodeBlock
@@ -339,7 +348,9 @@ window.addEventListener('resize', handleResize);
         1. Best of Both Worlds
       </h3>
       <p class="text-sm md:text-base text-blue-800 dark:text-blue-200">
-        Combines instant feedback (leading edge) with final state synchronization (trailing edge). Users get immediate response while you ensure the final state is correct.
+        Combines instant feedback (leading edge) with final state
+        synchronization (trailing edge). Users get immediate response while you
+        ensure the final state is correct.
       </p>
     </div>
 
@@ -348,7 +359,9 @@ window.addEventListener('resize', handleResize);
         2. Optimized Performance
       </h3>
       <p class="text-sm md:text-base text-purple-800 dark:text-purple-200">
-        Reduces expensive operations (API calls, database saves) to just two: one at start, one at end. All intermediate calls are ignored, saving resources while maintaining responsiveness.
+        Reduces expensive operations (API calls, database saves) to just two:
+        one at start, one at end. All intermediate calls are ignored, saving
+        resources while maintaining responsiveness.
       </p>
     </div>
 
@@ -357,7 +370,9 @@ window.addEventListener('resize', handleResize);
         3. Improved User Experience
       </h3>
       <p class="text-sm md:text-base text-green-800 dark:text-green-200">
-        Users see instant feedback when they start an action, then the system finalizes with the accurate result. This pattern feels natural and responsive.
+        Users see instant feedback when they start an action, then the system
+        finalizes with the accurate result. This pattern feels natural and
+        responsive.
       </p>
     </div>
 
@@ -366,7 +381,9 @@ window.addEventListener('resize', handleResize);
         4. State Management Simplification
       </h3>
       <p class="text-sm md:text-base text-orange-800 dark:text-orange-200">
-        Makes it easy to handle "start" and "end" events in rapid user interactions without complex state tracking. The pattern naturally handles loading states, progress indicators, and final synchronization.
+        Makes it easy to handle "start" and "end" events in rapid user
+        interactions without complex state tracking. The pattern naturally
+        handles loading states, progress indicators, and final synchronization.
       </p>
     </div>
 
@@ -417,19 +434,24 @@ window.addEventListener('resize', handleResize);
       </h3>
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>
-          <strong>First Call Detection:</strong> Tracks whether this is the first call in a burst using <code>isFirstCall</code> flag
+          <strong>First Call Detection:</strong> Tracks whether this is the
+          first call in a burst using <code>isFirstCall</code> flag
         </li>
         <li>
-          <strong>Immediate Execution:</strong> If it's the first call, execute the function immediately
+          <strong>Immediate Execution:</strong> If it's the first call, execute
+          the function immediately
         </li>
         <li>
-          <strong>Timeout Reset:</strong> Clear any existing timeout to restart the wait period
+          <strong>Timeout Reset:</strong> Clear any existing timeout to restart
+          the wait period
         </li>
         <li>
-          <strong>Trailing Execution:</strong> Set a new timeout to execute with the final arguments
+          <strong>Trailing Execution:</strong> Set a new timeout to execute with
+          the final arguments
         </li>
         <li>
-          <strong>State Reset:</strong> After trailing execution, reset flags for the next burst
+          <strong>State Reset:</strong> After trailing execution, reset flags
+          for the next burst
         </li>
       </ol>
     </div>
@@ -441,7 +463,9 @@ window.addEventListener('resize', handleResize);
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">debounceLeadingTrailing</code> on GitHub to see how it works internally.
+      View the implementation of{' '}
+      <code class="text-sm">debounceLeadingTrailing</code> on GitHub to see how
+      it works internally.
     </p>
 
     <a
@@ -450,8 +474,13 @@ window.addEventListener('resize', handleResize);
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>

@@ -21,11 +21,18 @@ export const StreamFlatten_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         flatten
       </strong>{' '}
-      은 iterable의 iterable을 받아 모든 중첩된 iterable을 연결하여 단일 평탄화된 시퀀스를 생성하는 스트림 유틸리티입니다. 중간 배열을 생성하는 배열 메서드와 달리, 이 함수는 값을 지연 방식으로 처리하여 전체 결과를 메모리에 구체화하지 않고 중첩된 iterable의 각 항목을 한 번에 하나씩 yield합니다.
+      은 iterable의 iterable을 받아 모든 중첩된 iterable을 연결하여 단일
+      평탄화된 시퀀스를 생성하는 스트림 유틸리티입니다. 중간 배열을 생성하는
+      배열 메서드와 달리, 이 함수는 값을 지연 방식으로 처리하여 전체 결과를
+      메모리에 구체화하지 않고 중첩된 iterable의 각 항목을 한 번에 하나씩
+      yield합니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      이 함수는 얕은 평탄화(한 레벨 깊이)를 수행하므로 여러 소스의 결과를 결합하거나, 배치 처리 출력을 병합하거나, 자연스럽게 중첩된 청크로 제공되는 데이터를 처리하는 데 적합합니다. 동기 및 비동기 iterable을 모두 지원하며, 추가 설정 없이 비동기 소스를 자동으로 감지하고 처리합니다.
+      이 함수는 얕은 평탄화(한 레벨 깊이)를 수행하므로 여러 소스의 결과를
+      결합하거나, 배치 처리 출력을 병합하거나, 자연스럽게 중첩된 청크로 제공되는
+      데이터를 처리하는 데 적합합니다. 동기 및 비동기 iterable을 모두 지원하며,
+      추가 설정 없이 비동기 소스를 자동으로 감지하고 처리합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -34,8 +41,11 @@ export const StreamFlatten_ko = () => (
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: flatten */}
@@ -393,7 +403,8 @@ console.log(\`평균 가격: $\${avgPrice.toFixed(2)}\`);`}
 
     <CodeBlock
       language="typescript"
-      code={`import { pipe } from 'fp-pack';
+      code={
+        `import { pipe } from 'fp-pack';
 import { flatten, filter, map } from 'fp-pack/stream';
 
 interface DataPoint {
@@ -456,9 +467,10 @@ console.log(\`\${anomalies.length}개의 이상 징후 발견\`);
 anomalies.forEach(anomaly => {
   console.log(
     \`센서 \${anomaly.sensor}: \${anomaly.value.toFixed(2)} ` +
-    `at \${anomaly.timestamp.toISOString()}\`
+        `at \${anomaly.timestamp.toISOString()}\`
   );
-});`}
+});`
+      }
     />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -473,7 +485,9 @@ anomalies.forEach(anomaly => {
           메모리 효율적인 병합
         </h3>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          중간 배열을 생성하지 않고 중첩된 iterable을 지연 방식으로 처리하여 메모리 오버헤드 없이 대용량 데이터셋이나 무한 스트림을 결합하는 데 이상적입니다.
+          중간 배열을 생성하지 않고 중첩된 iterable을 지연 방식으로 처리하여
+          메모리 오버헤드 없이 대용량 데이터셋이나 무한 스트림을 결합하는 데
+          이상적입니다.
         </p>
       </div>
 
@@ -482,7 +496,8 @@ anomalies.forEach(anomaly => {
           배치 처리 통합
         </h3>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          데이터가 배치나 청크로 도착하는 시나리오에 적합하며, 배치 효율성을 유지하면서 개별 항목을 균일하게 처리할 수 있습니다.
+          데이터가 배치나 청크로 도착하는 시나리오에 적합하며, 배치 효율성을
+          유지하면서 개별 항목을 균일하게 처리할 수 있습니다.
         </p>
       </div>
 
@@ -491,7 +506,8 @@ anomalies.forEach(anomaly => {
           다중 소스 통합
         </h3>
         <p class="text-sm text-green-800 dark:text-green-200">
-          여러 독립적인 소스(파일, API, 데이터베이스)의 데이터를 일관된 처리를 위해 통합된 스트림으로 원활하게 결합합니다.
+          여러 독립적인 소스(파일, API, 데이터베이스)의 데이터를 일관된 처리를
+          위해 통합된 스트림으로 원활하게 결합합니다.
         </p>
       </div>
 
@@ -500,7 +516,8 @@ anomalies.forEach(anomaly => {
           비동기 준비 설계
         </h3>
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          비동기 iterable을 자동으로 처리하여 수동 프로미스 관리 없이 API 호출이나 파일 I/O 같은 비동기 데이터 소스를 쉽게 다룰 수 있습니다.
+          비동기 iterable을 자동으로 처리하여 수동 프로미스 관리 없이 API
+          호출이나 파일 I/O 같은 비동기 데이터 소스를 쉽게 다룰 수 있습니다.
         </p>
       </div>
     </div>
@@ -512,7 +529,11 @@ anomalies.forEach(anomaly => {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatten</code> 함수는 중첩된 iterable의 항목을 한 번에 하나씩 yield하는 지연 이터레이터로 구현됩니다:
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatten
+      </code>{' '}
+      함수는 중첩된 iterable의 항목을 한 번에 하나씩 yield하는 지연 이터레이터로
+      구현됩니다:
     </p>
 
     <CodeBlock
@@ -542,7 +563,17 @@ async function* flattenAsync<T>(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      이 함수는 얕은 평탄화(한 레벨 깊이)를 수행합니다. 지연 방식으로 평가되어 실제로 소비되는 값만 처리합니다. 이는 대용량 또는 무한 시퀀스에 대해 매우 효율적이며, <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">take</code> 또는 <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">find</code>와 같은 작업과 결합할 때 조기 종료를 허용합니다.
+      이 함수는 얕은 평탄화(한 레벨 깊이)를 수행합니다. 지연 방식으로 평가되어
+      실제로 소비되는 값만 처리합니다. 이는 대용량 또는 무한 시퀀스에 대해 매우
+      효율적이며,{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        take
+      </code>{' '}
+      또는{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        find
+      </code>
+      와 같은 작업과 결합할 때 조기 종료를 허용합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -561,8 +592,13 @@ async function* flattenAsync<T>(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>
@@ -585,7 +621,8 @@ async function* flattenAsync<T>(
           flatMap
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          매핑과 평탄화를 하나의 작업으로 결합합니다. 변환과 평탄화를 동시에 수행해야 할 때 사용하세요.
+          매핑과 평탄화를 하나의 작업으로 결합합니다. 변환과 평탄화를 동시에
+          수행해야 할 때 사용하세요.
         </p>
       </div>
 
@@ -600,7 +637,8 @@ async function* flattenAsync<T>(
           concat
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          여러 iterable을 순차적으로 연결합니다. 동일한 중첩 레벨에서 시퀀스를 결합할 때 사용하세요.
+          여러 iterable을 순차적으로 연결합니다. 동일한 중첩 레벨에서 시퀀스를
+          결합할 때 사용하세요.
         </p>
       </div>
 
@@ -615,7 +653,8 @@ async function* flattenAsync<T>(
           map
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          평탄화 없이 각 값을 변환합니다. 중첩 구조를 준비하기 위해 flatten 전에 자주 사용됩니다.
+          평탄화 없이 각 값을 변환합니다. 중첩 구조를 준비하기 위해 flatten 전에
+          자주 사용됩니다.
         </p>
       </div>
 
@@ -630,7 +669,8 @@ async function* flattenAsync<T>(
           reduce
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          평탄화된 스트림에서 값을 집계합니다. 요약 통계를 계산하거나 결과를 결합하기 위해 flatten 후에 사용하세요.
+          평탄화된 스트림에서 값을 집계합니다. 요약 통계를 계산하거나 결과를
+          결합하기 위해 flatten 후에 사용하세요.
         </p>
       </div>
     </div>

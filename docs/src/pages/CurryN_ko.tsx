@@ -3,20 +3,23 @@ import { navigateTo } from '@/store';
 
 export const CurryN_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
-    <h1 class="text-3xl md:text-4xl font-semibold text-gray-900 dark:text-white mb-6">curryN</h1>
+    <h1 class="text-3xl md:text-4xl font-semibold text-gray-900 dark:text-white mb-6">
+      curryN
+    </h1>
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
       기본값·선택적·rest 인자가 있는 함수의 실행 시점을 지정합니다.
     </p>
     <p>
-      <code>curryN(arity, fn)</code>은 누적된 인자 개수가 <code>arity</code>에 도달하면 실행합니다. 인자와 결과 타입은
-      원래 함수에서 추론합니다. 0부터 32까지의 리터럴 개수를 사용하며, 필수 인자를 모두 제공할 수 있고 원래 함수의 인자
-      목록에 맞는 개수를 선택하세요.
+      <code>curryN(arity, fn)</code>은 누적된 인자 개수가 <code>arity</code>에
+      도달하면 실행합니다. 인자와 결과 타입은 원래 함수에서 추론합니다. 0부터
+      32까지의 리터럴 개수를 사용하며, 필수 인자를 모두 제공할 수 있고 원래
+      함수의 인자 목록에 맞는 개수를 선택하세요.
     </p>
 
     <h2 class="text-2xl font-medium mt-8 mb-4">기본값과 선택적 인자</h2>
     <p>
-      기본값 인자는 JavaScript의 <code>fn.length</code>를 바꿉니다. 명시적인 개수로 기본값을 사용할지 다음 값을 기다릴지
-      선택할 수 있습니다.
+      기본값 인자는 JavaScript의 <code>fn.length</code>를 바꿉니다. 명시적인
+      개수로 기본값을 사용할지 다음 값을 기다릴지 선택할 수 있습니다.
       <code>undefined</code>도 한 자리로 세며 원래 함수의 기본값을 적용합니다.
     </p>
     {/* inference-usability: curryN defaults ko */}
@@ -37,8 +40,9 @@ curryN(2, format)(2)('kg');   // '2kg'`}
 
     <h2 class="text-2xl font-medium mt-8 mb-4">rest 인자와 부분 적용 재사용</h2>
     <p>
-      지정한 개수는 실행 기준입니다. 마지막 호출에서 제공한 추가 rest 값도 모두 전달합니다. 빈 호출은 양수 단계의 대기를
-      유지하며, 선택적·rest 인자의 끝을 의미하지 않습니다.
+      지정한 개수는 실행 기준입니다. 마지막 호출에서 제공한 추가 rest 값도 모두
+      전달합니다. 빈 호출은 양수 단계의 대기를 유지하며, 선택적·rest 인자의 끝을
+      의미하지 않습니다.
     </p>
     {/* inference-usability: curryN rest ko */}
     <CodeBlock
@@ -82,16 +86,31 @@ render(value => value.toFixed()); // string; value는 number로 추론`}
 
     <h2 class="text-2xl font-medium mt-8 mb-4">개수와 추론의 경계</h2>
     <ul>
-      <li>음수·소수·32보다 큰 개수는 정적 오류이며 실행 시 RangeError를 발생시킵니다.</li>
-      <li>필수 인자보다 적거나 고정된 인자 목록보다 많은 개수는 정적 오류입니다.</li>
-      <li>동적인 number 값은 정확한 단계를 표현할 수 없으므로 리터럴 개수를 사용하세요.</li>
-      <li>길이가 불확실한 배열 spread는 알려진 튜플 접두부로 실행 완료가 증명될 때까지 unknown입니다.</li>
+      <li>
+        음수·소수·32보다 큰 개수는 정적 오류이며 실행 시 RangeError를
+        발생시킵니다.
+      </li>
+      <li>
+        필수 인자보다 적거나 고정된 인자 목록보다 많은 개수는 정적 오류입니다.
+      </li>
+      <li>
+        동적인 number 값은 정확한 단계를 표현할 수 없으므로 리터럴 개수를
+        사용하세요.
+      </li>
+      <li>
+        길이가 불확실한 배열 spread는 알려진 튜플 접두부로 실행 완료가 증명될
+        때까지 unknown입니다.
+      </li>
       <li>명시적인 receiver가 있는 메서드는 먼저 bind한 뒤 전달하세요.</li>
-      <li>임의의 제네릭·오버로드 함수에는 Parameters/ReturnType 추론 한계가 적용됩니다.</li>
+      <li>
+        임의의 제네릭·오버로드 함수에는 Parameters/ReturnType 추론 한계가
+        적용됩니다.
+      </li>
     </ul>
     <p>
-      명시적인 재사용 계약이 필요하면 <code>CurriedN&lt;typeof fn, 2&gt;</code>를 사용할 수 있습니다. 일반 호출은 자동
-      추론합니다. Promise 반환 타입은 그대로 유지하며 미리 기다리거나 실행하지 않습니다.
+      명시적인 재사용 계약이 필요하면 <code>CurriedN&lt;typeof fn, 2&gt;</code>
+      를 사용할 수 있습니다. 일반 호출은 자동 추론합니다. Promise 반환 타입은
+      그대로 유지하며 미리 기다리거나 실행하지 않습니다.
     </p>
     <p>
       <a

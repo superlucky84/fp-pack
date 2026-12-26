@@ -661,7 +661,10 @@ export const Layout = mount(renew => {
   const store = appStore.watch(renew);
 
   return () => {
-    if (normalizeRoute(store.route) === '/playground' || normalizeRoute(store.route) === '/ko/playground') {
+    if (
+      normalizeRoute(store.route) === '/playground' ||
+      normalizeRoute(store.route) === '/ko/playground'
+    ) {
       return <Playground />;
     }
     const CurrentPage = resolveRoute(store.route);
