@@ -12,10 +12,16 @@ export const Unless = () => (
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      For a string or null, use <code>unless(isNil, trim)</code>. If TypeScript
-      checks the handler before narrowing the input, wrap <code>trim</code> in{' '}
-      <code>(v) =&gt; trim(v)</code>.
+      For a string or null, <code>unless</code> passes null through and applies{' '}
+      <code>trim</code> only to strings.
     </p>
+    <CodeBlock
+      language="typescript"
+      code={`import { pipe, trim, unless } from 'fp-pack';
+
+declare const name: string | null;
+const label = pipe(name, unless(v => v === null, trim)); // string | null`}
+    />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 

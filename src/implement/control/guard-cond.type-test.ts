@@ -1,5 +1,5 @@
 import {
-  complement, compose, cond, every, filter, guard, identity, ifElse, isEmpty, isNil, isType, map, pipe, pipeAsync, pipeSideEffect, prop, some, tap, when,
+  complement, compose, cond, every, filter, guard, identity, ifElse, isEmpty, isNil, isType, map, pipe, pipeAsync, pipeSideEffect, prop, some, tap, trim, unless, when,
 } from '../../index';
 
 // GC-01 to GC-05: guard and cond use what a type guard says about the value.
@@ -696,18 +696,14 @@ export type SavedLists = Expect<
   >
 >;
 
-// Known limits.
-// The opposite of isNil written inside of the list.
-// @ts-expect-error 'p' is possibly 'null'
-export const limitInline = pipe(maybePost, cond([[complement(isNil), (p) => p.title], [() => true, () => 'none']]));
+// Inline and named guards (#37 and #38).
+export const inline = pipe(maybePost, cond([[complement(isNil), (p) => p.title], [() => true, () => 'none']]));
 // In a saved list with a generic predicate in front, a guard that does not take every value.
-// @ts-expect-error No overload matches this call
-export const limitInlineSaved = cond([[isPresent, () => 1], [complement(isWideText), (v) => v], [() => true, (v) => [v]]]);
+// @ts-expect-error the saved list has no input restricting the later guard
+export const inlineSaved = cond([[isPresent, () => 1], [complement(isWideText), (v) => v], [() => true, (v) => [v]]]);
 // A callback by name that takes only what is left, with a predicate that has no annotation: at the guard and behind it.
-// @ts-expect-error Type 'null' is not assignable to type 'string'
-export const limitByName = pipe(maybeName, cond([[(v) => v !== null, trimText], [() => true, () => '']]));
-// @ts-expect-error Type 'null' is not assignable to type 'string'
-export const limitByNameLater = pipe(maybeName, cond([[(v) => v === null, () => ''], [() => true, trimText]]));
+export const guardByName = pipe(maybeName, cond([[(v) => v !== null, trimText], [() => true, () => '']]));
+export const guardByNameLater = pipe(maybeName, cond([[(v) => v === null, () => ''], [() => true, trimText]]));
 export const byName = {
   callback: pipe(maybeName, cond([[(v) => v !== null, (v) => trimText(v)], [() => true, () => '']])),
   annotated: pipe(maybeName, cond([[(v: string | null) => v !== null, trimText], [() => true, () => '']])),
@@ -725,6 +721,10 @@ export type ByName = Expect<
     }
   >
 >;
+export type InlineTitle = Expect<Equal<typeof inline, string | undefined>>;
+export type GuardByName = Expect<Equal<typeof guardByName, string | undefined>>;
+export type GuardByNameLater = Expect<Equal<typeof guardByNameLater, string | undefined>>;
+
 export const genericRest = <T extends string | number>(x: T) =>
   pipe(x, cond([[isText, () => ''], [() => true, (v) => v.toFixed()]]));
 export const genericDefault = <T,>(x: T | null, d: T) => pipe(x, guard(notNil, d));
@@ -769,3 +769,92 @@ export type LimitOpen = Expect<Equal<typeof limitOpen, string | undefined>>;
 const firstChecked = cond([[takesAny, (v) => v]])(maybePost);
 // @ts-expect-error An untyped predicate must not hide a misspelled property.
 firstChecked.titel;
+
+declare const name: string | null;
+export const size = pipe(name, cond([[complement(isNil), v => v.length], [() => true, () => 0]]));
+export const trimmed = pipe(name, cond([[v => v !== null, trim], [() => true, () => '']]));
+export const skip = pipe(name, unless(v => v === null, trim));
+export const inlineTrim = pipe(name, cond([[complement(isNil), trim], [() => true, () => '']]));
+export const genericHandlers = <T extends string>(x: T | null) => ({
+  when: pipe(x, when(v => v !== null, trim)),
+  opposite: pipe(x, when(complement(isNil), trim)),
+  either: pipe(x, ifElse(v => v !== null, trim, () => '')),
+  later: pipe(x, cond([[v => v === null, () => ''], [() => true, trim]])),
+  skip: pipe(x, unless(v => v === null, trim)),
+  trimmed: pipe(x, cond([[v => v !== null, trim], [() => true, () => '']])),
+  size: pipe(x, cond([[complement(isNil), v => v.length], [() => true, () => 0]])),
+});
+// @ts-expect-error a plain predicate does not narrow
+pipe(name, unless(() => false, trim));
+// @ts-expect-error wrong side
+pipe(name, unless(v => v !== null, trim));
+// @ts-expect-error a plain predicate does not narrow
+pipe(name, cond([[() => true, trim], [() => true, () => '']]));
+// @ts-expect-error wrong side
+pipe(name, cond([[v => v === null, trim], [() => true, () => '']]));
+// @ts-expect-error wrong remainder
+pipe(name, cond([[v => v !== null, () => ''], [() => true, trim]]));
+declare function makePredicate<T>(t: T): (x: T) => boolean;
+// @ts-expect-error a predicate returned by a call is not necessarily a guard
+pipe(name, cond([[makePredicate(name), v => v.length], [() => true, () => 0]]));
+// @ts-expect-error complement of a boolean condition does not remove null
+pipe(name, cond([[complement((v: string | null): boolean => v === 'a'), v => v.length], [() => true, () => 0]]));
+// @ts-expect-error simple boolean condition does not remove null
+pipe(name, cond([[v => v === 'a' || v === null, v => v.length], [() => true, () => 0]]));
+// @ts-expect-error a guard for a single literal still leaves other strings
+pipe(name, cond([[v => v === 'a', trim], [() => true, (v: null) => v]]));
+// @ts-expect-error a literal guard cannot discharge all strings
+pipe(name, unless(v => v === 'a', (v: null) => v));
+declare const more: string | null | undefined;
+// @ts-expect-error undefined remains
+pipe(more, unless(v => v === null, trim));
+// @ts-expect-error undefined remains
+pipe(more, cond([[v => v !== null, trim], [() => true, () => '']]));
+declare const impossible: (x: string | null) => x is never;
+// @ts-expect-error a guard for never leaves all inputs
+pipe(name, unless(impossible, trim));
+// @ts-expect-error a guard for never leaves all inputs
+pipe(name, cond([[impossible, () => ''], [() => true, trim]]));
+
+export type Size = Expect<Equal<typeof size, number | undefined>>;
+export type Trimmed = Expect<Equal<typeof trimmed, string | undefined>>;
+export type Skip = Expect<Equal<typeof skip, string | null>>;
+export type InlineTrim = Expect<Equal<typeof inlineTrim, string | undefined>>;
+export type GenericHandlers = Expect<Equal<ReturnType<typeof genericHandlers<'a'>>, {
+  when: string | null;
+  opposite: string | null;
+  either: string;
+  later: string | undefined;
+  skip: string | null;
+  trimmed: string | undefined;
+  size: number | undefined;
+}>>;
+
+// A failed object guard still admits primitives represented by {} (#29).
+declare const broadInput: {} | null;
+const objectGuard = (v: unknown): v is object =>
+  (typeof v === 'object' && v !== null) || typeof v === 'function';
+const onlyNull = (v: null) => v;
+// @ts-expect-error strings can reach this handler
+pipe(broadInput, unless(objectGuard, onlyNull));
+// @ts-expect-error strings can reach the fallback
+pipe(broadInput, cond([[objectGuard, () => null], [() => true, onlyNull]]));
+
+// Without a contextual input, each call supplies its own type.
+const savedPresent = cond([[complement(isNil), v => v]]);
+const savedPresentPair = cond([[notNil, v => v], [() => true, () => null]]);
+export const reusedPresent = {
+  text: savedPresent(maybeName),
+  post: savedPresent(maybePost),
+  pair: savedPresentPair(maybePost),
+};
+export type ReusedPresent = Expect<Equal<typeof reusedPresent, {
+  text: string | null | undefined;
+  post: Post | null | undefined;
+  pair: Post | null | undefined;
+}>>;
+export const inlineRemainder = pipe(maybeName, cond([
+  [complement(isNil), v => v.length],
+  [() => true, v => v satisfies null],
+]));
+export type InlineRemainder = Expect<Equal<typeof inlineRemainder, number | null | undefined>>;

@@ -12,12 +12,24 @@ export const Cond_ko = () => (
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      목록 앞에서 <code>const notNil = complement(isNil)</code>을 선언하고{' '}
-      <code>[notNil, (v) =&gt; v.length]</code>로 작성하면 콜백에서 null을
-      제외한 값을 받습니다. TypeScript가 조건을 확인하기 전에 콜백의 타입을
-      검사해 오류가 나면 <code>trim</code>을 <code>(v) =&gt; trim(v)</code>으로
-      감싸세요.
+      첫 조건에 <code>complement(isNil)</code>을 직접 쓰면 해당 핸들러는 null과
+      undefined를 제외한 값을 받습니다. 두 분기에서는 <code>trim</code>처럼 이름
+      있는 함수도 바로 전달할 수 있습니다.
     </p>
+    <CodeBlock
+      language="typescript"
+      code={`import { complement, cond, isNil, pipe, trim } from 'fp-pack';
+
+declare const name: string | null;
+const size = pipe(name, cond([
+  [complement(isNil), v => v.length],
+  [() => true, () => 0],
+]));
+const label = pipe(name, cond([
+  [v => v !== null, trim],
+  [() => true, () => ''],
+]));`}
+    />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
@@ -139,10 +151,7 @@ withDefault(-5);   // '양수 아님: -5'`}
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
       조건이 타입 가드이면 그 분기의 핸들러는 좁혀진 타입의 값을 받고, 뒤에 오는
       분기는 남은 타입의 값을 받습니다. 결과 타입에는 여전히{' '}
-      <code>undefined</code>가 들어 있습니다. <code>complement(isNil)</code>보다{' '}
-      <code>isNil</code>을 먼저 쓰세요. 목록 안에 바로 쓴{' '}
-      <code>complement(isNil)</code>은 TypeScript가 타입 가드로 읽지 못합니다.
-      꼭 필요하면 변수에 먼저 저장해서 쓰세요.
+      <code>undefined</code>가 들어 있습니다.
     </p>
 
     {/* inference-usability: cond reads a type guard */}

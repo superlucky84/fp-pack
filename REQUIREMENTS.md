@@ -85,7 +85,7 @@ pipe(post, cond([[isNil, () => 'none'], [() => true, (p) => p.title]])); // 0.19
 |---|---|---|
 | GC-01 | `guard` gives what its guard leaves of the value, or the default: `guard(complement(isNil), 'anon')` on a `string \| null` is a `string`. With the value as the last argument, in a pipe, saved in a variable and one argument at a time. The default must still fit the type of the value, and what follows can use the result as it could use the value: an optional property that the default leaves out, and helpers for lists | `guard-cond.type-test.ts` |
 | GC-02 | In `cond` the callback of a branch gets what its guard accepts, and every later branch, predicate and callback, gets what the earlier guards leave | same file |
-| GC-03 | Both work with `isNil`, `complement(isNil)`, a guard of your own and a predicate that TypeScript reads as one, such as `(v) => v !== null`, and inside a function with a type parameter for `isNil` and its opposite. Exception for `cond`: see the known limits | same file |
+| GC-03 | Both work with `isNil`, `complement(isNil)`, a guard of your own and a predicate that TypeScript reads as one, such as `(v) => v !== null`, and inside a function with a type parameter for `isNil` and its opposite. | same file |
 | GC-04 | The types are true: each result of a call fits the type that the call has. In a branch that no value reaches, as far as the types say, the value keeps its type and is not `never` | same file; real results compared with their types |
 | GC-05 | Every other call keeps the type of 0.19.0: predicates without a type, explicit type arguments, `cond` with a list from a variable, a saved `cond` that is called with values of several types, callbacks with an annotated parameter, a declared result, a callback or predicate that another function makes, such as `map((p) => ...)` or `some((p) => ...)`, `guard` in `compose`, without `strictNullChecks`. Exceptions: see the known limits. A new error is a mistake in the call. The runtime code is unchanged | existing type tests; generated calls and the built JavaScript compared with 0.19.0; `predicates.loose.type-test.ts` |
 | GC-06 | Works in the installed package on TS 5.9, 6.0 and 7.0 and through written declaration files | `check-packed-pipe.mjs` with `declarations.type-test.ts` |
@@ -96,17 +96,15 @@ Non-goals:
   outside can be something else than its type says, and the last branch `[() => true, ...]` has no type to go by.
 - `takeWhile` and `dropWhile` of arrays do not read a type guard. `takeWhile` does since TW-01.
 
-Known limits, each pinned in `guard-cond.type-test.ts`:
+The first branch accepts inline `complement(isNil)`. Named handlers after a null check are covered
+in `guard-cond.type-test.ts` for two-branch lists and `unless`, including constrained generic inputs.
 
-- `complement(isNil)` written inside the list of `cond` is not read: TypeScript looks at such a call only after it
-  has given the callbacks their types. The branch gets the whole value, as in 0.19.0. Put `isNil` first, save it,
-  `const notNil = complement(isNil)`, or write `(v) => v !== null`. A list that is saved in a variable and starts with
-  a generic predicate, such as `isNil`, is rejected if it has the `complement` of a guard that takes only some types
-  behind it. 0.19.0 rejected most of these lists too.
-- A callback that is passed by name and takes only what its guard leaves is rejected when that guard is a function
-  without an annotation: `cond([[(v) => v !== null, trim], ...])`. TypeScript compares `trim` with the list before it
-  reads the predicate. This also affects named handlers in `unless`. Write `(v) => trim(v)` or annotate
-  the parameter, `(v: string | null) => v !== null`.
+Known limits:
+
+- With no contextual input, a saved list starting with a generic predicate cannot assume a narrower
+  input for a later guard. Annotate the input or supply it in a pipeline.
+- In two-branch lists, the first guard can narrow a named handler in either branch. Longer lists with
+  named handlers may still need an annotated predicate or a wrapper such as `v => trim(v)`.
 - `cond` follows the first sixteen branches. The branches after them share what the sixteenth leaves.
 - In a generic function, structural guards can leave the whole input in later branches of `cond`.
 - A list of `cond` that is saved in a variable and starts with `isNil`, or with another predicate that does not say

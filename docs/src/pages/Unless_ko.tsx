@@ -12,10 +12,16 @@ export const Unless_ko = () => (
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      문자열 또는 null을 받으면 <code>unless(isNil, trim)</code>을 사용할 수
-      있습니다. TypeScript가 조건을 확인하기 전에 콜백의 타입을 검사해 오류가
-      나면 <code>trim</code>을 <code>(v) =&gt; trim(v)</code>으로 감싸세요.
+      문자열 또는 null을 입력하면 <code>unless</code>는 null을 그대로 반환하고
+      문자열에만 <code>trim</code>을 적용합니다.
     </p>
+    <CodeBlock
+      language="typescript"
+      code={`import { pipe, trim, unless } from 'fp-pack';
+
+declare const name: string | null;
+const label = pipe(name, unless(v => v === null, trim)); // string | null`}
+    />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 

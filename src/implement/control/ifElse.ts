@@ -108,6 +108,11 @@ type IfElse = {
     onFalse: (v: GuardRest<T, S>) => RFalse,
     ...none: unknown extends T ? [never] : [S] extends [never] ? [never] : []
   ): (value: T) => RTrue | RFalse;
+  <T, P extends Predicate<T>, R, U>(
+    predicate: P & ((v: T) => v is NonNullable<T>),
+    onTrue: (v: NonNullable<NoInfer<T>>) => R,
+    onFalse: (v: NoInfer<T>) => U
+  ): (value: T) => R | U;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
   <F, RTrue, RFalse, P extends Predicate<T>, T = Annotated<F>>(
