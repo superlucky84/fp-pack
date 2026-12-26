@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamAppend = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -538,12 +538,9 @@ async function* appendAsync<T>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/prepend');
-        }}
+        href={routeHref('/stream/prepend')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           prepend
@@ -551,14 +548,11 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Add a value to the beginning of an iterable instead of the end
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -566,14 +560,11 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Combine multiple iterables into a single sequence
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatten');
-        }}
+        href={routeHref('/stream/flatten')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatten
@@ -581,14 +572,11 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Flatten nested iterables into a single-level sequence
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/take');
-        }}
+        href={routeHref('/stream/take')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           take
@@ -596,7 +584,7 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Take only the first N values from an iterable
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

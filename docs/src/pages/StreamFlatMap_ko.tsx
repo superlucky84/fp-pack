@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamFlatMap_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -628,12 +628,9 @@ async function* flatMapAsync<T, R>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -642,14 +639,11 @@ async function* flatMapAsync<T, R>(
           평탄화 없이 iterable의 각 값을 변환합니다. 간단한 일대일 변환이 필요할
           때 사용하세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatten');
-        }}
+        href={routeHref('/stream/flatten')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatten
@@ -658,14 +652,11 @@ async function* flatMapAsync<T, R>(
           중첩된 iterable을 단일 시퀀스로 평탄화합니다. 이미 평탄화할 중첩
           구조가 있을 때 사용하세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -674,14 +665,11 @@ async function* flatMapAsync<T, R>(
           조건을 만족하는 값을 선택합니다. 확장된 결과를 필터링하기 위해
           flatMap과 자주 결합됩니다.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -690,7 +678,7 @@ async function* flatMapAsync<T, R>(
           여러 iterable을 순차적으로 연결합니다. 변환 없이 별도의 시퀀스를
           결합할 때 사용하세요.
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

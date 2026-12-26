@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Lt_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -447,12 +447,9 @@ processFailingStudents(students);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/lte');
-        }}
+        href={routeHref('/ko/equality/lte')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           lte
@@ -460,27 +457,21 @@ processFailingStudents(students);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           작거나 같은지 비교합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/gt');
-        }}
+        href={routeHref('/ko/equality/gt')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           gt
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">큰지 비교합니다</p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/gte');
-        }}
+        href={routeHref('/ko/equality/gte')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           gte
@@ -488,14 +479,11 @@ processFailingStudents(students);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           크거나 같은지 비교합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/clamp');
-        }}
+        href={routeHref('/ko/equality/clamp')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           clamp
@@ -503,7 +491,7 @@ processFailingStudents(students);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           값을 범위로 제한합니다
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -512,11 +500,7 @@ processFailingStudents(students);
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/ko/equality/lte"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/lte');
-        }}
+        href={routeHref('/ko/equality/lte')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -528,11 +512,7 @@ processFailingStudents(students);
       </a>
 
       <a
-        href="/ko/equality/gt"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/gt');
-        }}
+        href={routeHref('/ko/equality/gt')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

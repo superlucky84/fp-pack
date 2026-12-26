@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamReduce = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -109,12 +109,9 @@ const result = await reduce(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/scan');
-        }}
+        href={routeHref('/stream/scan')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           scan
@@ -122,14 +119,11 @@ const result = await reduce(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Emit all intermediate accumulations
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -137,14 +131,11 @@ const result = await reduce(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Transform values lazily
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -152,14 +143,11 @@ const result = await reduce(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Filter values by a predicate
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           pipe
@@ -167,7 +155,7 @@ const result = await reduce(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Compose multiple transformations into a pipeline
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

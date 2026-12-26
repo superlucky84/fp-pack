@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamPrepend_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -531,12 +531,9 @@ async function* prependAsync<T>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/append');
-        }}
+        href={routeHref('/stream/append')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           append
@@ -544,14 +541,11 @@ async function* prependAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           시작이 아닌 끝 부분에 값을 추가합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -559,14 +553,11 @@ async function* prependAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           여러 이터러블을 단일 시퀀스로 결합합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -574,14 +565,11 @@ async function* prependAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           매핑 함수로 이터러블의 각 값을 변환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -589,7 +577,7 @@ async function* prependAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건 함수를 기반으로 이터러블의 값을 필터링합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

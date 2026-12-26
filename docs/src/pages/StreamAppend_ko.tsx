@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamAppend_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -533,12 +533,9 @@ async function* appendAsync<T>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/prepend');
-        }}
+        href={routeHref('/stream/prepend')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           prepend
@@ -546,14 +543,11 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           끝이 아닌 시작 부분에 값을 추가합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -561,14 +555,11 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           여러 이터러블을 단일 시퀀스로 결합합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatten');
-        }}
+        href={routeHref('/stream/flatten')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatten
@@ -576,14 +567,11 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           중첩된 이터러블을 단일 레벨 시퀀스로 평탄화합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/take');
-        }}
+        href={routeHref('/stream/take')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           take
@@ -591,7 +579,7 @@ async function* appendAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           이터러블에서 처음 N개의 값만 가져옵니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

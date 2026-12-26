@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const FlattenDeep = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -114,12 +114,9 @@ const normalized = flattenDeep(inputs);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/flatten');
-        }}
+        href={routeHref('/array/flatten')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatten
@@ -127,14 +124,11 @@ const normalized = flattenDeep(inputs);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Flatten one level of nesting
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/flatMap');
-        }}
+        href={routeHref('/array/flatMap')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatMap
@@ -142,14 +136,11 @@ const normalized = flattenDeep(inputs);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Map and flatten in a single step
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/map');
-        }}
+        href={routeHref('/array/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -157,14 +148,11 @@ const normalized = flattenDeep(inputs);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Transform each value
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/uniq');
-        }}
+        href={routeHref('/array/uniq')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           uniq
@@ -172,7 +160,7 @@ const normalized = flattenDeep(inputs);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Remove duplicate values
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -181,11 +169,7 @@ const normalized = flattenDeep(inputs);
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/flatMap"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/flatMap');
-        }}
+        href={routeHref('/array/flatMap')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -197,11 +181,7 @@ const normalized = flattenDeep(inputs);
       </a>
 
       <a
-        href="/array/reduce"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/reduce');
-        }}
+        href={routeHref('/array/reduce')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

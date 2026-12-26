@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Timeout = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -17,22 +17,14 @@ export const Timeout = () => (
         TypeScript may not infer the final data type for this utility. Use
         pipeHint, a small type hint, or a data-first wrapper. See{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Type Usage
         </a>{' '}
         and{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Detailed Guide
@@ -130,11 +122,7 @@ await run();`}
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/async/retry"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/retry');
-        }}
+        href={routeHref('/async/retry')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -147,11 +135,7 @@ await run();`}
       </a>
 
       <a
-        href="/async/pipeAsync"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/pipeAsync');
-        }}
+        href={routeHref('/async/pipeAsync')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

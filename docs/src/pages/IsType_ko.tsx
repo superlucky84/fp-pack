@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const IsType_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -119,12 +119,9 @@ const cleaned = data.filter(v => !isType('null')(v) && !isType('undefined')(v));
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/isNil');
-        }}
+        href={routeHref('/ko/equality/isNil')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           isNil
@@ -132,14 +129,11 @@ const cleaned = data.filter(v => !isType('null')(v) && !isType('undefined')(v));
         <p class="text-sm text-gray-600 dark:text-gray-400">
           null 또는 undefined인지 확인합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/isEmpty');
-        }}
+        href={routeHref('/ko/equality/isEmpty')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           isEmpty
@@ -147,14 +141,11 @@ const cleaned = data.filter(v => !isType('null')(v) && !isType('undefined')(v));
         <p class="text-sm text-gray-600 dark:text-gray-400">
           배열/문자열/객체가 비었는지 확인합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/equals');
-        }}
+        href={routeHref('/ko/equality/equals')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           equals
@@ -162,14 +153,11 @@ const cleaned = data.filter(v => !isType('null')(v) && !isType('undefined')(v));
         <p class="text-sm text-gray-600 dark:text-gray-400">
           구조적 데이터를 깊게 비교합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/equality/includes');
-        }}
+        href={routeHref('/ko/equality/includes')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           includes
@@ -177,7 +165,7 @@ const cleaned = data.filter(v => !isType('null')(v) && !isType('undefined')(v));
         <p class="text-sm text-gray-600 dark:text-gray-400">
           깊은 동등성으로 포함 여부를 확인합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

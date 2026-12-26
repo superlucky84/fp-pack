@@ -84,7 +84,7 @@
     "test:run": "pnpm test:types && vitest run",
     "test:types": "node scripts/generate-pipe-overloads.mjs --check && tsc --noEmit",
     "test:package": "node scripts/check-packed-pipe.mjs",
-    "release:check": "pnpm test:run && pnpm build && pnpm test:package && pnpm --filter docs format:check && pnpm docs:lint && pnpm docs:build",
+    "release:check": "pnpm test:run && pnpm build && pnpm test:package && pnpm --filter docs format:check && pnpm docs:links && pnpm docs:lint && pnpm docs:build",
     "prepublishOnly": "pnpm release:check",
     "clean": "pnpm clean:dist && pnpm clean:module",
     "clean:dist": "rm -rf dist docs/dist",
@@ -92,6 +92,7 @@
     "docs:dev": "pnpm --filter docs dev",
     "docs:build": "pnpm --filter docs build",
     "docs:preview": "pnpm --filter docs preview",
+    "docs:links": "node scripts/check-docs-links.mjs",
     "docs:lint": "pnpm --filter docs lint",
     "docs:lint:fix": "pnpm --filter docs lint:fix",
     "docs:format": "pnpm --filter docs format"

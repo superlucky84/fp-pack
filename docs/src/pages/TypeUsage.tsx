@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const TypeUsage = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -683,12 +683,9 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/curry');
-        }}
+        href={routeHref('/composition/curry')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           curry
@@ -696,14 +693,11 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Learn about currying and data-last patterns with practical examples.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/from');
-        }}
+        href={routeHref('/composition/from')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           from
@@ -712,14 +706,11 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
           Initialize pipelines with fixed values for cleaner functional
           composition.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/toAsync');
-        }}
+        href={routeHref('/stream/toAsync')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           toAsync
@@ -727,14 +718,11 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Convert any iterable input to async iterables for uniform processing.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-pink-400 dark:hover:border-pink-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/guide');
-        }}
+        href={routeHref('/guide')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           Detailed Guide
@@ -742,7 +730,7 @@ console.log(userName);  // 'Error: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Comprehensive guide to fp-pack concepts and patterns.
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

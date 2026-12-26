@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamZipWith_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -89,12 +89,9 @@ const async = pipe([1, 2, 3], toAsync, zipWith((n, s) => n.toFixed() + s, ['a', 
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/zip');
-        }}
+        href={routeHref('/stream/zip')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           zip
@@ -102,14 +99,11 @@ const async = pipe([1, 2, 3], toAsync, zipWith((n, s) => n.toFixed() + s, ['a', 
         <p class="text-sm text-gray-600 dark:text-gray-400">
           두 이터러블을 쌍으로 묶습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -117,14 +111,11 @@ const async = pipe([1, 2, 3], toAsync, zipWith((n, s) => n.toFixed() + s, ['a', 
         <p class="text-sm text-gray-600 dark:text-gray-400">
           값을 지연 방식으로 변환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatMap');
-        }}
+        href={routeHref('/stream/flatMap')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatMap
@@ -132,14 +123,11 @@ const async = pipe([1, 2, 3], toAsync, zipWith((n, s) => n.toFixed() + s, ['a', 
         <p class="text-sm text-gray-600 dark:text-gray-400">
           단일 작업으로 매핑하고 평탄화합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -147,7 +135,7 @@ const async = pipe([1, 2, 3], toAsync, zipWith((n, s) => n.toFixed() + s, ['a', 
         <p class="text-sm text-gray-600 dark:text-gray-400">
           이터러블을 지연 방식으로 이어 붙입니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

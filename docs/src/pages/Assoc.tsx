@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Assoc = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -17,22 +17,14 @@ export const Assoc = () => (
         TypeScript may not infer the final data type for this utility. Use
         pipeHint, a small type hint, or a data-first wrapper. See{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Type Usage
         </a>{' '}
         and{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Detailed Guide
@@ -700,11 +692,7 @@ const updated = updateProduct('price', 799, product); // ✓ OK
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/object/assocPath"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/assocPath');
-        }}
+        href={routeHref('/object/assocPath')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -716,11 +704,7 @@ const updated = updateProduct('price', 799, product); // ✓ OK
       </a>
 
       <a
-        href="/object/dissoc"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/dissoc');
-        }}
+        href={routeHref('/object/dissoc')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -732,11 +716,7 @@ const updated = updateProduct('price', 799, product); // ✓ OK
       </a>
 
       <a
-        href="/object/path"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/path');
-        }}
+        href={routeHref('/object/path')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -748,11 +728,7 @@ const updated = updateProduct('price', 799, product); // ✓ OK
       </a>
 
       <a
-        href="/object/merge"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/merge');
-        }}
+        href={routeHref('/object/merge')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

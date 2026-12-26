@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Unzip = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -461,12 +461,9 @@ const reconstructed = zip(left, right);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zip');
-        }}
+        href={routeHref('/array/zip')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           zip
@@ -474,14 +471,11 @@ const reconstructed = zip(left, right);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Combine two arrays into pairs
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zipWith');
-        }}
+        href={routeHref('/array/zipWith')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           zipWith
@@ -489,14 +483,11 @@ const reconstructed = zip(left, right);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Combine with a function
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zipIndex');
-        }}
+        href={routeHref('/array/zipIndex')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           zipIndex
@@ -504,14 +495,11 @@ const reconstructed = zip(left, right);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Pair values with their indices
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/map');
-        }}
+        href={routeHref('/array/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -519,7 +507,7 @@ const reconstructed = zip(left, right);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Transform pairs after unzipping
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -528,11 +516,7 @@ const reconstructed = zip(left, right);
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/zip"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zip');
-        }}
+        href={routeHref('/array/zip')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -544,11 +528,7 @@ const reconstructed = zip(left, right);
       </a>
 
       <a
-        href="/array/zipIndex"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zipIndex');
-        }}
+        href={routeHref('/array/zipIndex')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

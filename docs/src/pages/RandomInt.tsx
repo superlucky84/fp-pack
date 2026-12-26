@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const RandomInt = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -54,12 +54,9 @@ randomInt(1.2, 3);  // 2..3 (bounds are rounded)`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/round');
-        }}
+        href={routeHref('/math/round')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           round
@@ -67,14 +64,11 @@ randomInt(1.2, 3);  // 2..3 (bounds are rounded)`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Round to the nearest integer
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/floor');
-        }}
+        href={routeHref('/math/floor')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           floor
@@ -82,14 +76,11 @@ randomInt(1.2, 3);  // 2..3 (bounds are rounded)`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Round down to the nearest integer
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/ceil');
-        }}
+        href={routeHref('/math/ceil')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           ceil
@@ -97,14 +88,11 @@ randomInt(1.2, 3);  // 2..3 (bounds are rounded)`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Round up to the nearest integer
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/equality/clamp');
-        }}
+        href={routeHref('/equality/clamp')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           clamp
@@ -112,7 +100,7 @@ randomInt(1.2, 3);  // 2..3 (bounds are rounded)`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Keep a value within a range
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

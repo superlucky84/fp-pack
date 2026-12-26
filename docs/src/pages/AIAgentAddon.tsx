@@ -1,3 +1,4 @@
+import { routeHref } from '@/store';
 import { CodeBlockWithCopy } from '@/components/CodeBlockWithCopy';
 import { CodeBlock } from '@/components/CodeBlock';
 
@@ -362,7 +363,7 @@ export const AIAgentAddon = () => (
         for agents with system prompt support. For project-specific AI
         assistance (like Claude Code's skills), use the{' '}
         <a
-          href="/ai-agent-skills"
+          href={routeHref('/ai-agent-skills')}
           class="text-yellow-700 dark:text-yellow-300 hover:underline"
         >
           AI Agent Skills

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamZip_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -18,22 +18,14 @@ export const StreamZip_ko = () => (
         pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
         내용은{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           타입 활용
         </a>{' '}
         과{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           상세 가이드
@@ -560,8 +552,8 @@ const sample = pipe(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <button
-        onClick={() => navigateTo('/stream/zipWith')}
+      <a
+        href={routeHref('/stream/zipWith')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -570,10 +562,10 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           사용자 정의 변환 함수로 이터러블 결합
         </div>
-      </button>
+      </a>
 
-      <button
-        onClick={() => navigateTo('/stream/map')}
+      <a
+        href={routeHref('/stream/map')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -582,10 +574,10 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           각 요소를 지연 변환 (zip 이후 유용)
         </div>
-      </button>
+      </a>
 
-      <button
-        onClick={() => navigateTo('/stream/concat')}
+      <a
+        href={routeHref('/stream/concat')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -594,10 +586,10 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           이터러블을 순차적으로 연결 (병렬 zipping과 반대)
         </div>
-      </button>
+      </a>
 
-      <button
-        onClick={() => navigateTo('/stream/toArray')}
+      <a
+        href={routeHref('/stream/toArray')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -606,7 +598,7 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           zip된 스트림을 배열로 구체화
         </div>
-      </button>
+      </a>
     </div>
   </div>
 );

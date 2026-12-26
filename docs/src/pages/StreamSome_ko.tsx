@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamSome_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -104,12 +104,9 @@ const result = await some(async (n: number) => n === 2, Promise.resolve([1, 2, 3
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/every');
-        }}
+        href={routeHref('/stream/every')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           every
@@ -117,14 +114,11 @@ const result = await some(async (n: number) => n === 2, Promise.resolve([1, 2, 3
         <p class="text-sm text-gray-600 dark:text-gray-400">
           모든 값이 조건을 만족하는지 확인합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -132,14 +126,11 @@ const result = await some(async (n: number) => n === 2, Promise.resolve([1, 2, 3
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건에 맞는 값만 통과시킵니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/find');
-        }}
+        href={routeHref('/stream/find')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           find
@@ -147,14 +138,11 @@ const result = await some(async (n: number) => n === 2, Promise.resolve([1, 2, 3
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건을 만족하는 첫 값을 찾습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/reduce');
-        }}
+        href={routeHref('/stream/reduce')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           reduce
@@ -162,7 +150,7 @@ const result = await some(async (n: number) => n === 2, Promise.resolve([1, 2, 3
         <p class="text-sm text-gray-600 dark:text-gray-400">
           이터러블을 단일 값으로 축소합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

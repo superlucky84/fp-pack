@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Throttle_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -94,11 +94,7 @@ log(3); // 즉시 1, 100ms 후 3`}
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/async/debounce"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/debounce');
-        }}
+        href={routeHref('/async/debounce')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -111,11 +107,7 @@ log(3); // 즉시 1, 100ms 후 3`}
       </a>
 
       <a
-        href="/composition/once"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/once');
-        }}
+        href={routeHref('/composition/once')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

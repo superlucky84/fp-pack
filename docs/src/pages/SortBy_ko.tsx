@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const SortBy_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -445,12 +445,9 @@ sortBy((user) => user.age, users);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/sort');
-        }}
+        href={routeHref('/ko/array/sort')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           sort
@@ -458,14 +455,11 @@ sortBy((user) => user.age, users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           값을 직접 정렬합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/groupBy');
-        }}
+        href={routeHref('/ko/array/groupBy')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           groupBy
@@ -473,14 +467,11 @@ sortBy((user) => user.age, users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           키 기준으로 그룹화합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/map');
-        }}
+        href={routeHref('/ko/array/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -488,14 +479,11 @@ sortBy((user) => user.age, users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           정렬 전에 값을 변환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/uniq');
-        }}
+        href={routeHref('/ko/array/uniq')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           uniq
@@ -503,7 +491,7 @@ sortBy((user) => user.age, users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           중복 값을 제거합니다
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -512,11 +500,7 @@ sortBy((user) => user.age, users);
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/filter"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/filter');
-        }}
+        href={routeHref('/array/filter')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -528,11 +512,7 @@ sortBy((user) => user.age, users);
       </a>
 
       <a
-        href="/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

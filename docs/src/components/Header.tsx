@@ -1,5 +1,5 @@
 import { mount } from 'lithent';
-import { appStore, navigateTo, setLanguage } from '@/store';
+import { appStore, routeHref, setLanguage } from '@/store';
 import { SearchModal } from '@/components/SearchModal';
 
 export const Header = mount(renew => {
@@ -15,11 +15,7 @@ export const Header = mount(renew => {
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
                 <a
-                  href="/"
-                  onClick={(e: Event) => {
-                    e.preventDefault();
-                    navigateTo('/');
-                  }}
+                  href={routeHref('/')}
                   class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-purple-700 transition-all cursor-pointer"
                 >
                   fp-pack

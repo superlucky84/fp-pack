@@ -1,6 +1,6 @@
 import { CodeBlock } from '@/components/CodeBlock';
 import { PipeDecisionTable } from '@/components/PipeDecisionTable';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Guide_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -246,8 +246,8 @@ const fetchUserData = async (userId: string) => {
         만들 수 있습니다. 모두 각 단계를 검사하므로, 비동기 단계가 있는지와
         실패할 수 있는 단계가 있는지만 보면 됩니다.
       </p>
-      <button
-        onClick={() => navigateTo('/ko/guide/pipe-choice-guide')}
+      <a
+        href={routeHref('/ko/guide/pipe-choice-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         파이프 선택 가이드 읽기
@@ -264,7 +264,7 @@ const fetchUserData = async (userId: string) => {
             d="M9 5l7 7-7 7"
           />
         </svg>
-      </button>
+      </a>
     </div>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -281,8 +281,8 @@ const fetchUserData = async (userId: string) => {
         언제 SideEffect 파이프를 써야 하는지, 단락 동작, runPipeResult와
         matchSideEffect 사용법을 정리한 상세 가이드를 확인하세요.
       </p>
-      <button
-        onClick={() => navigateTo('/ko/guide/side-effect-guide')}
+      <a
+        href={routeHref('/ko/guide/side-effect-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         SideEffect 사용 가이드 읽기
@@ -299,7 +299,7 @@ const fetchUserData = async (userId: string) => {
             d="M9 5l7 7-7 7"
           />
         </svg>
-      </button>
+      </a>
     </div>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
@@ -1153,8 +1153,8 @@ const result = processLargeDataset(range(1, 1000000));`}
         탐색하세요:
       </p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <button
-          onClick={() => navigateTo('/ko/composition/pipe')}
+        <a
+          href={routeHref('/ko/composition/pipe')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
           <div class="font-semibold text-green-700 dark:text-green-300">
@@ -1163,9 +1163,9 @@ const result = processLargeDataset(range(1, 1000000));`}
           <div class="text-sm text-gray-600 dark:text-gray-400">
             pipe, compose, curry 등
           </div>
-        </button>
-        <button
-          onClick={() => navigateTo('/ko/stream/map')}
+        </a>
+        <a
+          href={routeHref('/ko/stream/map')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
           <div class="font-semibold text-green-700 dark:text-green-300">
@@ -1174,7 +1174,7 @@ const result = processLargeDataset(range(1, 1000000));`}
           <div class="text-sm text-gray-600 dark:text-gray-400">
             대용량 데이터셋을 위한 지연 처리
           </div>
-        </button>
+        </a>
       </div>
     </div>
   </div>

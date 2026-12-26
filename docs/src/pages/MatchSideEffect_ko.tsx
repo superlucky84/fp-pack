@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const MatchSideEffect_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -350,11 +350,7 @@ if (!isSideEffect(result)) {
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/ko/composition/sideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/composition/sideEffect');
-        }}
+        href={routeHref('/ko/composition/sideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -366,11 +362,7 @@ if (!isSideEffect(result)) {
       </a>
 
       <a
-        href="/ko/composition/isSideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/composition/isSideEffect');
-        }}
+        href={routeHref('/ko/composition/isSideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -382,11 +374,7 @@ if (!isSideEffect(result)) {
       </a>
 
       <a
-        href="/ko/composition/runPipeResult"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/composition/runPipeResult');
-        }}
+        href={routeHref('/ko/composition/runPipeResult')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -398,11 +386,7 @@ if (!isSideEffect(result)) {
       </a>
 
       <a
-        href="/ko/composition/pipeSideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/composition/pipeSideEffect');
-        }}
+        href={routeHref('/ko/composition/pipeSideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">

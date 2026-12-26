@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const CurryN_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -113,16 +113,8 @@ render(value => value.toFixed()); // string; value는 number로 추론`}
       그대로 유지하며 미리 기다리거나 실행하지 않습니다.
     </p>
     <p>
-      <a
-        href="/ko/composition/curry"
-        onClick={(event: Event) => {
-          event.preventDefault();
-          navigateTo('/ko/composition/curry');
-        }}
-      >
-        curry
-      </a>
-      는 원래 함수의 length를 사용하며 기존 호출의 동작을 유지합니다.
+      <a href={routeHref('/ko/composition/curry')}>curry</a>는 원래 함수의
+      length를 사용하며 기존 호출의 동작을 유지합니다.
     </p>
     <p>
       <a

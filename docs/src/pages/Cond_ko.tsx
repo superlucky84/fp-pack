@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Cond_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -539,11 +539,7 @@ processNumber(60);   // 70  (60 * 2 = 120, 120 - 50 = 70)`}
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/ko/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/composition/pipe');
-        }}
+        href={routeHref('/ko/composition/pipe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -555,11 +551,7 @@ processNumber(60);   // 70  (60 * 2 = 120, 120 - 50 = 70)`}
       </a>
 
       <a
-        href="/ko/array/filter"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/filter');
-        }}
+        href={routeHref('/ko/array/filter')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

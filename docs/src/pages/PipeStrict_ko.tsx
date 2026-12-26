@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const PipeStrict_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -62,21 +62,13 @@ const toLabel = pipe((n: number) => n + 1, (n: number) => \`#\${n}\`);`}
 
     <div class="flex flex-wrap gap-4 mt-8">
       <a
-        href="/ko/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/composition/pipe');
-        }}
+        href={routeHref('/ko/composition/pipe')}
         class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
       >
         pipe로 이동
       </a>
       <a
-        href="/ko/guide/pipe-choice-guide"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/guide/pipe-choice-guide');
-        }}
+        href={routeHref('/ko/guide/pipe-choice-guide')}
         class="inline-block px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
       >
         파이프 선택 가이드 보기

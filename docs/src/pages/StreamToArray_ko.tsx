@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamToArray_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -119,12 +119,9 @@ await pipeAsync([1, 2, 3, 4],chunk(2), toArray<number[]>);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -132,14 +129,11 @@ await pipeAsync([1, 2, 3, 4],chunk(2), toArray<number[]>);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           값을 지연 방식으로 변환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -147,14 +141,11 @@ await pipeAsync([1, 2, 3, 4],chunk(2), toArray<number[]>);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건에 맞는 값만 통과시킵니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/reduce');
-        }}
+        href={routeHref('/stream/reduce')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           reduce
@@ -162,14 +153,11 @@ await pipeAsync([1, 2, 3, 4],chunk(2), toArray<number[]>);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           이터러블을 단일 값으로 축소합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/toAsync');
-        }}
+        href={routeHref('/stream/toAsync')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           toAsync
@@ -177,7 +165,7 @@ await pipeAsync([1, 2, 3, 4],chunk(2), toArray<number[]>);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           이터러블을 비동기 이터러블로 변환합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

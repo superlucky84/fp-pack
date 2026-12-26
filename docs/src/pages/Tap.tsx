@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Tap = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -519,11 +519,7 @@ processValue(3);  // Returns 16, state = { count: 2, lastValue: 6 }`}
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -535,11 +531,7 @@ processValue(3);  // Returns 16, state = { count: 2, lastValue: 6 }`}
       </a>
 
       <a
-        href="/composition/tap0"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/tap0');
-        }}
+        href={routeHref('/composition/tap0')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-amber-500 dark:hover:border-amber-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-amber-600 dark:text-amber-400 mb-2">
@@ -551,11 +543,7 @@ processValue(3);  // Returns 16, state = { count: 2, lastValue: 6 }`}
       </a>
 
       <a
-        href="/composition/identity"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/identity');
-        }}
+        href={routeHref('/composition/identity')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -567,11 +555,7 @@ processValue(3);  // Returns 16, state = { count: 2, lastValue: 6 }`}
       </a>
 
       <a
-        href="/debug/log"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/debug/log');
-        }}
+        href={routeHref('/debug/log')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">

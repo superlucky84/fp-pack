@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Trim = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -87,12 +87,9 @@ const normalized = trim(raw);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/toLower');
-        }}
+        href={routeHref('/string/toLower')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           toLower
@@ -100,14 +97,11 @@ const normalized = trim(raw);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Convert a string to lowercase
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/toUpper');
-        }}
+        href={routeHref('/string/toUpper')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           toUpper
@@ -115,14 +109,11 @@ const normalized = trim(raw);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Convert a string to uppercase
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/replace');
-        }}
+        href={routeHref('/string/replace')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           replace
@@ -130,14 +121,11 @@ const normalized = trim(raw);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Replace occurrences in a string
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/split');
-        }}
+        href={routeHref('/string/split')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           split
@@ -145,7 +133,7 @@ const normalized = trim(raw);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Split a string by a separator
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const DebounceLeadingTrailing_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -485,10 +485,7 @@ window.addEventListener('resize', handleResize);
     <div class="grid gap-6 mt-6">
       <a
         class="block p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/debounce');
-        }}
+        href={routeHref('/async/debounce')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           debounce
@@ -500,10 +497,7 @@ window.addEventListener('resize', handleResize);
 
       <a
         class="block p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/debounceLeading');
-        }}
+        href={routeHref('/async/debounceLeading')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           debounceLeading
@@ -515,10 +509,7 @@ window.addEventListener('resize', handleResize);
 
       <a
         class="block p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/throttle');
-        }}
+        href={routeHref('/async/throttle')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           throttle
@@ -530,10 +521,7 @@ window.addEventListener('resize', handleResize);
 
       <a
         class="block p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/delay');
-        }}
+        href={routeHref('/async/delay')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           delay

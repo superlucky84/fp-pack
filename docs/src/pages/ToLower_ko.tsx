@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const ToLower_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -86,12 +86,9 @@ const normalized = emails.map(toLower);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/toUpper');
-        }}
+        href={routeHref('/string/toUpper')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           toUpper
@@ -99,14 +96,11 @@ const normalized = emails.map(toLower);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열을 대문자로 변환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/trim');
-        }}
+        href={routeHref('/string/trim')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           trim
@@ -114,14 +108,11 @@ const normalized = emails.map(toLower);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열 양끝 공백을 제거합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/replace');
-        }}
+        href={routeHref('/string/replace')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           replace
@@ -129,14 +120,11 @@ const normalized = emails.map(toLower);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열 일부를 치환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/match');
-        }}
+        href={routeHref('/string/match')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           match
@@ -144,7 +132,7 @@ const normalized = emails.map(toLower);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           정규식으로 문자열을 매칭합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const SideEffect_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -629,11 +629,7 @@ const finalPipeline = pipeSideEffect(
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/composition/pipeSideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipeSideEffect');
-        }}
+        href={routeHref('/composition/pipeSideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -645,11 +641,7 @@ const finalPipeline = pipeSideEffect(
       </a>
 
       <a
-        href="/async/pipeAsyncSideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/pipeAsyncSideEffect');
-        }}
+        href={routeHref('/async/pipeAsyncSideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -661,11 +653,7 @@ const finalPipeline = pipeSideEffect(
       </a>
 
       <a
-        href="/control/tryCatch"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/control/tryCatch');
-        }}
+        href={routeHref('/control/tryCatch')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">

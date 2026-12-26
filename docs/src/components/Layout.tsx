@@ -1,3 +1,4 @@
+import { NotFound } from '@/pages/NotFound';
 import { mount } from 'lithent';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -195,6 +196,14 @@ import { SortBy } from '@/pages/SortBy';
 import { SortBy_ko } from '@/pages/SortBy_ko';
 import { Take } from '@/pages/Take';
 import { Take_ko } from '@/pages/Take_ko';
+import { Append } from '@/pages/Append';
+import { Append_ko } from '@/pages/Append_ko';
+import { Prepend } from '@/pages/Prepend';
+import { Prepend_ko } from '@/pages/Prepend_ko';
+import { Concat } from '@/pages/Concat';
+import { Concat_ko } from '@/pages/Concat_ko';
+import { Scan } from '@/pages/Scan';
+import { Scan_ko } from '@/pages/Scan_ko';
 import { TakeWhile } from '@/pages/TakeWhile';
 import { TakeWhile_ko } from '@/pages/TakeWhile_ko';
 import { Head } from '@/pages/Head';
@@ -324,7 +333,7 @@ import { Sum } from '@/pages/Sum';
 import { Sum_ko } from '@/pages/Sum_ko';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type PageComponent = () => any;
+type PageComponent = (() => any) | typeof Playground;
 
 const normalizeRoute = (path: string) => {
   const cleaned = path.replace(/\/+$/, '');
@@ -332,6 +341,8 @@ const normalizeRoute = (path: string) => {
 };
 
 const routes: Record<string, PageComponent> = {
+  '/playground': Playground,
+  '/ko/playground': Playground,
   '/': Home,
   '/ko': Home_ko,
   '/guide': Guide,
@@ -552,6 +563,14 @@ const routes: Record<string, PageComponent> = {
   '/ko/array/sortBy': SortBy_ko,
   '/array/take': Take,
   '/ko/array/take': Take_ko,
+  '/array/append': Append,
+  '/ko/array/append': Append_ko,
+  '/array/prepend': Prepend,
+  '/ko/array/prepend': Prepend_ko,
+  '/array/concat': Concat,
+  '/ko/array/concat': Concat_ko,
+  '/array/scan': Scan,
+  '/ko/array/scan': Scan_ko,
   '/array/takeWhile': TakeWhile,
   '/ko/array/takeWhile': TakeWhile_ko,
   '/array/head': Head,
@@ -654,20 +673,15 @@ const routes: Record<string, PageComponent> = {
 
 const resolveRoute = (path: string): PageComponent => {
   const normalized = normalizeRoute(path);
-  return routes[normalized] || Home;
+  return Object.hasOwn(routes, normalized) ? routes[normalized] : NotFound;
 };
 
 export const Layout = mount(renew => {
   const store = appStore.watch(renew);
 
   return () => {
-    if (
-      normalizeRoute(store.route) === '/playground' ||
-      normalizeRoute(store.route) === '/ko/playground'
-    ) {
-      return <Playground />;
-    }
     const CurrentPage = resolveRoute(store.route);
+    if (CurrentPage === Playground) return <Playground />;
 
     return (
       <div class="min-h-screen bg-white dark:bg-[#1b1b1f] transition-colors">

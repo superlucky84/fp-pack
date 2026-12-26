@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const CurryN = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -131,17 +131,8 @@ render(value => value.toFixed()); // string; value is number`}
       them early.
     </p>
     <p>
-      <a
-        href="/composition/curry"
-        onClick={(event: Event) => {
-          event.preventDefault();
-          navigateTo('/composition/curry');
-        }}
-      >
-        curry
-      </a>{' '}
-      continues to use the original function's length. Existing calls keep their
-      behavior.
+      <a href={routeHref('/composition/curry')}>curry</a> continues to use the
+      original function's length. Existing calls keep their behavior.
     </p>
     <p>
       <a

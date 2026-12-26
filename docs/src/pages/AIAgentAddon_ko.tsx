@@ -1,3 +1,4 @@
+import { routeHref } from '@/store';
 import { CodeBlockWithCopy } from '@/components/CodeBlockWithCopy';
 import { CodeBlock } from '@/components/CodeBlock';
 
@@ -358,7 +359,7 @@ export const AIAgentAddon_ko = () => (
         지원하는 에이전트용으로 설계되었습니다. 프로젝트별 AI 지원(Claude Code의
         skills 등)이 필요한 경우{' '}
         <a
-          href="/ko/ai-agent-skills"
+          href={routeHref('/ko/ai-agent-skills')}
           class="text-yellow-700 dark:text-yellow-300 hover:underline"
         >
           AI Agent Skills

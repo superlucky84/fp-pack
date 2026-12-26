@@ -1,5 +1,5 @@
 import { mount, mountCallback } from 'lithent';
-import { appStore, navigateTo, setLanguage } from '@/store';
+import { appStore, setLanguage } from '@/store';
 import {
   getProgram,
   initialState,
@@ -250,18 +250,18 @@ export const Playground = mount(renew => {
 
     return (
       <div class="pg" lang={ko ? 'ko' : 'en'}>
-        <a href="#pg-main" class="pg-skip">
+        <a
+          href="#pg-main"
+          class="pg-skip"
+          onClick={(e: Event) => {
+            e.preventDefault();
+            document.getElementById('pg-main')?.focus();
+          }}
+        >
           {t('본문으로 이동', 'Skip to content')}
         </a>
         <header class="pg-header">
-          <a
-            href={ko ? '#/ko' : '#/'}
-            class="pg-brand"
-            onClick={(event: Event) => {
-              event.preventDefault();
-              navigateTo('/');
-            }}
-          >
+          <a href={ko ? '#/ko' : '#/'} class="pg-brand">
             <span class="pg-logo">fp.</span>
             <span>
               fp-pack <b>PLAYGROUND</b>
@@ -279,19 +279,11 @@ export const Playground = mount(renew => {
             >
               {ko ? 'EN' : '한국어'}
             </button>
-            <a
-              href={ko ? '#/ko' : '#/'}
-              onClick={(event: Event) => {
-                event.preventDefault();
-                navigateTo('/');
-              }}
-            >
-              {t('문서 보기', 'Documentation')} ↗
-            </a>
+            <a href={ko ? '#/ko' : '#/'}>{t('문서 보기', 'Documentation')} ↗</a>
           </nav>
         </header>
 
-        <main id="pg-main" class="pg-main">
+        <main id="pg-main" tabindex="-1" class="pg-main">
           <section class="pg-hero">
             <div>
               <span class="pg-eyebrow">
