@@ -442,6 +442,15 @@ use fp-pack. Two settings affect inference in particular.
 - With `strictNullChecks` off, a generic pipeline can lose a callable signature or the input type of a nested
   pipe after several steps. Annotate the nested step, for example `(v: T) => pipe(v, ...)`.
 
+## Upgrading to 0.25.0
+
+You can now write `complement(isNil)` directly in the first branch of `cond`.
+For a `string | null` input, `pipe(name, unless(v => v === null, trim))` trims strings
+and preserves null. Two-branch `cond` also accepts named handlers after a null check.
+Existing wrappers and saved predicates still work.
+
+See the [0.25.0 notes](CHANGELOG.md#0250).
+
 ## Upgrading to 0.24.0
 
 For `string[] | number[]`, callbacks in `map` and `filter` now receive `string | number`.
