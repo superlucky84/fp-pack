@@ -101,6 +101,8 @@ in `guard-cond.type-test.ts` for two-branch lists and `unless`, including constr
 
 Known limits:
 
+- With no contextual input, a saved list starting with a generic predicate cannot assume a narrower
+  input for a later guard. Annotate the input or supply it in a pipeline.
 - In two-branch lists, the first guard can narrow a named handler in either branch. Longer lists with
   named handlers may still need an annotated predicate or a wrapper such as `v => trim(v)`.
 - `cond` follows the first sixteen branches. The branches after them share what the sixteenth leaves.

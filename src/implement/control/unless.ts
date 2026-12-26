@@ -119,7 +119,7 @@ type Unless = {
   // simplify an open type parameter, so handle the null test explicitly.
   <T, S extends T, R>(
     predicate: (v: NoInfer<T>) => v is S,
-    fn: (v: Exclude<NoInfer<T>, S>) => R,
+    fn: (v: Rest<NoInfer<T>, S>) => R,
     ...none: unknown extends T ? [never] : []
   ): (value: T) => S | R;
   <T, R, P extends Predicate<T>>(

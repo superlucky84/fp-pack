@@ -1,3 +1,4 @@
+import type { GuardRest } from '../composition/kept';
 import type { Received } from '../composition/pipeCheck';
 
 type Predicate<T> = (value: T) => boolean;
@@ -128,14 +129,19 @@ type Beginnings<L extends readonly unknown[], Rest extends readonly unknown[] = 
 type PresentBranch<T, P, R> = readonly [
   predicate: [P] extends [never] ? Predicate<Given<T, P>>
     : P & (Is<P, <V>(v: V) => v is V & {}> extends true ? unknown : never),
-  handler: (value: Given<NonNullable<T>, P>) => R,
+  handler: ((value: Given<NonNullable<T>, P>) => R) & (Unsaid<T, P> extends true ? never : unknown),
 ];
+
+// The inline guard is known before TypeScript infers P. Later branches only
+// receive nullish inputs, or keep T when the fallback is unreachable (GC-04).
+type AfterPresent<T> = [T & (null | undefined)] extends [never] ? T : T & (null | undefined);
+type AfterGuard<T, S> = [GuardRest<T, S>] extends [never] ? T : GuardRest<T, S>;
 
 // Both first-branch signatures must cover the same lengths. A shorter leading
 // signature widens literal returns even on lists it eventually rejects.
-type Cases<T, P, First, Ps extends readonly unknown[], Rs, More extends readonly Anything[], Last> =
-  Beginnings<[First, ...Later<Rest<Start<T, P>, P>, P, Ps, Rs>], {
-    [K in keyof More]: Tail<RestOf<T, [P, ...Ps]>, More[K] | Last>;
+type Cases<T, P, First, Ps extends readonly unknown[], Rs, More extends readonly Anything[], Last, After = Rest<Start<T, P>, P>> =
+  Beginnings<[First, ...Later<After, P, Ps, Rs>], {
+    [K in keyof More]: Tail<RestOf<After, Ps>, More[K] | Last>;
   }>;
 
 // A generic input may still contain a type parameter after removing null.
@@ -162,7 +168,7 @@ function cond<
   conditions: Cases<
     T, P1, PresentBranch<T, P1, R1>,
     [P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16],
-    [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16], More, R17
+    [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16], More, R17, AfterPresent<T>
   >
 ): (value: T) =>
   R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 | R15 | R16 | R17 | Results<More> | undefined;
@@ -184,7 +190,7 @@ function cond<
 function cond<T, S extends T, R, U>(
   conditions: readonly [
     readonly [(v: NoInfer<T>) => v is S, (v: S) => R],
-    readonly [(v: NoInfer<T>) => boolean, (v: Exclude<NoInfer<T>, S>) => U],
+    readonly [(v: NoInfer<T>) => boolean, (v: AfterGuard<NoInfer<T>, S>) => U],
   ], ...none: unknown extends T ? [never] : []
 ): (value: T) => R | U | undefined;
 function cond<T, F extends (v: never) => unknown, R, U>(

@@ -699,6 +699,7 @@ export type SavedLists = Expect<
 // Inline and named guards (#37 and #38).
 export const inline = pipe(maybePost, cond([[complement(isNil), (p) => p.title], [() => true, () => 'none']]));
 // In a saved list with a generic predicate in front, a guard that does not take every value.
+// @ts-expect-error the saved list has no input restricting the later guard
 export const inlineSaved = cond([[isPresent, () => 1], [complement(isWideText), (v) => v], [() => true, (v) => [v]]]);
 // A callback by name that takes only what is left, with a predicate that has no annotation: at the guard and behind it.
 export const guardByName = pipe(maybeName, cond([[(v) => v !== null, trimText], [() => true, () => '']]));
@@ -828,3 +829,32 @@ export type GenericHandlers = Expect<Equal<ReturnType<typeof genericHandlers<'a'
   trimmed: string | undefined;
   size: number | undefined;
 }>>;
+
+// A failed object guard still admits primitives represented by {} (#29).
+declare const broadInput: {} | null;
+const objectGuard = (v: unknown): v is object =>
+  (typeof v === 'object' && v !== null) || typeof v === 'function';
+const onlyNull = (v: null) => v;
+// @ts-expect-error strings can reach this handler
+pipe(broadInput, unless(objectGuard, onlyNull));
+// @ts-expect-error strings can reach the fallback
+pipe(broadInput, cond([[objectGuard, () => null], [() => true, onlyNull]]));
+
+// Without a contextual input, each call supplies its own type.
+const savedPresent = cond([[complement(isNil), v => v]]);
+const savedPresentPair = cond([[notNil, v => v], [() => true, () => null]]);
+export const reusedPresent = {
+  text: savedPresent(maybeName),
+  post: savedPresent(maybePost),
+  pair: savedPresentPair(maybePost),
+};
+export type ReusedPresent = Expect<Equal<typeof reusedPresent, {
+  text: string | null | undefined;
+  post: Post | null | undefined;
+  pair: Post | null | undefined;
+}>>;
+export const inlineRemainder = pipe(maybeName, cond([
+  [complement(isNil), v => v.length],
+  [() => true, v => v satisfies null],
+]));
+export type InlineRemainder = Expect<Equal<typeof inlineRemainder, number | null | undefined>>;
