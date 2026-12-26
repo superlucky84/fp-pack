@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `cond` narrows the first handler for inline `complement(isNil)` (#37).
+- Two-branch `cond` and `unless` accept named handlers after inferred null checks (#38).
+  For example, `pipe(name, unless(v => v === null, trim))` preserves null and trims strings.
+
 ## 0.24.0
 
 - `map`, `filter` and `take` infer the element union for inputs such as `string[] | number[]` (#36).

@@ -120,6 +120,10 @@ type When = {
   // P & Predicate<T> would then reject a callback that takes only a part of T.
   <F, R, P extends Predicate<T>, T = Annotated<F>>(predicate: Asked<T, P>, fn: F & NotAny<F> & ((value: Given<Passed<T, P>, P>) => R)): (value: T) => Failed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Asked<T, P>, fn: (value: Given<Passed<T, P>, P>) => R, value: T): Failed<T, P> | R;
+  <T, P extends Predicate<T>, R>(
+    predicate: P & ((v: T) => v is NonNullable<T>),
+    fn: (v: NonNullable<NoInfer<T>>) => R
+  ): (value: T) => Failed<T, P> | R;
   // Explicit <T, R> type arguments from earlier versions.
   <T, R>(predicate: (value: T) => boolean): (fn: (value: T) => R) => (value: T) => T | R;
   <T, R>(predicate: (value: T) => boolean, fn: (value: T) => R, value: T): T | R;

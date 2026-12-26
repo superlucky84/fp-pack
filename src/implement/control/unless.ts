@@ -115,6 +115,17 @@ type Unless = {
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R): (value: T) => Passed<T, P> | R;
   <T, P extends Predicate<T> = Predicate<T>, R extends NoInfer<T> = NoInfer<T>>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Same<T, P, R>;
   <T, P extends Predicate<T> = Predicate<T>, R = unknown>(predicate: Open<P> & Predicate<T>, fn: (value: Given<Failed<T, P>, P>) => R, value: T): Passed<T, P> | R;
+  // Try named handlers after the contextual signatures. Exclude cannot
+  // simplify an open type parameter, so handle the null test explicitly.
+  <T, S extends T, R>(
+    predicate: (v: NoInfer<T>) => v is S,
+    fn: (v: Exclude<NoInfer<T>, S>) => R,
+    ...none: unknown extends T ? [never] : []
+  ): (value: T) => S | R;
+  <T, R, P extends Predicate<T>>(
+    predicate: P & ((v: T) => v is T & null) & (P extends Guard<never> ? never : unknown),
+    fn: (v: NoInfer<T> & ({} | undefined)) => R
+  ): (value: T) => (T & null) | R;
   // For a generic guard such as isNil. TypeScript first looks at the call without reading it, and
   // P & Predicate<T> would then reject a callback that takes only a part of T.
   <F, R, P extends Predicate<T>, T = Annotated<F>>(predicate: Asked<T, P>, fn: F & NotAny<F> & ((value: Given<Failed<T, P>, P>) => R)): (value: T) => Passed<T, P> | R;

@@ -12,11 +12,24 @@ export const Cond = () => (
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6">
-      Define <code>const notNil = complement(isNil)</code> before the list and
-      use <code>[notNil, (v) =&gt; v.length]</code> so the handler gets a
-      non-null value. If TypeScript checks the handler before narrowing the
-      input, wrap <code>trim</code> in <code>(v) =&gt; trim(v)</code>.
+      Use <code>complement(isNil)</code> directly in the first branch to exclude
+      null and undefined from its handler. In a two-branch list you can also
+      pass a named function such as <code>trim</code>.
     </p>
+    <CodeBlock
+      language="typescript"
+      code={`import { complement, cond, isNil, pipe, trim } from 'fp-pack';
+
+declare const name: string | null;
+const size = pipe(name, cond([
+  [complement(isNil), v => v.length],
+  [() => true, () => 0],
+]));
+const label = pipe(name, cond([
+  [v => v !== null, trim],
+  [() => true, () => ''],
+]));`}
+    />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
 
@@ -139,10 +152,7 @@ withDefault(-5);   // 'Not positive: -5'`}
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
       If a condition is a type guard, its handler gets the narrowed value, and
       the branches after it get what is left. The result still contains{' '}
-      <code>undefined</code>. Start with <code>isNil</code> rather than{' '}
-      <code>complement(isNil)</code>: TypeScript does not read the second one
-      when it is written inside the list. Save it in a variable first if you
-      need it.
+      <code>undefined</code>.
     </p>
 
     {/* inference-usability: cond reads a type guard */}

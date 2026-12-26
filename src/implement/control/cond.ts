@@ -122,12 +122,35 @@ type Beginnings<L extends readonly unknown[], Rest extends readonly unknown[] = 
   | readonly [...L, ...Rest]
   | (L extends readonly [...infer Shorter, unknown] ? (Shorter extends [] ? never : Beginnings<Shorter>) : never);
 
+// TypeScript defers calls returning a generic function while it types the list.
+// Give inline complement(isNil) a non-null contextual type, then require the
+// exact guard. Before P is known, keep contextual typing for calls like some(...).
+type PresentBranch<T, P, R> = readonly [
+  predicate: [P] extends [never] ? Predicate<Given<T, P>>
+    : P & (Is<P, <V>(v: V) => v is V & {}> extends true ? unknown : never),
+  handler: (value: Given<NonNullable<T>, P>) => R,
+];
+
+// Both first-branch signatures must cover the same lengths. A shorter leading
+// signature widens literal returns even on lists it eventually rejects.
+type Cases<T, P, First, Ps extends readonly unknown[], Rs, More extends readonly Anything[], Last> =
+  Beginnings<[First, ...Later<Rest<Start<T, P>, P>, P, Ps, Rs>], {
+    [K in keyof More]: Tail<RestOf<T, [P, ...Ps]>, More[K] | Last>;
+  }>;
+
+// A generic input may still contain a type parameter after removing null.
+// Only an independently typed unary handler supplies evidence here. Zero-arg
+// handlers and placeholders inferred while typing a saved list must fall through.
+type NamedHandler<F extends (v: never) => unknown> = Parameters<F> extends [infer A]
+  ? Is<A, never> extends true ? never : Is<A, {}> extends true ? never : unknown
+  : never;
+
 /**
  * cond - 다중 조건 분기 (switch 대체)
  *
  * Every branch gets what the predicates before it leave of T. From the seventeenth branch on all get what the sixteenth
  * leaves.
- * One signature for all lengths and not one for each: TypeScript would give the callbacks of a longer list their
+ * Use the same list of lengths for each first branch: TypeScript would give the callbacks of a longer list their
  * types in the shortest one. A list of lengths and not optional branches: these would let `undefined` in.
  */
 function cond<
@@ -136,20 +159,46 @@ function cond<
   T = Annotated<P1>, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never,
   R10 = never, R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never, R17 = never
 >(
-  conditions: Beginnings<[
-    Branch<T, P1, R1>,
-    ...Later<
-      Rest<Start<T, P1>, P1>, P1,
-      [P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16],
-      [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16]
-    >
-  ], {
-    [K in keyof More]: Tail<
-      RestOf<T, [P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16]>, More[K] | R17
-    >;
-  }>
+  conditions: Cases<
+    T, P1, PresentBranch<T, P1, R1>,
+    [P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16],
+    [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16], More, R17
+  >
 ): (value: T) =>
   R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 | R15 | R16 | R17 | Results<More> | undefined;
+function cond<
+  P1 extends Predicate<T>, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, R1,
+  More extends readonly Anything[],
+  T = Annotated<P1>, R2 = never, R3 = never, R4 = never, R5 = never, R6 = never, R7 = never, R8 = never, R9 = never,
+  R10 = never, R11 = never, R12 = never, R13 = never, R14 = never, R15 = never, R16 = never, R17 = never
+>(
+  conditions: Cases<
+    T, P1, Branch<T, P1, R1>,
+    [P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16],
+    [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16], More, R17
+  >
+): (value: T) =>
+  R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 | R14 | R15 | R16 | R17 | Results<More> | undefined;
+// A named handler can supply the narrowed type once the pipeline has fixed T.
+// Check the predicate and the remaining branch against that same input.
+function cond<T, S extends T, R, U>(
+  conditions: readonly [
+    readonly [(v: NoInfer<T>) => v is S, (v: S) => R],
+    readonly [(v: NoInfer<T>) => boolean, (v: Exclude<NoInfer<T>, S>) => U],
+  ], ...none: unknown extends T ? [never] : []
+): (value: T) => R | U | undefined;
+function cond<T, F extends (v: never) => unknown, R, U>(
+  conditions: readonly [
+    readonly [(v: NoInfer<T>) => v is NonNullable<T>, F & ((v: NonNullable<NoInfer<T>>) => R) & NamedHandler<F>],
+    readonly [(v: NoInfer<T>) => boolean, (v: NoInfer<T>) => U],
+  ]
+): (value: T) => R | U | undefined;
+function cond<T, P extends Predicate<T>, F extends (v: never) => unknown, R, U>(
+  conditions: readonly [
+    readonly [P & ((v: T) => v is T & null) & (P extends Guard<never> ? never : unknown), (v: NoInfer<T>) => R],
+    readonly [(v: NoInfer<T>) => boolean, F & ((v: NoInfer<T> & ({} | undefined)) => U) & NamedHandler<F>],
+  ]
+): (value: T) => R | U | undefined;
 // A list in place where nothing says what T is: the result is a function with a type parameter, `<T>(value: T) => ...`,
 // and the callbacks get T. Only the first predicate decides: one for `unknown` further down would make T `unknown`.
 // _Third is there for two explicit type arguments, <T, R>, which mean the signatures below.
