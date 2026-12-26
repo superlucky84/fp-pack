@@ -41,6 +41,7 @@ const resolveRouteForLanguage = (path: string, lang: 'en' | 'ko'): string => {
 
 // Native anchors preserve the deployment directory and browser gestures.
 export function routeHref(path: string) {
+  if (/^(https?:|mailto:)/.test(path)) return path;
   return '#' + resolveRouteForLanguage(path, isKoreanRoute() ? 'ko' : 'en');
 }
 
