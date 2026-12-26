@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamConcat_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -509,11 +509,7 @@ function concat<T>(other: Iterable<T>) {
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/stream/append"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/append');
-        }}
+        href={routeHref('/stream/append')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -525,11 +521,7 @@ function concat<T>(other: Iterable<T>) {
       </a>
 
       <a
-        href="/stream/prepend"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/prepend');
-        }}
+        href={routeHref('/stream/prepend')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -541,11 +533,7 @@ function concat<T>(other: Iterable<T>) {
       </a>
 
       <a
-        href="/stream/flatten"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatten');
-        }}
+        href={routeHref('/stream/flatten')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -557,11 +545,7 @@ function concat<T>(other: Iterable<T>) {
       </a>
 
       <a
-        href="/stream/zip"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/zip');
-        }}
+        href={routeHref('/stream/zip')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

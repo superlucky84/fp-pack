@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamTake = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -17,22 +17,14 @@ export const StreamTake = () => (
         TypeScript may not infer the final data type for this utility. Use
         pipeHint, a small type hint, or a data-first wrapper. See{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Type Usage
         </a>{' '}
         and{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Detailed Guide
@@ -441,11 +433,7 @@ const inefficientExample = Array.from({ length: 1000000 }, (_, i) => i)
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/stream/takeWhile"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/takeWhile');
-        }}
+        href={routeHref('/stream/takeWhile')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -457,11 +445,7 @@ const inefficientExample = Array.from({ length: 1000000 }, (_, i) => i)
       </a>
 
       <a
-        href="/stream/drop"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/drop');
-        }}
+        href={routeHref('/stream/drop')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -473,11 +457,7 @@ const inefficientExample = Array.from({ length: 1000000 }, (_, i) => i)
       </a>
 
       <a
-        href="/stream/range"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/range');
-        }}
+        href={routeHref('/stream/range')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -489,11 +469,7 @@ const inefficientExample = Array.from({ length: 1000000 }, (_, i) => i)
       </a>
 
       <a
-        href="/stream/filter"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

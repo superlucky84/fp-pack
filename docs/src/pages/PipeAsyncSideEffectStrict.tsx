@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const PipeAsyncSideEffectStrict = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -70,21 +70,13 @@ const check = pipeAsyncSideEffect(
 
     <div class="flex flex-wrap gap-4 mt-8">
       <a
-        href="/async/pipeAsyncSideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/pipeAsyncSideEffect');
-        }}
+        href={routeHref('/async/pipeAsyncSideEffect')}
         class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
       >
         Go to pipeAsyncSideEffect
       </a>
       <a
-        href="/guide/pipe-choice-guide"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/guide/pipe-choice-guide');
-        }}
+        href={routeHref('/guide/pipe-choice-guide')}
         class="inline-block px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
       >
         Read the Pipe Selection Guide

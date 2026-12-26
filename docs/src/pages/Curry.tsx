@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Curry = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -61,16 +61,7 @@ add2(10); // 12`}
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
       Use curryN(arity, fn) to choose execution timing for default, optional or
       rest parameters. Existing curry follows fn.length and supports typed 2–5
-      required parameters.{' '}
-      <a
-        href="/composition/curryN"
-        onClick={(event: Event) => {
-          event.preventDefault();
-          navigateTo('/composition/curryN');
-        }}
-      >
-        curryN
-      </a>
+      required parameters. <a href={routeHref('/composition/curryN')}>curryN</a>
     </p>
 
     <CodeBlock
@@ -473,11 +464,7 @@ add1and2(10);       // 13`}
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -489,11 +476,7 @@ add1and2(10);       // 13`}
       </a>
 
       <a
-        href="/composition/partial"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/partial');
-        }}
+        href={routeHref('/composition/partial')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -505,11 +488,7 @@ add1and2(10);       // 13`}
       </a>
 
       <a
-        href="/composition/flip"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/flip');
-        }}
+        href={routeHref('/composition/flip')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

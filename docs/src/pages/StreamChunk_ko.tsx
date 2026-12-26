@@ -1,10 +1,7 @@
+import { routeHref } from '@/store';
 import { CodeBlock } from '@/components/CodeBlock';
 
 export const StreamChunk_ko = () => {
-  const navigateTo = (path: string) => {
-    window.location.hash = path;
-  };
-
   return (
     <div class="prose prose-lg dark:prose-invert max-w-none">
       <h1 class="text-3xl md:text-4xl font-semibold text-gray-900 dark:text-white mb-6">
@@ -24,22 +21,14 @@ export const StreamChunk_ko = () => {
           못할 수 있습니다. pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을
           사용하세요. 자세한 내용은{' '}
           <a
-            href="/guide/type-usage"
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/guide/type-usage');
-            }}
+            href={routeHref('/guide/type-usage')}
             class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
           >
             타입 활용
           </a>{' '}
           과{' '}
           <a
-            href="/guide"
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/guide');
-            }}
+            href={routeHref('/guide')}
             class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
           >
             상세 가이드
@@ -645,8 +634,8 @@ const firstBatch = pipe(
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <button
-          onClick={() => navigateTo('/stream/flatMap')}
+        <a
+          href={routeHref('/stream/flatMap')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
@@ -655,30 +644,30 @@ const firstBatch = pipe(
           <p class="text-sm text-gray-600 dark:text-gray-400">
             중첩된 구조를 변환하고 평탄화 (청킹의 반대)
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/map')}
+        <a
+          href={routeHref('/stream/map')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">map</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             각 요소를 개별적으로 변환
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/take')}
+        <a
+          href={routeHref('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             처리할 청크 수 제한
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/toArray')}
+        <a
+          href={routeHref('/stream/toArray')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
@@ -687,7 +676,7 @@ const firstBatch = pipe(
           <p class="text-sm text-gray-600 dark:text-gray-400">
             모든 청크를 배열로 구체화
           </p>
-        </button>
+        </a>
       </div>
     </div>
   );

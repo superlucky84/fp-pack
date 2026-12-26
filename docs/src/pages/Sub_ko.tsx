@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Sub_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -51,51 +51,39 @@ sub(1, 2);   // -1`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/add');
-        }}
+        href={routeHref('/math/add')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           add
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">두 수를 더합니다</p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/mul');
-        }}
+        href={routeHref('/math/mul')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           mul
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">두 수를 곱합니다</p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/div');
-        }}
+        href={routeHref('/math/div')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           div
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">두 수를 나눕니다</p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/sum');
-        }}
+        href={routeHref('/math/sum')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           sum
@@ -103,7 +91,7 @@ sub(1, 2);   // -1`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           숫자 배열의 합을 구합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

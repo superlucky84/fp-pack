@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const AssocPath_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -63,12 +63,9 @@ const result = pipe(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/assoc');
-        }}
+        href={routeHref('/object/assoc')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           assoc
@@ -76,14 +73,11 @@ const result = pipe(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           최상위 키를 불변으로 설정합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/dissocPath');
-        }}
+        href={routeHref('/object/dissocPath')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           dissocPath
@@ -91,14 +85,11 @@ const result = pipe(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           중첩 경로를 불변으로 제거합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/path');
-        }}
+        href={routeHref('/object/path')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           path
@@ -106,14 +97,11 @@ const result = pipe(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           중첩 경로를 안전하게 읽습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/pathOr');
-        }}
+        href={routeHref('/object/pathOr')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           pathOr
@@ -121,7 +109,7 @@ const result = pipe(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           기본값과 함께 중첩 경로를 읽습니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

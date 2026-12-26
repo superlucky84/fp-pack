@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamFlatten = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -618,12 +618,9 @@ async function* flattenAsync<T>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatMap');
-        }}
+        href={routeHref('/stream/flatMap')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatMap
@@ -632,14 +629,11 @@ async function* flattenAsync<T>(
           Combine mapping and flattening in one operation. Use when you need to
           transform and flatten simultaneously.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -648,14 +642,11 @@ async function* flattenAsync<T>(
           Concatenate multiple iterables sequentially. Use when combining
           sequences at the same nesting level.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -664,14 +655,11 @@ async function* flattenAsync<T>(
           Transform each value without flattening. Often used before flatten to
           prepare nested structures.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/reduce');
-        }}
+        href={routeHref('/stream/reduce')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           reduce
@@ -680,7 +668,7 @@ async function* flattenAsync<T>(
           Aggregate values from a flattened stream. Use after flatten to compute
           summary statistics or combine results.
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

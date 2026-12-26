@@ -22,18 +22,28 @@ export const appStore = lstore<{
 const store = appStore.watch();
 
 // Check if current route is Korean
-export const isKoreanRoute = () => store.route.startsWith('/ko');
+export const isKoreanRoute = () => /^\/ko(?:\/|$)/.test(store.route);
 
 // Resolve route for given language
 const resolveRouteForLanguage = (path: string, lang: 'en' | 'ko'): string => {
   const normalized = path.replace(/\/+$/, '') || '/';
 
   if (lang === 'ko') {
-    return normalized.startsWith('/ko') ? normalized : `/ko${normalized}`;
+    return /^\/ko(?:\/|$)/.test(normalized)
+      ? normalized
+      : normalized === '/'
+        ? '/ko'
+        : `/ko${normalized}`;
   } else {
-    return normalized.replace(/^\/ko/, '') || '/';
+    return normalized.replace(/^\/ko(?=\/|$)/, '') || '/';
   }
 };
+
+// Native anchors preserve the deployment directory and browser gestures.
+export function routeHref(path: string) {
+  if (/^(https?:|mailto:)/.test(path)) return path;
+  return '#' + resolveRouteForLanguage(path, isKoreanRoute() ? 'ko' : 'en');
+}
 
 // Internal navigation
 const navigateInternal = (path: string) => {

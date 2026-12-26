@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Flatten_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -130,11 +130,7 @@ const allTags = pipe(
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/ko/array/flattenDeep"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/flattenDeep');
-        }}
+        href={routeHref('/ko/array/flattenDeep')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -146,11 +142,7 @@ const allTags = pipe(
       </a>
 
       <a
-        href="/ko/array/flatMap"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/flatMap');
-        }}
+        href={routeHref('/ko/array/flatMap')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -162,11 +154,7 @@ const allTags = pipe(
       </a>
 
       <a
-        href="/ko/array/chunk"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/chunk');
-        }}
+        href={routeHref('/ko/array/chunk')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -178,11 +166,7 @@ const allTags = pipe(
       </a>
 
       <a
-        href="/ko/stream/flatten"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/stream/flatten');
-        }}
+        href={routeHref('/ko/stream/flatten')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

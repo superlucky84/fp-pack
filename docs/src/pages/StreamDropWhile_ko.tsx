@@ -1,10 +1,7 @@
+import { routeHref } from '@/store';
 import { CodeBlock } from '@/components/CodeBlock';
 
 export const StreamDropWhile_ko = () => {
-  const navigateTo = (path: string) => {
-    window.location.hash = path;
-  };
-
   return (
     <div class="prose prose-lg dark:prose-invert max-w-none">
       <h1 class="text-3xl md:text-4xl font-semibold text-gray-900 dark:text-white mb-6">
@@ -550,18 +547,18 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <button
-          onClick={() => navigateTo('/stream/drop')}
+        <a
+          href={routeHref('/stream/drop')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">drop</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             처음 N개 요소 건너뛰기 (개수 기반)
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/takeWhile')}
+        <a
+          href={routeHref('/stream/takeWhile')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
@@ -570,20 +567,20 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           <p class="text-sm text-gray-600 dark:text-gray-400">
             조건이 유지되는 동안 요소 가져오기 (dropWhile의 반대)
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/take')}
+        <a
+          href={routeHref('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             처음 N개 요소 가져오기 (개수 기반)
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/filter')}
+        <a
+          href={routeHref('/stream/filter')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
@@ -592,7 +589,7 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           <p class="text-sm text-gray-600 dark:text-gray-400">
             조건에 따라 전체 스트림의 요소 필터링
           </p>
-        </button>
+        </a>
       </div>
     </div>
   );

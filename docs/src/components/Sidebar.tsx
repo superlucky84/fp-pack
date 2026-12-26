@@ -1,5 +1,5 @@
 import { mount } from 'lithent';
-import { appStore, navigateTo } from '@/store';
+import { appStore, routeHref } from '@/store';
 
 export const Sidebar = mount(renew => {
   const store = appStore.watch(renew);
@@ -185,6 +185,10 @@ export const Sidebar = mount(renew => {
           { title: 'sort', path: '/array/sort' },
           { title: 'sortBy', path: '/array/sortBy' },
           { title: 'take', path: '/array/take' },
+          { title: 'append', path: '/array/append' },
+          { title: 'prepend', path: '/array/prepend' },
+          { title: 'concat', path: '/array/concat' },
+          { title: 'scan', path: '/array/scan' },
           { title: 'takeWhile', path: '/array/takeWhile' },
           { title: 'uniq', path: '/array/uniq' },
           { title: 'uniqBy', path: '/array/uniqBy' },
@@ -313,11 +317,15 @@ export const Sidebar = mount(renew => {
                     return (
                       <li key={item.path}>
                         <a
-                          href={item.path}
-                          onClick={(e: Event) => {
-                            if (!isExternal) {
-                              e.preventDefault();
-                              navigateTo(item.path);
+                          href={routeHref(item.path)}
+                          onClick={(e: MouseEvent) => {
+                            if (
+                              !isExternal &&
+                              !e.metaKey &&
+                              !e.ctrlKey &&
+                              !e.shiftKey &&
+                              !e.altKey
+                            ) {
                               store.sidebarOpen = false; // Close sidebar on mobile after navigation
                             }
                           }}

@@ -1,4 +1,4 @@
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 import { CodeBlock } from '@/components/CodeBlock';
 import { OrderWorkflow } from '@/components/OrderWorkflow';
 
@@ -19,10 +19,6 @@ export const Home_ko = () => (
 
     <a
       href="#/ko/playground"
-      onClick={(event: Event) => {
-        event.preventDefault();
-        navigateTo('/playground');
-      }}
       class="block p-6 mb-8 bg-green-50 border border-green-200 rounded-xl text-green-900"
     >
       <strong>직접 만져보는 fp-pack →</strong>
@@ -598,11 +594,7 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
       </p>
       <p class="text-sm text-indigo-800 dark:text-indigo-300">
         <a
-          href="/ko/ai-agent-addon"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/ko/ai-agent-addon');
-          }}
+          href={routeHref('/ko/ai-agent-addon')}
           class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer"
         >
           AI Agent Role Add-on 자세히 보기 →
@@ -623,11 +615,7 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
         class="block p-6 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg border border-blue-200 dark:border-blue-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors cursor-pointer"
       >
         <h3 class="text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -639,11 +627,7 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
       </a>
 
       <a
-        href="/composition/compose"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/compose');
-        }}
+        href={routeHref('/composition/compose')}
         class="block p-6 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg border border-purple-200 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-600 transition-colors cursor-pointer"
       >
         <h3 class="text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -655,11 +639,7 @@ Copy-Item node_modules/fp-pack/dist/skills/fp-pack/* $HOME/.codex/skills/fp-pack
       </a>
 
       <a
-        href="/composition/curry"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/curry');
-        }}
+        href={routeHref('/composition/curry')}
         class="block p-6 bg-gradient-to-r from-pink-50 to-red-50 dark:from-pink-900/20 dark:to-red-900/20 rounded-lg border border-pink-200 dark:border-pink-800 hover:border-pink-400 dark:hover:border-pink-600 transition-colors cursor-pointer"
       >
         <h3 class="text-xl font-medium text-pink-600 dark:text-pink-400 mb-2">

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Match_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -100,12 +100,9 @@ if (res) {
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/replace');
-        }}
+        href={routeHref('/string/replace')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           replace
@@ -113,14 +110,11 @@ if (res) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열 일부를 치환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/split');
-        }}
+        href={routeHref('/string/split')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           split
@@ -128,14 +122,11 @@ if (res) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열을 구분자로 나눕니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/startsWith');
-        }}
+        href={routeHref('/string/startsWith')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           startsWith
@@ -143,14 +134,11 @@ if (res) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열이 접두사로 시작하는지 확인합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/string/endsWith');
-        }}
+        href={routeHref('/string/endsWith')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           endsWith
@@ -158,7 +146,7 @@ if (res) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           문자열이 접미사로 끝나는지 확인합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const MapMaybe = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -60,12 +60,9 @@ const names = mapMaybe((user: { name?: string }) => user.name)(users);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/map');
-        }}
+        href={routeHref('/array/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -73,14 +70,11 @@ const names = mapMaybe((user: { name?: string }) => user.name)(users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Transform every value
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/filter');
-        }}
+        href={routeHref('/array/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -88,14 +82,11 @@ const names = mapMaybe((user: { name?: string }) => user.name)(users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Keep values that match a predicate
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/equality/isNil');
-        }}
+        href={routeHref('/equality/isNil')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           isNil
@@ -103,14 +94,11 @@ const names = mapMaybe((user: { name?: string }) => user.name)(users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Check for null or undefined
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/maybe');
-        }}
+        href={routeHref('/nullable/maybe')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           maybe
@@ -118,7 +106,7 @@ const names = mapMaybe((user: { name?: string }) => user.name)(users);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Safe nullable transformations
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

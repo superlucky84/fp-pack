@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Drop_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -18,22 +18,14 @@ export const Drop_ko = () => (
         pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
         내용은{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           타입 활용
         </a>{' '}
         과{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           상세 가이드
@@ -414,12 +406,9 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/take');
-        }}
+        href={routeHref('/ko/array/take')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           take
@@ -427,14 +416,11 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           앞에서부터 N개를 가져옵니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/dropWhile');
-        }}
+        href={routeHref('/ko/array/dropWhile')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           dropWhile
@@ -442,14 +428,11 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건이 참인 동안 값을 제거합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/takeWhile');
-        }}
+        href={routeHref('/ko/array/takeWhile')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           takeWhile
@@ -457,14 +440,11 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건이 참인 동안 값을 가져옵니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/tail');
-        }}
+        href={routeHref('/ko/array/tail')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           tail
@@ -472,7 +452,7 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
         <p class="text-sm text-gray-600 dark:text-gray-400">
           첫 요소만 제거합니다
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -486,10 +466,7 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
       <ul class="list-disc list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>
           <a
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/array/filter');
-            }}
+            href={routeHref('/array/filter')}
             class="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
           >
             filter
@@ -498,10 +475,7 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
         </li>
         <li>
           <a
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/array/chunk');
-            }}
+            href={routeHref('/array/chunk')}
             class="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
           >
             chunk
@@ -510,10 +484,7 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
         </li>
         <li>
           <a
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/composition/pipe');
-            }}
+            href={routeHref('/composition/pipe')}
             class="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
           >
             pipe

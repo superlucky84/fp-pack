@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Tap0_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -117,11 +117,7 @@ init();
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/composition/tap"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/tap');
-        }}
+        href={routeHref('/composition/tap')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-pink-500 dark:hover:border-pink-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-pink-600 dark:text-pink-400 mb-2">
@@ -133,11 +129,7 @@ init();
       </a>
 
       <a
-        href="/composition/from"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/from');
-        }}
+        href={routeHref('/composition/from')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-emerald-600 dark:text-emerald-400 mb-2">
@@ -149,11 +141,7 @@ init();
       </a>
 
       <a
-        href="/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">

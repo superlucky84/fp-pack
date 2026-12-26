@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Maybe_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -540,12 +540,9 @@ processIfActive(null);                              // null`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/fold');
-        }}
+        href={routeHref('/nullable/fold')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           fold
@@ -553,14 +550,11 @@ processIfActive(null);                              // null`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           null/undefined 값을 처리합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/getOrElse');
-        }}
+        href={routeHref('/nullable/getOrElse')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           getOrElse
@@ -568,14 +562,11 @@ processIfActive(null);                              // null`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           값이 없을 때 기본값을 제공합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/mapMaybe');
-        }}
+        href={routeHref('/nullable/mapMaybe')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           mapMaybe
@@ -583,14 +574,11 @@ processIfActive(null);                              // null`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           null/undefined 결과를 제거합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/result');
-        }}
+        href={routeHref('/nullable/result')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           result
@@ -598,7 +586,7 @@ processIfActive(null);                              // null`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           성공/실패를 감싸서 반환합니다
         </p>
-      </div>
+      </a>
     </div>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -609,11 +597,7 @@ processIfActive(null);                              // null`}
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/nullable/getOrElse"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/getOrElse');
-        }}
+        href={routeHref('/nullable/getOrElse')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -625,11 +609,7 @@ processIfActive(null);                              // null`}
       </a>
 
       <a
-        href="/nullable/mapMaybe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/mapMaybe');
-        }}
+        href={routeHref('/nullable/mapMaybe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

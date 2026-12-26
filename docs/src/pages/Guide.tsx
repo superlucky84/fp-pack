@@ -1,6 +1,6 @@
 import { CodeBlock } from '@/components/CodeBlock';
 import { PipeDecisionTable } from '@/components/PipeDecisionTable';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Guide = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -249,8 +249,8 @@ const fetchUserData = async (userId: string) => {
         and pipe. All of them check every step, so you only look at whether a
         step is async and whether a step can fail.
       </p>
-      <button
-        onClick={() => navigateTo('/guide/pipe-choice-guide')}
+      <a
+        href={routeHref('/guide/pipe-choice-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         Read the Pipe Choice Guide
@@ -267,7 +267,7 @@ const fetchUserData = async (userId: string) => {
             d="M9 5l7 7-7 7"
           />
         </svg>
-      </button>
+      </a>
     </div>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -284,8 +284,8 @@ const fetchUserData = async (userId: string) => {
         Learn when to use SideEffect pipelines, how short-circuiting works, and
         how to handle results safely with runPipeResult and matchSideEffect.
       </p>
-      <button
-        onClick={() => navigateTo('/guide/side-effect-guide')}
+      <a
+        href={routeHref('/guide/side-effect-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         Read the SideEffect Usage Guide
@@ -302,7 +302,7 @@ const fetchUserData = async (userId: string) => {
             d="M9 5l7 7-7 7"
           />
         </svg>
-      </button>
+      </a>
     </div>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
@@ -1158,8 +1158,8 @@ const result = processLargeDataset(range(1, 1000000));`}
         to see all available functions:
       </p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <button
-          onClick={() => navigateTo('/composition/pipe')}
+        <a
+          href={routeHref('/composition/pipe')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
           <div class="font-semibold text-green-700 dark:text-green-300">
@@ -1168,9 +1168,9 @@ const result = processLargeDataset(range(1, 1000000));`}
           <div class="text-sm text-gray-600 dark:text-gray-400">
             pipe, compose, curry, and more
           </div>
-        </button>
-        <button
-          onClick={() => navigateTo('/stream/map')}
+        </a>
+        <a
+          href={routeHref('/stream/map')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
           <div class="font-semibold text-green-700 dark:text-green-300">
@@ -1179,7 +1179,7 @@ const result = processLargeDataset(range(1, 1000000));`}
           <div class="text-sm text-gray-600 dark:text-gray-400">
             Lazy processing for large datasets
           </div>
-        </button>
+        </a>
       </div>
     </div>
   </div>

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamFilter_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -540,12 +540,9 @@ async function* filterAsync<T>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -553,14 +550,11 @@ async function* filterAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           매핑 함수로 각 값을 변환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/find');
-        }}
+        href={routeHref('/stream/find')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           find
@@ -568,14 +562,11 @@ async function* filterAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건과 일치하는 첫 번째 값을 찾습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/takeWhile');
-        }}
+        href={routeHref('/stream/takeWhile')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           takeWhile
@@ -583,14 +574,11 @@ async function* filterAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건이 참인 동안만 값을 산출합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/dropWhile');
-        }}
+        href={routeHref('/stream/dropWhile')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           dropWhile
@@ -598,7 +586,7 @@ async function* filterAsync<T>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           조건이 참인 동안 값을 건너뜁니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

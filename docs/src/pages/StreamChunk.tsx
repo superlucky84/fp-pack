@@ -1,10 +1,7 @@
+import { routeHref } from '@/store';
 import { CodeBlock } from '@/components/CodeBlock';
 
 export const StreamChunk = () => {
-  const navigateTo = (path: string) => {
-    window.location.hash = path;
-  };
-
   return (
     <div class="prose prose-lg dark:prose-invert max-w-none">
       <h1 class="text-3xl md:text-4xl font-semibold text-gray-900 dark:text-white mb-6">
@@ -24,22 +21,14 @@ export const StreamChunk = () => {
           TypeScript may not infer the final data type for this utility. Use
           pipeHint, a small type hint, or a data-first wrapper. See{' '}
           <a
-            href="/guide/type-usage"
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/guide/type-usage');
-            }}
+            href={routeHref('/guide/type-usage')}
             class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
           >
             Type Usage
           </a>{' '}
           and{' '}
           <a
-            href="/guide"
-            onClick={(e: Event) => {
-              e.preventDefault();
-              navigateTo('/guide');
-            }}
+            href={routeHref('/guide')}
             class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
           >
             Detailed Guide
@@ -655,8 +644,8 @@ const firstBatch = pipe(
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <button
-          onClick={() => navigateTo('/stream/flatMap')}
+        <a
+          href={routeHref('/stream/flatMap')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
@@ -665,30 +654,30 @@ const firstBatch = pipe(
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Transform and flatten nested structures (opposite of chunking)
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/map')}
+        <a
+          href={routeHref('/stream/map')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">map</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Transform each element individually
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/take')}
+        <a
+          href={routeHref('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Limit the number of chunks to process
           </p>
-        </button>
+        </a>
 
-        <button
-          onClick={() => navigateTo('/stream/toArray')}
+        <a
+          href={routeHref('/stream/toArray')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
           <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
@@ -697,7 +686,7 @@ const firstBatch = pipe(
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Materialize all chunks into an array
           </p>
-        </button>
+        </a>
       </div>
     </div>
   );

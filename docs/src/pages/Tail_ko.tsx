@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Tail_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -121,12 +121,9 @@ const rest = tail(numbers);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/head');
-        }}
+        href={routeHref('/ko/array/head')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           head
@@ -134,14 +131,11 @@ const rest = tail(numbers);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           배열의 첫 요소를 반환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/init');
-        }}
+        href={routeHref('/ko/array/init')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           init
@@ -149,14 +143,11 @@ const rest = tail(numbers);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           마지막 요소를 제외한 나머지를 반환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/last');
-        }}
+        href={routeHref('/ko/array/last')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           last
@@ -164,14 +155,11 @@ const rest = tail(numbers);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           배열의 마지막 요소를 반환합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/ko/array/drop');
-        }}
+        href={routeHref('/ko/array/drop')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           drop
@@ -179,7 +167,7 @@ const rest = tail(numbers);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           앞에서 N개를 제거합니다
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -188,11 +176,7 @@ const rest = tail(numbers);
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/head"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/head');
-        }}
+        href={routeHref('/array/head')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -204,11 +188,7 @@ const rest = tail(numbers);
       </a>
 
       <a
-        href="/array/drop"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/drop');
-        }}
+        href={routeHref('/array/drop')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

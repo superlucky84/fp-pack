@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const ZipWith = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -127,11 +127,7 @@ const lines = pipe(
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/zip"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zip');
-        }}
+        href={routeHref('/array/zip')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -143,11 +139,7 @@ const lines = pipe(
       </a>
 
       <a
-        href="/array/unzip"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/unzip');
-        }}
+        href={routeHref('/array/unzip')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -159,11 +151,7 @@ const lines = pipe(
       </a>
 
       <a
-        href="/array/zipIndex"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/zipIndex');
-        }}
+        href={routeHref('/array/zipIndex')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -175,11 +163,7 @@ const lines = pipe(
       </a>
 
       <a
-        href="/stream/zipWith"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/zipWith');
-        }}
+        href={routeHref('/stream/zipWith')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

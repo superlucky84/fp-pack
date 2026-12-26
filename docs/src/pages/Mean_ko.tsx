@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Mean_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -53,12 +53,9 @@ mean([]);          // NaN`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/sum');
-        }}
+        href={routeHref('/math/sum')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           sum
@@ -66,14 +63,11 @@ mean([]);          // NaN`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           숫자 배열의 합을 구합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/min');
-        }}
+        href={routeHref('/math/min')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           min
@@ -81,14 +75,11 @@ mean([]);          // NaN`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           최솟값을 찾습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/max');
-        }}
+        href={routeHref('/math/max')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           max
@@ -96,14 +87,11 @@ mean([]);          // NaN`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           최댓값을 찾습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/math/round');
-        }}
+        href={routeHref('/math/round')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           round
@@ -111,7 +99,7 @@ mean([]);          // NaN`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           가장 가까운 정수로 반올림합니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

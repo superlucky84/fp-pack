@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamMap = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -542,12 +542,9 @@ async function* mapAsync<T, R>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -555,14 +552,11 @@ async function* mapAsync<T, R>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Filter values based on a predicate function
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatMap');
-        }}
+        href={routeHref('/stream/flatMap')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatMap
@@ -570,14 +564,11 @@ async function* mapAsync<T, R>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Map and flatten in a single operation
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/reduce');
-        }}
+        href={routeHref('/stream/reduce')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           reduce
@@ -585,14 +576,11 @@ async function* mapAsync<T, R>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Reduce an iterable to a single value
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           pipe
@@ -600,7 +588,7 @@ async function* mapAsync<T, R>(
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Compose multiple transformations into a pipeline
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

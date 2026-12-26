@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const TypeUsage_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -675,12 +675,9 @@ console.log(userName);  // '에러: NOT_FOUND'`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/curry');
-        }}
+        href={routeHref('/composition/curry')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           curry
@@ -688,14 +685,11 @@ console.log(userName);  // '에러: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           실용적인 예제와 함께 커링 및 데이터-마지막 패턴에 대해 배우세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/from');
-        }}
+        href={routeHref('/composition/from')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           from
@@ -703,14 +697,11 @@ console.log(userName);  // '에러: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           더 깔끔한 함수형 조합을 위해 고정 값으로 파이프라인을 초기화하세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/toAsync');
-        }}
+        href={routeHref('/stream/toAsync')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           toAsync
@@ -718,14 +709,11 @@ console.log(userName);  // '에러: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           모든 iterable 입력을 균일한 처리를 위해 비동기 iterable로 변환하세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-pink-400 dark:hover:border-pink-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/guide');
-        }}
+        href={routeHref('/guide')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           상세 가이드
@@ -733,7 +721,7 @@ console.log(userName);  // '에러: NOT_FOUND'`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           fp-pack 개념과 패턴에 대한 종합 가이드입니다.
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

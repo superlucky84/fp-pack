@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const TakeWhile = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -175,11 +175,7 @@ const readyIds = pipe(
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/dropWhile"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/dropWhile');
-        }}
+        href={routeHref('/array/dropWhile')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -191,11 +187,7 @@ const readyIds = pipe(
       </a>
 
       <a
-        href="/array/take"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/take');
-        }}
+        href={routeHref('/array/take')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -207,11 +199,7 @@ const readyIds = pipe(
       </a>
 
       <a
-        href="/array/filter"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/filter');
-        }}
+        href={routeHref('/array/filter')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -223,11 +211,7 @@ const readyIds = pipe(
       </a>
 
       <a
-        href="/stream/takeWhile"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/takeWhile');
-        }}
+        href={routeHref('/stream/takeWhile')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

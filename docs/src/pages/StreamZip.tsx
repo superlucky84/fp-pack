@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamZip = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -18,22 +18,14 @@ export const StreamZip = () => (
         TypeScript may not infer the final data type for this utility. Use
         pipeHint, a small type hint, or a data-first wrapper. See{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Type Usage
         </a>{' '}
         and{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Detailed Guide
@@ -567,8 +559,8 @@ const sample = pipe(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <button
-        onClick={() => navigateTo('/stream/zipWith')}
+      <a
+        href={routeHref('/stream/zipWith')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -577,10 +569,10 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           Combine iterables with custom transformation function
         </div>
-      </button>
+      </a>
 
-      <button
-        onClick={() => navigateTo('/stream/map')}
+      <a
+        href={routeHref('/stream/map')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -589,10 +581,10 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           Transform each element lazily (useful after zip)
         </div>
-      </button>
+      </a>
 
-      <button
-        onClick={() => navigateTo('/stream/concat')}
+      <a
+        href={routeHref('/stream/concat')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -601,10 +593,10 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           Concatenate iterables sequentially (vs parallel zipping)
         </div>
-      </button>
+      </a>
 
-      <button
-        onClick={() => navigateTo('/stream/toArray')}
+      <a
+        href={routeHref('/stream/toArray')}
         class="p-4 text-left border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-gray-800"
       >
         <div class="font-semibold text-blue-600 dark:text-blue-400 mb-2">
@@ -613,7 +605,7 @@ const sample = pipe(
         <div class="text-sm text-gray-600 dark:text-gray-400">
           Materialize the zipped stream into an array
         </div>
-      </button>
+      </a>
     </div>
   </div>
 );

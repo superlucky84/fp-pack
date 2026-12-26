@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamFlatMap = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -641,12 +641,9 @@ async function* flatMapAsync<T, R>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -655,14 +652,11 @@ async function* flatMapAsync<T, R>(
           Transform each value in an iterable without flattening. Use when you
           need simple one-to-one transformations.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatten');
-        }}
+        href={routeHref('/stream/flatten')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatten
@@ -671,14 +665,11 @@ async function* flatMapAsync<T, R>(
           Flatten nested iterables into a single sequence. Use when you already
           have nested structures to flatten.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/filter');
-        }}
+        href={routeHref('/stream/filter')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           filter
@@ -687,14 +678,11 @@ async function* flatMapAsync<T, R>(
           Select values that satisfy a predicate. Often combined with flatMap to
           filter expanded results.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -703,7 +691,7 @@ async function* flatMapAsync<T, R>(
           Concatenate multiple iterables sequentially. Use when combining
           separate sequences without transformation.
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

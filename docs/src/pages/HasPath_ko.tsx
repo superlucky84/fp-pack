@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const HasPath_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -55,12 +55,9 @@ hasPath(['profile', 'phone'], user);              // false`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/has');
-        }}
+        href={routeHref('/object/has')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           has
@@ -68,14 +65,11 @@ hasPath(['profile', 'phone'], user);              // false`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           키 존재 여부를 확인합니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/path');
-        }}
+        href={routeHref('/object/path')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           path
@@ -83,14 +77,11 @@ hasPath(['profile', 'phone'], user);              // false`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           중첩 경로를 안전하게 읽습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/pathOr');
-        }}
+        href={routeHref('/object/pathOr')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           pathOr
@@ -98,14 +89,11 @@ hasPath(['profile', 'phone'], user);              // false`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           기본값과 함께 중첩 경로를 읽습니다
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/prop');
-        }}
+        href={routeHref('/object/prop')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           prop
@@ -113,7 +101,7 @@ hasPath(['profile', 'phone'], user);              // false`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           최상위 속성을 안전하게 읽습니다
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

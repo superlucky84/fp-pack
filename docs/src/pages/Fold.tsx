@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Fold = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -59,12 +59,9 @@ format(3);      // "value:3"`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/maybe');
-        }}
+        href={routeHref('/nullable/maybe')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           maybe
@@ -72,14 +69,11 @@ format(3);      // "value:3"`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Safely transform nullable values
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/getOrElse');
-        }}
+        href={routeHref('/nullable/getOrElse')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           getOrElse
@@ -87,14 +81,11 @@ format(3);      // "value:3"`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Provide a default value for nullish inputs
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/mapMaybe');
-        }}
+        href={routeHref('/nullable/mapMaybe')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           mapMaybe
@@ -102,14 +93,11 @@ format(3);      // "value:3"`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Drop null/undefined results while mapping
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/nullable/result');
-        }}
+        href={routeHref('/nullable/result')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           result
@@ -117,7 +105,7 @@ format(3);      // "value:3"`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Wrap a function call to capture success or failure
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

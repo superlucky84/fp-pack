@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Chunk = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -17,22 +17,14 @@ export const Chunk = () => (
         TypeScript may not infer the final data type for this utility. Use
         pipeHint, a small type hint, or a data-first wrapper. See{' '}
         <a
-          href="/guide/type-usage"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide/type-usage');
-          }}
+          href={routeHref('/guide/type-usage')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Type Usage
         </a>{' '}
         and{' '}
         <a
-          href="/guide"
-          onClick={(e: Event) => {
-            e.preventDefault();
-            navigateTo('/guide');
-          }}
+          href={routeHref('/guide')}
           class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
         >
           Detailed Guide
@@ -449,12 +441,9 @@ chunk(2.7, [1, 2, 3, 4, 5]);
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/take');
-        }}
+        href={routeHref('/array/take')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           take
@@ -462,14 +451,11 @@ chunk(2.7, [1, 2, 3, 4, 5]);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Take the first N elements
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/drop');
-        }}
+        href={routeHref('/array/drop')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           drop
@@ -477,14 +463,11 @@ chunk(2.7, [1, 2, 3, 4, 5]);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Drop the first N elements
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/partition');
-        }}
+        href={routeHref('/array/partition')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           partition
@@ -492,14 +475,11 @@ chunk(2.7, [1, 2, 3, 4, 5]);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Split into pass/fail buckets
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/flatten');
-        }}
+        href={routeHref('/array/flatten')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatten
@@ -507,7 +487,7 @@ chunk(2.7, [1, 2, 3, 4, 5]);
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Flatten one level of nesting
         </p>
-      </div>
+      </a>
     </div>
 
     <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
@@ -516,11 +496,7 @@ chunk(2.7, [1, 2, 3, 4, 5]);
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/drop"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/drop');
-        }}
+        href={routeHref('/array/drop')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -532,11 +508,7 @@ chunk(2.7, [1, 2, 3, 4, 5]);
       </a>
 
       <a
-        href="/array/groupBy"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/groupBy');
-        }}
+        href={routeHref('/array/groupBy')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

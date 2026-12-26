@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const PipeSideEffect = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -508,11 +508,7 @@ const correctPipeline = pipeSideEffect(
     </p>
 
     <a
-      href="/guide/pipe-choice-guide"
-      onClick={(e: Event) => {
-        e.preventDefault();
-        navigateTo('/guide/pipe-choice-guide');
-      }}
+      href={routeHref('/guide/pipe-choice-guide')}
       class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
     >
       Read the Pipe Selection Guide
@@ -554,11 +550,7 @@ const correctPipeline = pipeSideEffect(
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/composition/pipe"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/pipe');
-        }}
+        href={routeHref('/composition/pipe')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -571,11 +563,7 @@ const correctPipeline = pipeSideEffect(
       </a>
 
       <a
-        href="/async/pipeAsyncSideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/async/pipeAsyncSideEffect');
-        }}
+        href={routeHref('/async/pipeAsyncSideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">
@@ -587,11 +575,7 @@ const correctPipeline = pipeSideEffect(
       </a>
 
       <a
-        href="/composition/sideEffect"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/composition/sideEffect');
-        }}
+        href={routeHref('/composition/sideEffect')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-orange-600 dark:text-orange-400 mb-2">

@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Reduce = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -153,11 +153,7 @@ const summary = reduce(
 
     <div class="grid gap-6 mt-6">
       <a
-        href="/array/map"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/map');
-        }}
+        href={routeHref('/array/map')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-blue-600 dark:text-blue-400 mb-2">
@@ -169,11 +165,7 @@ const summary = reduce(
       </a>
 
       <a
-        href="/array/filter"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/filter');
-        }}
+        href={routeHref('/array/filter')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-green-600 dark:text-green-400 mb-2">
@@ -185,11 +177,7 @@ const summary = reduce(
       </a>
 
       <a
-        href="/array/groupBy"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/array/groupBy');
-        }}
+        href={routeHref('/array/groupBy')}
         class="block p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-colors cursor-pointer"
       >
         <h3 class="text-lg md:text-xl font-medium text-purple-600 dark:text-purple-400 mb-2">

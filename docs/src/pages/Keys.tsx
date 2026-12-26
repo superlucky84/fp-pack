@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const Keys = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -54,12 +54,9 @@ keys(user); // ['id', 'name']`}
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/values');
-        }}
+        href={routeHref('/object/values')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           values
@@ -67,14 +64,11 @@ keys(user); // ['id', 'name']`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Get an array of object values
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/entries');
-        }}
+        href={routeHref('/object/entries')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           entries
@@ -82,14 +76,11 @@ keys(user); // ['id', 'name']`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Get key/value pairs
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/mapValues');
-        }}
+        href={routeHref('/object/mapValues')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           mapValues
@@ -97,14 +88,11 @@ keys(user); // ['id', 'name']`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Transform object values
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/object/pick');
-        }}
+        href={routeHref('/object/pick')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           pick
@@ -112,7 +100,7 @@ keys(user); // ['id', 'name']`}
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Select a subset of keys
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );

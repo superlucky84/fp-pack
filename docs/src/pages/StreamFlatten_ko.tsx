@@ -1,5 +1,5 @@
 import { CodeBlock } from '@/components/CodeBlock';
-import { navigateTo } from '@/store';
+import { routeHref } from '@/store';
 
 export const StreamFlatten_ko = () => (
   <div class="prose prose-lg dark:prose-invert max-w-none">
@@ -610,12 +610,9 @@ async function* flattenAsync<T>(
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/flatMap');
-        }}
+        href={routeHref('/stream/flatMap')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           flatMap
@@ -624,14 +621,11 @@ async function* flattenAsync<T>(
           매핑과 평탄화를 하나의 작업으로 결합합니다. 변환과 평탄화를 동시에
           수행해야 할 때 사용하세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/concat');
-        }}
+        href={routeHref('/stream/concat')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           concat
@@ -640,14 +634,11 @@ async function* flattenAsync<T>(
           여러 iterable을 순차적으로 연결합니다. 동일한 중첩 레벨에서 시퀀스를
           결합할 때 사용하세요.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-green-400 dark:hover:border-green-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/map');
-        }}
+        href={routeHref('/stream/map')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           map
@@ -656,14 +647,11 @@ async function* flattenAsync<T>(
           평탄화 없이 각 값을 변환합니다. 중첩 구조를 준비하기 위해 flatten 전에
           자주 사용됩니다.
         </p>
-      </div>
+      </a>
 
-      <div
+      <a
         class="p-6 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-orange-400 dark:hover:border-orange-500 transition-colors cursor-pointer"
-        onClick={(e: Event) => {
-          e.preventDefault();
-          navigateTo('/stream/reduce');
-        }}
+        href={routeHref('/stream/reduce')}
       >
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           reduce
@@ -672,7 +660,7 @@ async function* flattenAsync<T>(
           평탄화된 스트림에서 값을 집계합니다. 요약 통계를 계산하거나 결과를
           결합하기 위해 flatten 후에 사용하세요.
         </p>
-      </div>
+      </a>
     </div>
   </div>
 );
