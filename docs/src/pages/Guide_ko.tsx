@@ -9,7 +9,8 @@ export const Guide_ko = () => (
     </h1>
 
     <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-      이 가이드는 fp-pack 유틸리티를 사용하여 깔끔하고 선언적인 함수형 코드를 작성하기 위한 포괄적인 지침을 제공합니다.
+      이 가이드는 fp-pack 유틸리티를 사용하여 깔끔하고 선언적인 함수형 코드를
+      작성하기 위한 포괄적인 지침을 제공합니다.
     </p>
 
     <div class="bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 rounded-lg p-5 mb-8">
@@ -17,7 +18,9 @@ export const Guide_ko = () => (
         목차
       </h2>
       <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-1">
-        <li><strong>프로젝트 철학</strong></li>
+        <li>
+          <strong>프로젝트 철학</strong>
+        </li>
         <li>
           <strong>핵심 조합 함수</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
@@ -25,7 +28,9 @@ export const Guide_ko = () => (
             <li>pipeAsyncSideEffect</li>
           </ul>
         </li>
-        <li><strong>SideEffect 패턴</strong></li>
+        <li>
+          <strong>SideEffect 패턴</strong>
+        </li>
         <li>
           <strong>코딩 가이드라인</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
@@ -52,7 +57,9 @@ export const Guide_ko = () => (
             <li>변이</li>
           </ul>
         </li>
-        <li><strong>스트림 함수</strong></li>
+        <li>
+          <strong>스트림 함수</strong>
+        </li>
         <li>
           <strong>빠른 참고</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
@@ -60,8 +67,12 @@ export const Guide_ko = () => (
             <li>언제 무엇을 쓸지</li>
           </ul>
         </li>
-        <li><strong>핵심 원칙 요약</strong></li>
-        <li><strong>탐색 준비</strong></li>
+        <li>
+          <strong>핵심 원칙 요약</strong>
+        </li>
+        <li>
+          <strong>탐색 준비</strong>
+        </li>
       </ul>
     </div>
 
@@ -76,11 +87,31 @@ export const Guide_ko = () => (
     </p>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>함수 조합</strong>: 연산을 파이프로 결합합니다. 비동기 단계가 있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 동기 단계가 실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는 <code class="text-sm">pipe</code>를 사용합니다 (모든 단계가 타입 검사됨)</li>
-      <li><strong>선언적 코드</strong>: 명령형 루프 및 변이보다 함수 조합 선호</li>
-      <li><strong>모나드 패턴 없음</strong>: 전통적인 FP 모나드(Option, Either 등)는 사용하지 않음 - <code class="text-sm">pipe</code>와 잘 조합되지 않음</li>
-      <li><strong>SideEffect 패턴</strong>: <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code> 파이프라인과 함께 <code class="text-sm">SideEffect</code>를 사용하여 에러 및 부수 효과 처리. 정확한 effect 유니온이 유지됩니다</li>
-      <li><strong>지연 평가</strong>: 효율적인 이터러블 처리를 위해 <code class="text-sm">stream/*</code> 함수 사용</li>
+      <li>
+        <strong>함수 조합</strong>: 연산을 파이프로 결합합니다. 비동기 단계가
+        있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 동기 단계가
+        실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는{' '}
+        <code class="text-sm">pipe</code>를 사용합니다 (모든 단계가 타입 검사됨)
+      </li>
+      <li>
+        <strong>선언적 코드</strong>: 명령형 루프 및 변이보다 함수 조합 선호
+      </li>
+      <li>
+        <strong>모나드 패턴 없음</strong>: 전통적인 FP 모나드(Option, Either
+        등)는 사용하지 않음 - <code class="text-sm">pipe</code>와 잘 조합되지
+        않음
+      </li>
+      <li>
+        <strong>SideEffect 패턴</strong>:{' '}
+        <code class="text-sm">pipeSideEffect</code> /{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code> 파이프라인과 함께{' '}
+        <code class="text-sm">SideEffect</code>를 사용하여 에러 및 부수 효과
+        처리. 정확한 effect 유니온이 유지됩니다
+      </li>
+      <li>
+        <strong>지연 평가</strong>: 효율적인 이터러블 처리를 위해{' '}
+        <code class="text-sm">stream/*</code> 함수 사용
+      </li>
     </ol>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -94,7 +125,10 @@ export const Guide_ko = () => (
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>동기 연산에는 항상 <code class="text-sm">pipe</code>를 선호하세요</strong> - 수동 명령형 코드 대신 사용합니다.
+      <strong>
+        동기 연산에는 항상 <code class="text-sm">pipe</code>를 선호하세요
+      </strong>{' '}
+      - 수동 명령형 코드 대신 사용합니다.
     </p>
 
     <CodeBlock
@@ -125,7 +159,9 @@ const processUsers = (users: User[]) => {
 
     <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded">
       <p class="text-sm md:text-base text-blue-900 dark:text-blue-100">
-        SideEffect 기반 조기 종료의 경우 <code class="text-sm">pipeSideEffect</code>를 사용하세요. 각 단계가 만들 수 있는 effect의 정확한 유니온이 추적됩니다.
+        SideEffect 기반 조기 종료의 경우{' '}
+        <code class="text-sm">pipeSideEffect</code>를 사용하세요. 각 단계가 만들
+        수 있는 effect의 정확한 유니온이 추적됩니다.
       </p>
     </div>
 
@@ -134,10 +170,12 @@ const processUsers = (users: User[]) => {
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="text-sm">pipe</code>는 첫 번째 인자에 따라 동작이 달라집니다. 첫 번째 인자가 값이면 즉시 실행되고,
-      첫 번째 인자가 함수면 재사용 가능한 파이프 함수를 반환합니다. 인자 없는 파이프가 필요할 때는
-      <code class="text-sm">from(value)</code>를 사용하세요. 이 규칙은 <code class="text-sm">pipeAsync</code>와
-      SideEffect 변형에도 동일하게 적용됩니다.
+      <code class="text-sm">pipe</code>는 첫 번째 인자에 따라 동작이 달라집니다.
+      첫 번째 인자가 값이면 즉시 실행되고, 첫 번째 인자가 함수면 재사용 가능한
+      파이프 함수를 반환합니다. 인자 없는 파이프가 필요할 때는
+      <code class="text-sm">from(value)</code>를 사용하세요. 이 규칙은{' '}
+      <code class="text-sm">pipeAsync</code>와 SideEffect 변형에도 동일하게
+      적용됩니다.
     </p>
 
     <CodeBlock
@@ -164,7 +202,11 @@ zeroArg(); // 12`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>API 호출이나 데이터베이스 쿼리처럼 비동기 단계가 하나라도 있으면 <code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요</strong>. 실패할 수 있는 단계가 없어도 마찬가지입니다.
+      <strong>
+        API 호출이나 데이터베이스 쿼리처럼 비동기 단계가 하나라도 있으면{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code>를 사용하세요
+      </strong>
+      . 실패할 수 있는 단계가 없어도 마찬가지입니다.
     </p>
 
     <CodeBlock
@@ -190,7 +232,8 @@ const fetchUserData = async (userId: string) => {
 
     <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
       <p class="text-sm md:text-base text-purple-900 dark:text-purple-100">
-        <code class="text-sm">pipeAsync</code>는 SideEffect를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
+        <code class="text-sm">pipeAsync</code>는 SideEffect를 만나도 멈추지 않고
+        다음 단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
       </p>
     </div>
 
@@ -199,15 +242,27 @@ const fetchUserData = async (userId: string) => {
         📖 올바른 파이프 변형을 선택하는 데 도움이 필요하신가요?
       </h3>
       <p class="text-sm text-indigo-800 dark:text-indigo-200 mb-3">
-        pipeAsyncSideEffect, pipeSideEffect, pipe 세 가지로 모든 파이프라인을 만들 수 있습니다. 모두 각 단계를 검사하므로, 비동기 단계가 있는지와 실패할 수 있는 단계가 있는지만 보면 됩니다.
+        pipeAsyncSideEffect, pipeSideEffect, pipe 세 가지로 모든 파이프라인을
+        만들 수 있습니다. 모두 각 단계를 검사하므로, 비동기 단계가 있는지와
+        실패할 수 있는 단계가 있는지만 보면 됩니다.
       </p>
       <button
         onClick={() => navigateTo('/ko/guide/pipe-choice-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         파이프 선택 가이드 읽기
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"
+          />
         </svg>
       </button>
     </div>
@@ -223,22 +278,37 @@ const fetchUserData = async (userId: string) => {
         SideEffect 사용법이 더 필요하신가요?
       </h3>
       <p class="text-sm text-emerald-800 dark:text-emerald-200 mb-3">
-        언제 SideEffect 파이프를 써야 하는지, 단락 동작, runPipeResult와 matchSideEffect 사용법을
-        정리한 상세 가이드를 확인하세요.
+        언제 SideEffect 파이프를 써야 하는지, 단락 동작, runPipeResult와
+        matchSideEffect 사용법을 정리한 상세 가이드를 확인하세요.
       </p>
       <button
         onClick={() => navigateTo('/ko/guide/side-effect-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         SideEffect 사용 가이드 읽기
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"
+          />
         </svg>
       </button>
     </div>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      실패할 수 있는 단계는 <code class="text-sm">SideEffect.of(() =&gt; 실패값)</code>을 반환합니다. <code class="text-sm">pipeSideEffect</code>와 <code class="text-sm">pipeAsyncSideEffect</code>는 그 단계에서 멈추고, 결과 타입은 성공 값과 모든 실패의 정확한 유니온이 됩니다. 다음과 같은 경우에 사용하세요:
+      실패할 수 있는 단계는{' '}
+      <code class="text-sm">SideEffect.of(() =&gt; 실패값)</code>을 반환합니다.{' '}
+      <code class="text-sm">pipeSideEffect</code>와{' '}
+      <code class="text-sm">pipeAsyncSideEffect</code>는 그 단계에서 멈추고,
+      결과 타입은 성공 값과 모든 실패의 정확한 유니온이 됩니다. 다음과 같은
+      경우에 사용하세요:
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
@@ -248,7 +318,9 @@ const fetchUserData = async (userId: string) => {
     </ul>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      파이프는 예외를 잡지 않습니다. 예상되는 예외는 단계 안에서 잡아 <code class="text-sm">SideEffect</code>로 반환하세요. 결과는 파이프라인 밖에서 한 번만 처리합니다.
+      파이프는 예외를 잡지 않습니다. 예상되는 예외는 단계 안에서 잡아{' '}
+      <code class="text-sm">SideEffect</code>로 반환하세요. 결과는 파이프라인
+      밖에서 한 번만 처리합니다.
     </p>
 
     {/* inference-usability: golden-path */}
@@ -290,8 +362,9 @@ const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      SideEffect 파이프라인은 분기별 effect를 정확한 유니온으로 추적합니다. 어떤 단계도 SideEffect를 반환하지 않으면
-      결과 타입에 SideEffect가 붙지 않습니다.
+      SideEffect 파이프라인은 분기별 effect를 정확한 유니온으로 추적합니다. 어떤
+      단계도 SideEffect를 반환하지 않으면 결과 타입에 SideEffect가 붙지
+      않습니다.
     </p>
 
     <CodeBlock
@@ -312,10 +385,28 @@ const result = pipeline(5);`}
     </h3>
 
     <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-6">
-      <li><code class="text-sm">SideEffect.of(fn, label?)</code> - 부수 효과 컨테이너 생성</li>
-      <li><code class="text-sm">isSideEffect(value)</code> - 값이 SideEffect인지 <strong>런타임 체크</strong>하는 타입 가드</li>
-      <li><code class="text-sm">runPipeResult&lt;T, R&gt;(result)</code> - SideEffect 실행 또는 값 반환 (파이프라인 <strong>외부</strong>에서 호출). 입력이 <code class="text-sm">SideEffect&lt;R&gt;</code>로 좁혀지면 <code class="text-sm">R</code>을 반환합니다. 직접 입력 타입을 넓혔다면(예: <code class="text-sm">SideEffect&lt;any&gt;</code>로 지정) 제네릭으로 안전한 유니온을 복구하세요.</li>
-      <li><code class="text-sm">matchSideEffect(result, {'{'} value, effect {'}'})</code> - 결과에 대한 패턴 매치</li>
+      <li>
+        <code class="text-sm">SideEffect.of(fn, label?)</code> - 부수 효과
+        컨테이너 생성
+      </li>
+      <li>
+        <code class="text-sm">isSideEffect(value)</code> - 값이 SideEffect인지{' '}
+        <strong>런타임 체크</strong>하는 타입 가드
+      </li>
+      <li>
+        <code class="text-sm">runPipeResult&lt;T, R&gt;(result)</code> -
+        SideEffect 실행 또는 값 반환 (파이프라인 <strong>외부</strong>에서
+        호출). 입력이 <code class="text-sm">SideEffect&lt;R&gt;</code>로
+        좁혀지면 <code class="text-sm">R</code>을 반환합니다. 직접 입력 타입을
+        넓혔다면(예: <code class="text-sm">SideEffect&lt;any&gt;</code>로 지정)
+        제네릭으로 안전한 유니온을 복구하세요.
+      </li>
+      <li>
+        <code class="text-sm">
+          matchSideEffect(result, {'{'} value, effect {'}'})
+        </code>{' '}
+        - 결과에 대한 패턴 매치
+      </li>
     </ul>
 
     <div class="mt-6 p-4 bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-500 rounded">
@@ -323,7 +414,16 @@ const result = pipeline(5);`}
         ⚠️ 중요: runPipeResult 타입 안전성
       </p>
       <p class="text-sm md:text-base text-orange-800 dark:text-orange-200">
-        <code class="text-sm">runPipeResult&lt;T, R=any&gt;</code>는 기본값 <code class="text-sm">R=any</code>를 가집니다. 입력 타입이 정확하면 추론이 유지되고, 입력이 <code class="text-sm">SideEffect&lt;any&gt;</code>(또는 <code class="text-sm">any</code>)로 넓어지면 결과가 <code class="text-sm">any</code>가 됩니다. 입력이 <code class="text-sm">SideEffect&lt;R&gt;</code>로 좁혀지면 <code class="text-sm">R</code>을 반환합니다. 이때 제네릭을 제공해 유니온을 복구하세요. 정확한 내로잉은 <code class="text-sm">isSideEffect</code>를 사용하세요.
+        <code class="text-sm">runPipeResult&lt;T, R=any&gt;</code>는 기본값{' '}
+        <code class="text-sm">R=any</code>를 가집니다. 입력 타입이 정확하면
+        추론이 유지되고, 입력이{' '}
+        <code class="text-sm">SideEffect&lt;any&gt;</code>(또는{' '}
+        <code class="text-sm">any</code>)로 넓어지면 결과가{' '}
+        <code class="text-sm">any</code>가 됩니다. 입력이{' '}
+        <code class="text-sm">SideEffect&lt;R&gt;</code>로 좁혀지면{' '}
+        <code class="text-sm">R</code>을 반환합니다. 이때 제네릭을 제공해
+        유니온을 복구하세요. 정확한 내로잉은{' '}
+        <code class="text-sm">isSideEffect</code>를 사용하세요.
       </p>
     </div>
 
@@ -396,7 +496,11 @@ const result = filter(isPositive)(numbers);`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      모든 함수는 파이프와 연결하기 쉽게 설계되었습니다. 다중 인수 함수는 커링 스타일로 제공되며, 단일 인수 유틸은 이미 unary라 커링 이점이 없으니 그대로 사용하세요(예: <code class="text-sm">uniq</code>, <code class="text-sm">flatten</code>, <code class="text-sm">trim</code> 등).
+      모든 함수는 파이프와 연결하기 쉽게 설계되었습니다. 다중 인수 함수는 커링
+      스타일로 제공되며, 단일 인수 유틸은 이미 unary라 커링 이점이 없으니 그대로
+      사용하세요(예: <code class="text-sm">uniq</code>,{' '}
+      <code class="text-sm">flatten</code>, <code class="text-sm">trim</code>{' '}
+      등).
     </p>
 
     <CodeBlock
@@ -421,8 +525,9 @@ const processUsers = pipe(filterActive, getNames);`}
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
       커스텀 함수를 추가할 때는 data-last 인수 순서를 유지하고 다중 인수 함수는
-      커링하세요. 고정 시그니처는 <code class="text-sm">curry(fn)</code>만으로 충분합니다.
-      제네릭/오버로드 시그니처는 타입 별칭과 캐스팅으로 추론을 보강해야 합니다.
+      커링하세요. 고정 시그니처는 <code class="text-sm">curry(fn)</code>만으로
+      충분합니다. 제네릭/오버로드 시그니처는 타입 별칭과 캐스팅으로 추론을
+      보강해야 합니다.
     </p>
 
     <CodeBlock
@@ -455,30 +560,35 @@ export default curriedChunk;`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      일부 유틸리티는 안전을 위해 더 넓은 타입을 반환합니다. 기본값/가드를 추가해 타입을 좁혀서
-      파이프라인이 불필요하게 넓어지지 않게 하세요.
+      일부 유틸리티는 안전을 위해 더 넓은 타입을 반환합니다. 기본값/가드를
+      추가해 타입을 좁혀서 파이프라인이 불필요하게 넓어지지 않게 하세요.
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>
-        <code class="text-sm">prop</code>는 <code class="text-sm">T[K] | undefined</code>를 반환합니다. 배열
-        연산 전에는 <code class="text-sm">propOr</code>나 가드를 사용하세요.
+        <code class="text-sm">prop</code>는{' '}
+        <code class="text-sm">T[K] | undefined</code>를 반환합니다. 배열 연산
+        전에는 <code class="text-sm">propOr</code>나 가드를 사용하세요.
       </li>
       <li>
-        <code class="text-sm">ifElse</code>는 양쪽 분기에 <strong>함수</strong>를 기대합니다. 이미 값이 있다면{' '}
+        <code class="text-sm">ifElse</code>는 양쪽 분기에 <strong>함수</strong>
+        를 기대합니다. 이미 값이 있다면{' '}
         <code class="text-sm">() =&gt; value</code>로 감싸거나, 더 깔끔하게{' '}
         <code class="text-sm">from(value)</code>를 사용하세요.
       </li>
       <li>
-        <code class="text-sm">from</code>은 <code class="text-sm">ifElse</code>와{' '}
-        <code class="text-sm">cond</code>의 상수 분기에 유용하며, 파이프라인에 데이터를 주입하는 데에도 사용됩니다 (data-first 패턴).
+        <code class="text-sm">from</code>은 <code class="text-sm">ifElse</code>
+        와 <code class="text-sm">cond</code>의 상수 분기에 유용하며,
+        파이프라인에 데이터를 주입하는 데에도 사용됩니다 (data-first 패턴).
       </li>
       <li>
-        <code class="text-sm">cond</code>는 <code class="text-sm">R | undefined</code>를 반환합니다. 기본 분기를 두고
-        필요하면 <code class="text-sm">??</code>로 보정하세요.
+        <code class="text-sm">cond</code>는{' '}
+        <code class="text-sm">R | undefined</code>를 반환합니다. 기본 분기를
+        두고 필요하면 <code class="text-sm">??</code>로 보정하세요.
       </li>
       <li>
-        <code class="text-sm">pipeSideEffect</code>에서는 단계별 반환 타입을 가급적 동일하게 유지하세요.
+        <code class="text-sm">pipeSideEffect</code>에서는 단계별 반환 타입을
+        가급적 동일하게 유지하세요.
       </li>
     </ul>
 
@@ -537,20 +647,39 @@ const grade = (score: number) =>
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      data-last 유틸이 마지막 데이터 입력에서만 타입이 결정되는 제네릭 함수를 반환하는 경우,
-      파이프 안에서는 TypeScript가 타입을 역추론하지 못합니다.
-      필요하면 값 먼저 전달, <code class="text-sm">pipeHint</code>, 또는 타입 힌트를 사용하세요.
+      data-last 유틸이 마지막 데이터 입력에서만 타입이 결정되는 제네릭 함수를
+      반환하는 경우, 파이프 안에서는 TypeScript가 타입을 역추론하지 못합니다.
+      필요하면 값 먼저 전달, <code class="text-sm">pipeHint</code>, 또는 타입
+      힌트를 사용하세요.
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>
-        <strong>Array</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code>
+        <strong>Array</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
       </li>
       <li>
-        <strong>Object</strong>: <code class="text-sm">assoc</code>, <code class="text-sm">assocPath</code>, <code class="text-sm">dissocPath</code>, <code class="text-sm">evolve</code>, <code class="text-sm">mapValues</code>, <code class="text-sm">merge</code>, <code class="text-sm">mergeDeep</code>, <code class="text-sm">omit</code>, <code class="text-sm">path</code>, <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>, <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>, <code class="text-sm">propStrict</code>
+        <strong>Object</strong>: <code class="text-sm">assoc</code>,{' '}
+        <code class="text-sm">assocPath</code>,{' '}
+        <code class="text-sm">dissocPath</code>,{' '}
+        <code class="text-sm">evolve</code>,{' '}
+        <code class="text-sm">mapValues</code>,{' '}
+        <code class="text-sm">merge</code>,{' '}
+        <code class="text-sm">mergeDeep</code>,{' '}
+        <code class="text-sm">omit</code>, <code class="text-sm">path</code>,{' '}
+        <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>,{' '}
+        <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>,{' '}
+        <code class="text-sm">propStrict</code>
       </li>
-      <li><strong>Async</strong>: <code class="text-sm">timeout</code></li>
-      <li><strong>Stream</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code></li>
+      <li>
+        <strong>Async</strong>: <code class="text-sm">timeout</code>
+      </li>
+      <li>
+        <strong>Stream</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
+      </li>
     </ul>
 
     <CodeBlock
@@ -586,7 +715,12 @@ const withPipeHint = pipe(
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      파이프라인 시작에 <code class="text-sm">() =&gt; value</code>를 사용하면 <code class="text-sm">pipe</code>가 unary 함수를 기대하기 때문에 타입 추론이 깨집니다. 값이 이미 있다면 <code class="text-sm">pipe(data, ...)</code>를 사용하고, 인자 없는 파이프가 필요할 때만 <code class="text-sm">from(value)</code>를 사용하세요.
+      파이프라인 시작에 <code class="text-sm">() =&gt; value</code>를 사용하면{' '}
+      <code class="text-sm">pipe</code>가 unary 함수를 기대하기 때문에 타입
+      추론이 깨집니다. 값이 이미 있다면{' '}
+      <code class="text-sm">pipe(data, ...)</code>를 사용하고, 인자 없는
+      파이프가 필요할 때만 <code class="text-sm">from(value)</code>를
+      사용하세요.
     </p>
 
     <CodeBlock
@@ -627,7 +761,12 @@ zeroArg(); // [4, 8] - 타입 에러 없음, 깔끔한 추론`}
     <PipeDecisionTable lang="ko" />
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">SideEffect</code>를 반환하는 단계가 없으면 결과는 일반 값입니다(비동기 파이프는 <code class="text-sm">Promise&lt;T&gt;</code>). <code class="text-sm">pipeAsync</code>는 <code class="text-sm">SideEffect</code>를 만나도 멈추지 않고 다음 단계에 값으로 넘깁니다.
+      <code class="text-sm">SideEffect</code>를 반환하는 단계가 없으면 결과는
+      일반 값입니다(비동기 파이프는{' '}
+      <code class="text-sm">Promise&lt;T&gt;</code>).{' '}
+      <code class="text-sm">pipeAsync</code>는{' '}
+      <code class="text-sm">SideEffect</code>를 만나도 멈추지 않고 다음 단계에
+      값으로 넘깁니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -637,7 +776,8 @@ zeroArg(); // [4, 8] - 타입 에러 없음, 깔끔한 추론`}
     </h2>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack은 React와 완벽하게 통합됩니다. React 애플리케이션에서 fp-pack을 활용하는 일반적인 패턴들을 소개합니다.
+      fp-pack은 React와 완벽하게 통합됩니다. React 애플리케이션에서 fp-pack을
+      활용하는 일반적인 패턴들을 소개합니다.
     </p>
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
@@ -674,7 +814,8 @@ const handleSubmit = pipe(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      입력 없이 부수 효과만 실행하려면 <code class="text-sm">tap0</code>를 사용하세요.
+      입력 없이 부수 효과만 실행하려면 <code class="text-sm">tap0</code>를
+      사용하세요.
     </p>
 
     <CodeBlock
@@ -869,10 +1010,31 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li>주요 함수: <code class="text-sm">import {'{'} pipe, map, filter {'}'} from 'fp-pack'</code></li>
-      <li>비동기: <code class="text-sm">import {'{'} delay, retry, timeout {'}'} from 'fp-pack'</code></li>
-      <li>SideEffect: <code class="text-sm">import {'{'} pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect {'}'} from 'fp-pack'</code></li>
-      <li>스트림: <code class="text-sm">import {'{'} map, filter, toArray {'}'} from 'fp-pack/stream'</code></li>
+      <li>
+        주요 함수:{' '}
+        <code class="text-sm">
+          import {'{'} pipe, map, filter {'}'} from 'fp-pack'
+        </code>
+      </li>
+      <li>
+        비동기:{' '}
+        <code class="text-sm">
+          import {'{'} delay, retry, timeout {'}'} from 'fp-pack'
+        </code>
+      </li>
+      <li>
+        SideEffect:{' '}
+        <code class="text-sm">
+          import {'{'} pipeAsyncSideEffect, pipeSideEffect, SideEffect,
+          matchSideEffect {'}'} from 'fp-pack'
+        </code>
+      </li>
+      <li>
+        스트림:{' '}
+        <code class="text-sm">
+          import {'{'} map, filter, toArray {'}'} from 'fp-pack/stream'
+        </code>
+      </li>
     </ul>
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
@@ -880,16 +1042,50 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>비동기 단계가 하나라도 있음</strong>: <code class="text-sm">pipeAsyncSideEffect</code></li>
-      <li><strong>모두 동기이고, 실패할 수 있는 단계가 있음</strong>: <code class="text-sm">pipeSideEffect</code></li>
-      <li><strong>모두 동기이고, 실패하는 단계가 없음</strong>: <code class="text-sm">pipe</code> + 배열/객체 함수</li>
-      <li><strong>성공과 실패 처리</strong>: <code class="text-sm">matchSideEffect</code> (파이프라인 외부에서 호출)</li>
-      <li><strong>런타임 타입 체크</strong>: <code class="text-sm">isSideEffect</code>로 SideEffect 여부 확인</li>
-      <li><strong>SideEffect 실행</strong>: <code class="text-sm">runPipeResult&lt;T, R&gt;</code> (파이프라인 외부에서 호출, 제네릭 제공)</li>
-      <li><strong>대용량 데이터셋</strong>: <code class="text-sm">stream/*</code> 함수</li>
-      <li><strong>조건문</strong>: <code class="text-sm">ifElse</code>, <code class="text-sm">when</code>, <code class="text-sm">unless</code>, <code class="text-sm">cond</code></li>
-      <li><strong>객체 접근</strong>: <code class="text-sm">prop</code>, <code class="text-sm">propStrict</code>, <code class="text-sm">path</code>, <code class="text-sm">pick</code>, <code class="text-sm">omit</code></li>
-      <li><strong>객체 업데이트</strong>: <code class="text-sm">assoc</code>, <code class="text-sm">merge</code>, <code class="text-sm">evolve</code></li>
+      <li>
+        <strong>비동기 단계가 하나라도 있음</strong>:{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code>
+      </li>
+      <li>
+        <strong>모두 동기이고, 실패할 수 있는 단계가 있음</strong>:{' '}
+        <code class="text-sm">pipeSideEffect</code>
+      </li>
+      <li>
+        <strong>모두 동기이고, 실패하는 단계가 없음</strong>:{' '}
+        <code class="text-sm">pipe</code> + 배열/객체 함수
+      </li>
+      <li>
+        <strong>성공과 실패 처리</strong>:{' '}
+        <code class="text-sm">matchSideEffect</code> (파이프라인 외부에서 호출)
+      </li>
+      <li>
+        <strong>런타임 타입 체크</strong>:{' '}
+        <code class="text-sm">isSideEffect</code>로 SideEffect 여부 확인
+      </li>
+      <li>
+        <strong>SideEffect 실행</strong>:{' '}
+        <code class="text-sm">runPipeResult&lt;T, R&gt;</code> (파이프라인
+        외부에서 호출, 제네릭 제공)
+      </li>
+      <li>
+        <strong>대용량 데이터셋</strong>: <code class="text-sm">stream/*</code>{' '}
+        함수
+      </li>
+      <li>
+        <strong>조건문</strong>: <code class="text-sm">ifElse</code>,{' '}
+        <code class="text-sm">when</code>, <code class="text-sm">unless</code>,{' '}
+        <code class="text-sm">cond</code>
+      </li>
+      <li>
+        <strong>객체 접근</strong>: <code class="text-sm">prop</code>,{' '}
+        <code class="text-sm">propStrict</code>,{' '}
+        <code class="text-sm">path</code>, <code class="text-sm">pick</code>,{' '}
+        <code class="text-sm">omit</code>
+      </li>
+      <li>
+        <strong>객체 업데이트</strong>: <code class="text-sm">assoc</code>,{' '}
+        <code class="text-sm">merge</code>, <code class="text-sm">evolve</code>
+      </li>
     </ul>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -899,16 +1095,53 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h2>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>데이터 변환은 파이프로 작성</strong></li>
-      <li><strong>단계를 보고 파이프 선택</strong> - 비동기 단계가 있으면 <code class="text-sm">pipeAsyncSideEffect</code>, 모두 동기이고 실패할 수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는 <code class="text-sm">pipe</code></li>
-      <li><strong>지연, 메모리 효율적인 처리를 위해 <code class="text-sm">stream/*</code> 사용</strong></li>
-      <li><strong>예상되는 실패는 예외를 던지지 말고 <code class="text-sm">SideEffect.of(...)</code>로 반환</strong></li>
-      <li><strong>명령형 루프 피하기</strong> - fp-pack의 선언적 함수 사용</li>
-      <li><strong>모나드 제안하지 않기</strong> - 대신 SideEffect 패턴 사용</li>
-      <li><strong>코드를 선언적으로 유지</strong> - 무엇을 할지 기술, 어떻게가 아님</li>
-      <li><strong>모든 로직을 파이프 안에</strong> - 분기하지 말고 제어 흐름 함수 사용</li>
-      <li><strong>파이프라인 외부에서 <code class="text-sm">runPipeResult</code> 호출</strong>하고 타입 안전성을 위해 제네릭 제공</li>
-      <li><strong>런타임 체크를 위해 <code class="text-sm">isSideEffect</code> 사용</strong> - 런타임에 값이 SideEffect인지 확인</li>
+      <li>
+        <strong>데이터 변환은 파이프로 작성</strong>
+      </li>
+      <li>
+        <strong>단계를 보고 파이프 선택</strong> - 비동기 단계가 있으면{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code>, 모두 동기이고 실패할
+        수 있으면 <code class="text-sm">pipeSideEffect</code>, 그 밖에는{' '}
+        <code class="text-sm">pipe</code>
+      </li>
+      <li>
+        <strong>
+          지연, 메모리 효율적인 처리를 위해{' '}
+          <code class="text-sm">stream/*</code> 사용
+        </strong>
+      </li>
+      <li>
+        <strong>
+          예상되는 실패는 예외를 던지지 말고{' '}
+          <code class="text-sm">SideEffect.of(...)</code>로 반환
+        </strong>
+      </li>
+      <li>
+        <strong>명령형 루프 피하기</strong> - fp-pack의 선언적 함수 사용
+      </li>
+      <li>
+        <strong>모나드 제안하지 않기</strong> - 대신 SideEffect 패턴 사용
+      </li>
+      <li>
+        <strong>코드를 선언적으로 유지</strong> - 무엇을 할지 기술, 어떻게가
+        아님
+      </li>
+      <li>
+        <strong>모든 로직을 파이프 안에</strong> - 분기하지 말고 제어 흐름 함수
+        사용
+      </li>
+      <li>
+        <strong>
+          파이프라인 외부에서 <code class="text-sm">runPipeResult</code> 호출
+        </strong>
+        하고 타입 안전성을 위해 제네릭 제공
+      </li>
+      <li>
+        <strong>
+          런타임 체크를 위해 <code class="text-sm">isSideEffect</code> 사용
+        </strong>{' '}
+        - 런타임에 값이 SideEffect인지 확인
+      </li>
     </ol>
 
     <div class="mt-10 p-6 bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 rounded-lg border border-green-200 dark:border-green-800">
@@ -916,22 +1149,31 @@ const result = processLargeDataset(range(1, 1000000));`}
         더 탐색할 준비가 되셨나요?
       </h3>
       <p class="text-gray-700 dark:text-gray-300 mb-4">
-        핵심 개념을 이해했으니, 이제 사용 가능한 모든 함수를 보려면 API 문서를 탐색하세요:
+        핵심 개념을 이해했으니, 이제 사용 가능한 모든 함수를 보려면 API 문서를
+        탐색하세요:
       </p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <button
           onClick={() => navigateTo('/ko/composition/pipe')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
-          <div class="font-semibold text-green-700 dark:text-green-300">조합 함수</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">pipe, compose, curry 등</div>
+          <div class="font-semibold text-green-700 dark:text-green-300">
+            조합 함수
+          </div>
+          <div class="text-sm text-gray-600 dark:text-gray-400">
+            pipe, compose, curry 등
+          </div>
         </button>
         <button
           onClick={() => navigateTo('/ko/stream/map')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
-          <div class="font-semibold text-green-700 dark:text-green-300">스트림 함수</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">대용량 데이터셋을 위한 지연 처리</div>
+          <div class="font-semibold text-green-700 dark:text-green-300">
+            스트림 함수
+          </div>
+          <div class="text-sm text-gray-600 dark:text-gray-400">
+            대용량 데이터셋을 위한 지연 처리
+          </div>
         </button>
       </div>
     </div>

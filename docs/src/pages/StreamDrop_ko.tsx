@@ -13,8 +13,10 @@ export const StreamDrop_ko = () => (
 
     <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
-        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한 내용은{' '}
+        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는
+        TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
+        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
+        내용은{' '}
         <a
           href="/guide/type-usage"
           onClick={(e: Event) => {
@@ -50,8 +52,9 @@ export const StreamDrop_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         drop
       </strong>{' '}
-      는 이터러블에서 처음 <code class="text-sm">N</code>개 값을 건너뛴 후, 남은 모든 값을 산출하는 지연 이터레이터를 생성합니다.
-      이는 처음 N개 값을 유지하고 나머지를 버리는 <code class="text-sm">take</code>의 반대입니다.
+      는 이터러블에서 처음 <code class="text-sm">N</code>개 값을 건너뛴 후, 남은
+      모든 값을 산출하는 지연 이터레이터를 생성합니다. 이는 처음 N개 값을
+      유지하고 나머지를 버리는 <code class="text-sm">take</code>의 반대입니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -91,8 +94,11 @@ const noSkip = pipe(
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: drop */}
@@ -107,8 +113,10 @@ const values = toArray(async);`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      이 함수는 커리된 스타일과 직접 호출 스타일을 모두 지원합니다. 동기 및 비동기 이터러블을 자동으로 처리합니다.
-      처음 <code class="text-sm">count</code>개 값은 구체화하지 않고 건너뛴 후, 남은 모든 값을 지연으로 산출합니다.
+      이 함수는 커리된 스타일과 직접 호출 스타일을 모두 지원합니다. 동기 및
+      비동기 이터러블을 자동으로 처리합니다. 처음{' '}
+      <code class="text-sm">count</code>개 값은 구체화하지 않고 건너뛴 후, 남은
+      모든 값을 지연으로 산출합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -145,14 +153,26 @@ toArray(dropWhile((n: number) => n < 3, data));
         <span class="font-medium">💡 각각 언제 사용할까?</span>
         <br />
         <br />
-        정확히 몇 개의 아이템을 건너뛸지 알고 있을 때 (예: 헤더 행, 페이지 오프셋){' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">drop</code>을 사용하세요.
-        <br /><br />
+        정확히 몇 개의 아이템을 건너뛸지 알고 있을 때 (예: 헤더 행, 페이지
+        오프셋){' '}
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          drop
+        </code>
+        을 사용하세요.
+        <br />
+        <br />
         조건이 실패할 때까지 아이템을 건너뛰고 싶을 때{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">dropWhile</code>을 사용하세요.
-        <br /><br />
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          dropWhile
+        </code>
+        을 사용하세요.
+        <br />
+        <br />
         건너뛰는 대신 처음 N개 아이템을 원할 때{' '}
-        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">take</code>를 사용하세요.
+        <code class="bg-blue-100 dark:bg-blue-900/40 px-1 py-0.5 rounded">
+          take
+        </code>
+        를 사용하세요.
       </p>
     </div>
 
@@ -451,10 +471,19 @@ const page2Users = await fetchUsersPage(20, 10);
     </p>
 
     <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>지연 평가:</strong> 건너뛴 값을 구체화하지 않습니다</li>
-      <li><strong>메모리 효율적:</strong> 건너뛴 아이템은 즉시 폐기됩니다</li>
-      <li><strong>무한 스트림 작동:</strong> 무한 시퀀스에서 N개 아이템을 건너뛸 수 있습니다</li>
-      <li><strong>합성 친화적:</strong> 다른 스트림 연산과 잘 결합됩니다</li>
+      <li>
+        <strong>지연 평가:</strong> 건너뛴 값을 구체화하지 않습니다
+      </li>
+      <li>
+        <strong>메모리 효율적:</strong> 건너뛴 아이템은 즉시 폐기됩니다
+      </li>
+      <li>
+        <strong>무한 스트림 작동:</strong> 무한 시퀀스에서 N개 아이템을 건너뛸
+        수 있습니다
+      </li>
+      <li>
+        <strong>합성 친화적:</strong> 다른 스트림 연산과 잘 결합됩니다
+      </li>
     </ul>
 
     <CodeBlock
@@ -487,11 +516,19 @@ const efficient = pipe(range(0, Infinity), drop(1000), take(10), toArray);`}
         <span class="font-medium">💡 성능 팁</span>
         <br />
         <br />
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">drop</code>은
-        중간 배열을 생성하지 않기 때문에 대용량 데이터셋에 대해 배열{' '}
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">slice</code>보다 효율적입니다.
-        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">take</code>와 결합하면
-        모든 데이터를 메모리에 로드하지 않고 효율적인 페이지네이션을 제공합니다.
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          drop
+        </code>
+        은 중간 배열을 생성하지 않기 때문에 대용량 데이터셋에 대해 배열{' '}
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          slice
+        </code>
+        보다 효율적입니다.
+        <code class="bg-green-100 dark:bg-green-900/40 px-1 py-0.5 rounded">
+          take
+        </code>
+        와 결합하면 모든 데이터를 메모리에 로드하지 않고 효율적인 페이지네이션을
+        제공합니다.
       </p>
     </div>
 
@@ -511,8 +548,13 @@ const efficient = pipe(range(0, Infinity), drop(1000), take(10), toArray);`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

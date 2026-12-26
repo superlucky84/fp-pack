@@ -12,20 +12,41 @@ export const Sidebar = mount(renew => {
         title: isKorean ? '시작하기' : 'Getting Started',
         items: [
           { title: isKorean ? '소개' : 'Introduction', path: '/' },
-          { title: isKorean ? '플레이그라운드 ↗' : 'Playground ↗', path: '/playground' },
-          { title: isKorean ? '상세 가이드' : 'Detailed Guide', path: '/guide' },
+          {
+            title: isKorean ? '플레이그라운드 ↗' : 'Playground ↗',
+            path: '/playground',
+          },
+          {
+            title: isKorean ? '상세 가이드' : 'Detailed Guide',
+            path: '/guide',
+          },
           {
             title: isKorean ? '파이프 선택 가이드' : 'Pipe Choice Guide',
             path: '/guide/pipe-choice-guide',
           },
           {
-            title: isKorean ? 'SideEffect 사용 가이드' : 'SideEffect Usage Guide',
+            title: isKorean
+              ? 'SideEffect 사용 가이드'
+              : 'SideEffect Usage Guide',
             path: '/guide/side-effect-guide',
           },
-          { title: isKorean ? '타입 활용' : 'Type Usage', path: '/guide/type-usage' },
-          { title: isKorean ? 'AI Agent Skills' : 'AI Agent Skills', path: '/ai-agent-skills' },
-          { title: isKorean ? 'AI Agent Role Add-on' : 'AI Agent Role Add-on', path: '/ai-agent-addon' },
-          { title: 'GitHub', path: 'https://github.com/superlucky84/fp-pack', external: true },
+          {
+            title: isKorean ? '타입 활용' : 'Type Usage',
+            path: '/guide/type-usage',
+          },
+          {
+            title: isKorean ? 'AI Agent Skills' : 'AI Agent Skills',
+            path: '/ai-agent-skills',
+          },
+          {
+            title: isKorean ? 'AI Agent Role Add-on' : 'AI Agent Role Add-on',
+            path: '/ai-agent-addon',
+          },
+          {
+            title: 'GitHub',
+            path: 'https://github.com/superlucky84/fp-pack',
+            external: true,
+          },
         ],
       },
       {
@@ -36,7 +57,10 @@ export const Sidebar = mount(renew => {
           { title: 'pipeHint', path: '/composition/pipeHint' },
           { title: 'pipeWithDeps', path: '/composition/pipeWithDeps' },
           { title: 'pipeSideEffect', path: '/composition/pipeSideEffect' },
-          { title: 'pipeSideEffectStrict (deprecated)', path: '/composition/pipeSideEffectStrict' },
+          {
+            title: 'pipeSideEffectStrict (deprecated)',
+            path: '/composition/pipeSideEffectStrict',
+          },
           { title: 'compose', path: '/composition/compose' },
           { title: 'curry', path: '/composition/curry' },
           { title: 'curryN', path: '/composition/curryN' },
@@ -79,16 +103,25 @@ export const Sidebar = mount(renew => {
         title: isKorean ? '비동기' : 'Async',
         items: [
           { title: 'pipeAsync', path: '/async/pipeAsync' },
-          { title: 'pipeAsyncStrict (deprecated)', path: '/async/pipeAsyncStrict' },
+          {
+            title: 'pipeAsyncStrict (deprecated)',
+            path: '/async/pipeAsyncStrict',
+          },
           { title: 'pipeAsyncSideEffect', path: '/async/pipeAsyncSideEffect' },
-          { title: 'pipeAsyncSideEffectStrict (deprecated)', path: '/async/pipeAsyncSideEffectStrict' },
+          {
+            title: 'pipeAsyncSideEffectStrict (deprecated)',
+            path: '/async/pipeAsyncSideEffectStrict',
+          },
           { title: 'delay', path: '/async/delay' },
           { title: 'timeout', path: '/async/timeout' },
           { title: 'retry', path: '/async/retry' },
           { title: 'throttle', path: '/async/throttle' },
           { title: 'debounce', path: '/async/debounce' },
           { title: 'debounceLeading', path: '/async/debounceLeading' },
-          { title: 'debounceLeadingTrailing', path: '/async/debounceLeadingTrailing' },
+          {
+            title: 'debounceLeadingTrailing',
+            path: '/async/debounceLeadingTrailing',
+          },
         ],
       },
       {
@@ -268,7 +301,8 @@ export const Sidebar = mount(renew => {
                 </h3>
                 <ul class="space-y-2">
                   {section.items.map(item => {
-                    const normalizedRoute = store.route.replace(/\/+$/, '') || '/';
+                    const normalizedRoute =
+                      store.route.replace(/\/+$/, '') || '/';
                     const normalizedItem = item.path.replace(/\/+$/, '') || '/';
                     const isActive =
                       normalizedRoute === normalizedItem ||
@@ -297,8 +331,18 @@ export const Sidebar = mount(renew => {
                         >
                           {item.title}
                           {isExternal && (
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            <svg
+                              class="w-3 h-3"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                              />
                             </svg>
                           )}
                         </a>

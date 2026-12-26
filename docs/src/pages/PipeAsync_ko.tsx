@@ -8,7 +8,8 @@ export const PipeAsync_ko = () => (
     </h1>
 
     <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-      비동기/동기 함수를 좌→우로 합성하며 value-first 또는 함수-우선 호출을 지원합니다
+      비동기/동기 함수를 좌→우로 합성하며 value-first 또는 함수-우선 호출을
+      지원합니다
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -21,8 +22,10 @@ export const PipeAsync_ko = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         pipeAsync
       </strong>{' '}
-      는 비동기/동기 함수를 받아 순서대로 실행하며 필요한 곳에서 await합니다. 타입 추론을 위해 value-first를 권장합니다.
-      시그니처: <code>pipeAsync(value, fn1, fn2, ...)</code>. 재사용이 필요할 때만 함수-우선을 사용하세요.
+      는 비동기/동기 함수를 받아 순서대로 실행하며 필요한 곳에서 await합니다.
+      타입 추론을 위해 value-first를 권장합니다. 시그니처:{' '}
+      <code>pipeAsync(value, fn1, fn2, ...)</code>. 재사용이 필요할 때만
+      함수-우선을 사용하세요.
     </p>
 
     <CodeBlock
@@ -37,7 +40,9 @@ const result = await pipeAsync(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-6">
-      각 단계는 이전 단계의 await된 출력을 받을 수 있어야 합니다. 첫 번째 인자 이후 32단계까지 인라인 콜백의 타입을 추론하며, 더 긴 인라인 체인은 작은 파이프로 나누세요.
+      각 단계는 이전 단계의 await된 출력을 받을 수 있어야 합니다. 첫 번째 인자
+      이후 32단계까지 인라인 콜백의 타입을 추론하며, 더 긴 인라인 체인은 작은
+      파이프로 나누세요.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -67,9 +72,10 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      비동기 작업 여부와 SideEffect 조기 종료 여부로 선택하세요. 네 파이프 모두 단계 간 타입을 검사하고,
-      첫 번째 인자 이후 32단계까지 콜백 타입을 추론합니다. 더 긴 인라인 체인은 작은 파이프로 나누세요.
-      가이드에서 추론 범위와 0.15.0 마이그레이션 방법을 확인할 수 있습니다.
+      비동기 작업 여부와 SideEffect 조기 종료 여부로 선택하세요. 네 파이프 모두
+      단계 간 타입을 검사하고, 첫 번째 인자 이후 32단계까지 콜백 타입을
+      추론합니다. 더 긴 인라인 체인은 작은 파이프로 나누세요. 가이드에서 추론
+      범위와 0.15.0 마이그레이션 방법을 확인할 수 있습니다.
     </p>
 
     <a
@@ -90,9 +96,12 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      새 코드에서 비동기 단계가 있으면 <strong>pipeAsyncSideEffect</strong>를 사용하세요. 첫{' '}
-      <strong class="font-semibold">SideEffect</strong>에서 멈추고, SideEffect를 반환하는 단계가 없으면 결과는 똑같이 일반 Promise입니다.
-      <strong> pipeAsync</strong>는 모든 단계를 실행하고 SideEffect도 다음 단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
+      새 코드에서 비동기 단계가 있으면 <strong>pipeAsyncSideEffect</strong>를
+      사용하세요. 첫 <strong class="font-semibold">SideEffect</strong>에서
+      멈추고, SideEffect를 반환하는 단계가 없으면 결과는 똑같이 일반
+      Promise입니다.
+      <strong> pipeAsync</strong>는 모든 단계를 실행하고 SideEffect도 다음
+      단계에 값으로 넘깁니다. 그 동작이 필요할 때만 사용하세요.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -102,7 +111,8 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      <code class="text-sm">pipeAsync</code>의 내부 구현을 GitHub에서 확인하세요.
+      <code class="text-sm">pipeAsync</code>의 내부 구현을 GitHub에서
+      확인하세요.
     </p>
 
     <a
@@ -111,8 +121,13 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>
@@ -124,7 +139,6 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
     </h2>
 
     <div class="grid gap-6 mt-6">
-
       <a
         href="/async/pipeAsyncSideEffect"
         onClick={(e: Event) => {
@@ -137,7 +151,8 @@ const result = await pipeAsync('42', fetchUser, getName); // 'Ada'`}
           pipeAsyncSideEffect →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          조기 종료와 에러 처리를 위한 SideEffect를 지원하는 비동기 파이프라인입니다.
+          조기 종료와 에러 처리를 위한 SideEffect를 지원하는 비동기
+          파이프라인입니다.
         </p>
       </a>
 

@@ -9,7 +9,8 @@ export const Guide = () => (
     </h1>
 
     <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-      This guide provides comprehensive guidelines for writing clean, declarative, functional code using fp-pack's utilities.
+      This guide provides comprehensive guidelines for writing clean,
+      declarative, functional code using fp-pack's utilities.
     </p>
 
     <div class="bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700 rounded-lg p-5 mb-8">
@@ -17,7 +18,9 @@ export const Guide = () => (
         Table of Contents
       </h2>
       <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-1">
-        <li><strong>Project Philosophy</strong></li>
+        <li>
+          <strong>Project Philosophy</strong>
+        </li>
         <li>
           <strong>Core Composition Functions</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
@@ -25,7 +28,9 @@ export const Guide = () => (
             <li>pipeAsyncSideEffect</li>
           </ul>
         </li>
-        <li><strong>SideEffect Pattern</strong></li>
+        <li>
+          <strong>SideEffect Pattern</strong>
+        </li>
         <li>
           <strong>Coding Guidelines</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
@@ -52,7 +57,9 @@ export const Guide = () => (
             <li>Mutation</li>
           </ul>
         </li>
-        <li><strong>Stream Functions</strong></li>
+        <li>
+          <strong>Stream Functions</strong>
+        </li>
         <li>
           <strong>Quick Reference</strong>
           <ul class="list-disc list-inside ml-5 mt-1 space-y-1">
@@ -60,8 +67,12 @@ export const Guide = () => (
             <li>When to use what</li>
           </ul>
         </li>
-        <li><strong>Key Principles Summary</strong></li>
-        <li><strong>Ready to Explore</strong></li>
+        <li>
+          <strong>Key Principles Summary</strong>
+        </li>
+        <li>
+          <strong>Ready to Explore</strong>
+        </li>
       </ul>
     </div>
 
@@ -76,11 +87,33 @@ export const Guide = () => (
     </p>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>Function Composition</strong>: Combine operations with a pipe: <code class="text-sm">pipeAsyncSideEffect</code> when any step is async, <code class="text-sm">pipeSideEffect</code> when a sync step can fail, <code class="text-sm">pipe</code> otherwise (every step is type-checked)</li>
-      <li><strong>Declarative Code</strong>: Prefer function composition over imperative loops and mutations</li>
-      <li><strong>No Monad Pattern</strong>: Traditional FP monads (Option, Either, etc.) are NOT used - they don't compose well with <code class="text-sm">pipe</code></li>
-      <li><strong>SideEffect Pattern</strong>: Handle errors and side effects using <code class="text-sm">SideEffect</code> with <code class="text-sm">pipeSideEffect</code> / <code class="text-sm">pipeAsyncSideEffect</code> pipelines, which keep precise effect unions</li>
-      <li><strong>Lazy Evaluation</strong>: Use <code class="text-sm">stream/*</code> functions for efficient iterable processing</li>
+      <li>
+        <strong>Function Composition</strong>: Combine operations with a pipe:{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code> when any step is async,{' '}
+        <code class="text-sm">pipeSideEffect</code> when a sync step can fail,{' '}
+        <code class="text-sm">pipe</code> otherwise (every step is type-checked)
+      </li>
+      <li>
+        <strong>Declarative Code</strong>: Prefer function composition over
+        imperative loops and mutations
+      </li>
+      <li>
+        <strong>No Monad Pattern</strong>: Traditional FP monads (Option,
+        Either, etc.) are NOT used - they don't compose well with{' '}
+        <code class="text-sm">pipe</code>
+      </li>
+      <li>
+        <strong>SideEffect Pattern</strong>: Handle errors and side effects
+        using <code class="text-sm">SideEffect</code> with{' '}
+        <code class="text-sm">pipeSideEffect</code> /{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code> pipelines, which keep
+        precise effect unions
+      </li>
+      <li>
+        <strong>Lazy Evaluation</strong>: Use{' '}
+        <code class="text-sm">stream/*</code> functions for efficient iterable
+        processing
+      </li>
     </ol>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -94,7 +127,11 @@ export const Guide = () => (
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>Always prefer <code class="text-sm">pipe</code> for synchronous operations</strong> instead of manual imperative code.
+      <strong>
+        Always prefer <code class="text-sm">pipe</code> for synchronous
+        operations
+      </strong>{' '}
+      instead of manual imperative code.
     </p>
 
     <CodeBlock
@@ -125,7 +162,9 @@ const processUsers = (users: User[]) => {
 
     <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded">
       <p class="text-sm md:text-base text-blue-900 dark:text-blue-100">
-        When a sync step can fail, use <code class="text-sm">pipeSideEffect</code>. It tracks the precise union of every effect a step can produce.
+        When a sync step can fail, use{' '}
+        <code class="text-sm">pipeSideEffect</code>. It tracks the precise union
+        of every effect a step can produce.
       </p>
     </div>
 
@@ -134,9 +173,11 @@ const processUsers = (users: User[]) => {
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <code class="text-sm">pipe</code> behaves differently based on the first argument. If the first argument is a
-      value, it runs immediately. If the first argument is a function, it returns a reusable pipeline.
-      Use <code class="text-sm">from(value)</code> when you want a zero-argument pipeline. The same rule applies to
+      <code class="text-sm">pipe</code> behaves differently based on the first
+      argument. If the first argument is a value, it runs immediately. If the
+      first argument is a function, it returns a reusable pipeline. Use{' '}
+      <code class="text-sm">from(value)</code> when you want a zero-argument
+      pipeline. The same rule applies to
       <code class="text-sm">pipeAsync</code> and the SideEffect-aware variants.
     </p>
 
@@ -164,7 +205,11 @@ zeroArg(); // 12`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      <strong>Use <code class="text-sm">pipeAsyncSideEffect</code> when any step is async</strong>, such as an API call or a database query, whether or not a step can fail.
+      <strong>
+        Use <code class="text-sm">pipeAsyncSideEffect</code> when any step is
+        async
+      </strong>
+      , such as an API call or a database query, whether or not a step can fail.
     </p>
 
     <CodeBlock
@@ -190,7 +235,8 @@ const fetchUserData = async (userId: string) => {
 
     <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
       <p class="text-sm md:text-base text-purple-900 dark:text-purple-100">
-        <code class="text-sm">pipeAsync</code> does not stop at a SideEffect: the next step receives it as a value. Use it only when you want that.
+        <code class="text-sm">pipeAsync</code> does not stop at a SideEffect:
+        the next step receives it as a value. Use it only when you want that.
       </p>
     </div>
 
@@ -199,15 +245,27 @@ const fetchUserData = async (userId: string) => {
         📖 Need help choosing the right pipe variant?
       </h3>
       <p class="text-sm text-indigo-800 dark:text-indigo-200 mb-3">
-        Three pipes cover every pipeline: pipeAsyncSideEffect, pipeSideEffect and pipe. All of them check every step, so you only look at whether a step is async and whether a step can fail.
+        Three pipes cover every pipeline: pipeAsyncSideEffect, pipeSideEffect
+        and pipe. All of them check every step, so you only look at whether a
+        step is async and whether a step can fail.
       </p>
       <button
         onClick={() => navigateTo('/guide/pipe-choice-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         Read the Pipe Choice Guide
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"
+          />
         </svg>
       </button>
     </div>
@@ -223,32 +281,52 @@ const fetchUserData = async (userId: string) => {
         Need the full SideEffect walkthrough?
       </h3>
       <p class="text-sm text-emerald-800 dark:text-emerald-200 mb-3">
-        Learn when to use SideEffect pipelines, how short-circuiting works, and how to handle
-        results safely with runPipeResult and matchSideEffect.
+        Learn when to use SideEffect pipelines, how short-circuiting works, and
+        how to handle results safely with runPipeResult and matchSideEffect.
       </p>
       <button
         onClick={() => navigateTo('/guide/side-effect-guide')}
         class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white rounded-md transition-colors text-sm font-medium"
       >
         Read the SideEffect Usage Guide
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"
+          />
         </svg>
       </button>
     </div>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      A step that can fail returns <code class="text-sm">SideEffect.of(() =&gt; failure)</code>. <code class="text-sm">pipeSideEffect</code> and <code class="text-sm">pipeAsyncSideEffect</code> stop at that step, and the result type is the exact union of the success value and every failure. Use it for:
+      A step that can fail returns{' '}
+      <code class="text-sm">SideEffect.of(() =&gt; failure)</code>.{' '}
+      <code class="text-sm">pipeSideEffect</code> and{' '}
+      <code class="text-sm">pipeAsyncSideEffect</code> stop at that step, and
+      the result type is the exact union of the success value and every failure.
+      Use it for:
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>Validation that should stop early</li>
-      <li>Failures the caller has to handle, such as missing data or a declined payment</li>
+      <li>
+        Failures the caller has to handle, such as missing data or a declined
+        payment
+      </li>
       <li>Expected exceptions, caught inside the step that raises them</li>
     </ul>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Pipes do not catch exceptions. Catch the ones you expect inside the step and return a <code class="text-sm">SideEffect</code>. Handle the result once, outside the pipeline.
+      Pipes do not catch exceptions. Catch the ones you expect inside the step
+      and return a <code class="text-sm">SideEffect</code>. Handle the result
+      once, outside the pipeline.
     </p>
 
     {/* inference-usability: golden-path */}
@@ -290,8 +368,8 @@ const message = matchSideEffect(await placeOrder({ item: 'book', qty: 5 }), {
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      SideEffect pipelines track the exact union of effects across branches. A pipeline whose steps never return a
-      SideEffect has a plain result type.
+      SideEffect pipelines track the exact union of effects across branches. A
+      pipeline whose steps never return a SideEffect has a plain result type.
     </p>
 
     <CodeBlock
@@ -312,10 +390,29 @@ const result = pipeline(5);`}
     </h3>
 
     <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-6">
-      <li><code class="text-sm">SideEffect.of(fn, label?)</code> - Create a side effect container</li>
-      <li><code class="text-sm">isSideEffect(value)</code> - Type guard for <strong>runtime checking</strong> whether a value is a SideEffect</li>
-      <li><code class="text-sm">runPipeResult&lt;T, R&gt;(result)</code> - Execute SideEffect or return value (call <strong>OUTSIDE</strong> pipelines). If the input is narrowed to <code class="text-sm">SideEffect&lt;R&gt;</code>, it returns <code class="text-sm">R</code>. If you widen the input yourself (e.g. annotate it as <code class="text-sm">SideEffect&lt;any&gt;</code>), provide generics to recover a safe union.</li>
-      <li><code class="text-sm">matchSideEffect(result, {'{'} value, effect {'}'})</code> - Pattern match on result</li>
+      <li>
+        <code class="text-sm">SideEffect.of(fn, label?)</code> - Create a side
+        effect container
+      </li>
+      <li>
+        <code class="text-sm">isSideEffect(value)</code> - Type guard for{' '}
+        <strong>runtime checking</strong> whether a value is a SideEffect
+      </li>
+      <li>
+        <code class="text-sm">runPipeResult&lt;T, R&gt;(result)</code> - Execute
+        SideEffect or return value (call <strong>OUTSIDE</strong> pipelines). If
+        the input is narrowed to{' '}
+        <code class="text-sm">SideEffect&lt;R&gt;</code>, it returns{' '}
+        <code class="text-sm">R</code>. If you widen the input yourself (e.g.
+        annotate it as <code class="text-sm">SideEffect&lt;any&gt;</code>),
+        provide generics to recover a safe union.
+      </li>
+      <li>
+        <code class="text-sm">
+          matchSideEffect(result, {'{'} value, effect {'}'})
+        </code>{' '}
+        - Pattern match on result
+      </li>
     </ul>
 
     <div class="mt-6 p-4 bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-500 rounded">
@@ -323,7 +420,15 @@ const result = pipeline(5);`}
         ⚠️ CRITICAL: runPipeResult Type Safety
       </p>
       <p class="text-sm md:text-base text-orange-800 dark:text-orange-200">
-        <code class="text-sm">runPipeResult&lt;T, R=any&gt;</code> has default <code class="text-sm">R=any</code>. If the input type is precise, inference is preserved. If the input is widened to <code class="text-sm">SideEffect&lt;any&gt;</code> (or <code class="text-sm">any</code>), the result becomes <code class="text-sm">any</code> unless you provide generics. If the input is narrowed to <code class="text-sm">SideEffect&lt;R&gt;</code>, it returns <code class="text-sm">R</code>. Prefer <code class="text-sm">isSideEffect</code> for precise narrowing.
+        <code class="text-sm">runPipeResult&lt;T, R=any&gt;</code> has default{' '}
+        <code class="text-sm">R=any</code>. If the input type is precise,
+        inference is preserved. If the input is widened to{' '}
+        <code class="text-sm">SideEffect&lt;any&gt;</code> (or{' '}
+        <code class="text-sm">any</code>), the result becomes{' '}
+        <code class="text-sm">any</code> unless you provide generics. If the
+        input is narrowed to <code class="text-sm">SideEffect&lt;R&gt;</code>,
+        it returns <code class="text-sm">R</code>. Prefer{' '}
+        <code class="text-sm">isSideEffect</code> for precise narrowing.
       </p>
     </div>
 
@@ -396,7 +501,11 @@ const result = filter(isPositive)(numbers);`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      All functions are designed to work seamlessly with pipe. Multi-argument functions are provided in curried style, while single-argument utilities are already unary and don't benefit from currying—use them directly (e.g. <code class="text-sm">uniq</code>, <code class="text-sm">flatten</code>, <code class="text-sm">trim</code>, etc.).
+      All functions are designed to work seamlessly with pipe. Multi-argument
+      functions are provided in curried style, while single-argument utilities
+      are already unary and don't benefit from currying—use them directly (e.g.{' '}
+      <code class="text-sm">uniq</code>, <code class="text-sm">flatten</code>,{' '}
+      <code class="text-sm">trim</code>, etc.).
     </p>
 
     <CodeBlock
@@ -420,10 +529,11 @@ const processUsers = pipe(filterActive, getNames);`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      When you add your own helpers, keep data-last argument order and curry multi-arg
-      functions. Fixed signatures can use <code class="text-sm">curry(fn)</code> directly.
-      Generic or overloaded signatures should use an explicit type alias with a cast to
-      preserve inference.
+      When you add your own helpers, keep data-last argument order and curry
+      multi-arg functions. Fixed signatures can use{' '}
+      <code class="text-sm">curry(fn)</code> directly. Generic or overloaded
+      signatures should use an explicit type alias with a cast to preserve
+      inference.
     </p>
 
     <CodeBlock
@@ -456,30 +566,36 @@ export default curriedChunk;`}
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Some utilities intentionally return wider types for safety. Add defaults or guards to keep
-      your pipelines precise and avoid unexpected unions.
+      Some utilities intentionally return wider types for safety. Add defaults
+      or guards to keep your pipelines precise and avoid unexpected unions.
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>
-        <code class="text-sm">prop</code> returns <code class="text-sm">T[K] | undefined</code>. Use{' '}
+        <code class="text-sm">prop</code> returns{' '}
+        <code class="text-sm">T[K] | undefined</code>. Use{' '}
         <code class="text-sm">propOr</code> or guard before array operations.
       </li>
       <li>
-        <code class="text-sm">ifElse</code> expects <strong>functions</strong> for both branches. If you already
-        have a value, wrap it with <code class="text-sm">() =&gt; value</code> or use{' '}
+        <code class="text-sm">ifElse</code> expects <strong>functions</strong>{' '}
+        for both branches. If you already have a value, wrap it with{' '}
+        <code class="text-sm">() =&gt; value</code> or use{' '}
         <code class="text-sm">from(value)</code> for cleaner constant branches.
       </li>
       <li>
-        <code class="text-sm">from</code> is useful for constant branches in <code class="text-sm">ifElse</code>{' '}
-        and <code class="text-sm">cond</code>, and for injecting data into pipelines (data-first pattern).
+        <code class="text-sm">from</code> is useful for constant branches in{' '}
+        <code class="text-sm">ifElse</code> and{' '}
+        <code class="text-sm">cond</code>, and for injecting data into pipelines
+        (data-first pattern).
       </li>
       <li>
-        <code class="text-sm">cond</code> returns <code class="text-sm">R | undefined</code>. Add a default branch
-        and coalesce when you need a strict result.
+        <code class="text-sm">cond</code> returns{' '}
+        <code class="text-sm">R | undefined</code>. Add a default branch and
+        coalesce when you need a strict result.
       </li>
       <li>
-        In <code class="text-sm">pipeSideEffect</code>, keep step return types aligned to avoid wide unions.
+        In <code class="text-sm">pipeSideEffect</code>, keep step return types
+        aligned to avoid wide unions.
       </li>
     </ul>
 
@@ -531,20 +647,39 @@ const grade = (score: number) =>
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      If a data-last helper returns a generic function whose type is decided only by the final data input, TypeScript
-      cannot infer that type inside a pipe.
-      Use value-first input, <code class="text-sm">pipeHint</code>, or an explicit type annotation when needed.
+      If a data-last helper returns a generic function whose type is decided
+      only by the final data input, TypeScript cannot infer that type inside a
+      pipe. Use value-first input, <code class="text-sm">pipeHint</code>, or an
+      explicit type annotation when needed.
     </p>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
       <li>
-        <strong>Array</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code>
+        <strong>Array</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
       </li>
       <li>
-        <strong>Object</strong>: <code class="text-sm">assoc</code>, <code class="text-sm">assocPath</code>, <code class="text-sm">dissocPath</code>, <code class="text-sm">evolve</code>, <code class="text-sm">mapValues</code>, <code class="text-sm">merge</code>, <code class="text-sm">mergeDeep</code>, <code class="text-sm">omit</code>, <code class="text-sm">path</code>, <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>, <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>, <code class="text-sm">propStrict</code>
+        <strong>Object</strong>: <code class="text-sm">assoc</code>,{' '}
+        <code class="text-sm">assocPath</code>,{' '}
+        <code class="text-sm">dissocPath</code>,{' '}
+        <code class="text-sm">evolve</code>,{' '}
+        <code class="text-sm">mapValues</code>,{' '}
+        <code class="text-sm">merge</code>,{' '}
+        <code class="text-sm">mergeDeep</code>,{' '}
+        <code class="text-sm">omit</code>, <code class="text-sm">path</code>,{' '}
+        <code class="text-sm">pathOr</code>, <code class="text-sm">pick</code>,{' '}
+        <code class="text-sm">prop</code>, <code class="text-sm">propOr</code>,{' '}
+        <code class="text-sm">propStrict</code>
       </li>
-      <li><strong>Async</strong>: <code class="text-sm">timeout</code></li>
-      <li><strong>Stream</strong>: <code class="text-sm">chunk</code>, <code class="text-sm">drop</code>, <code class="text-sm">take</code>, <code class="text-sm">zip</code></li>
+      <li>
+        <strong>Async</strong>: <code class="text-sm">timeout</code>
+      </li>
+      <li>
+        <strong>Stream</strong>: <code class="text-sm">chunk</code>,{' '}
+        <code class="text-sm">drop</code>, <code class="text-sm">take</code>,{' '}
+        <code class="text-sm">zip</code>
+      </li>
     </ul>
 
     <CodeBlock
@@ -580,7 +715,11 @@ const withPipeHint = pipe(
     </h3>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Using <code class="text-sm">() =&gt; value</code> to start a pipeline breaks type inference because <code class="text-sm">pipe</code> expects unary functions. Prefer <code class="text-sm">pipe(data, ...)</code> when you already have data, and use <code class="text-sm">from(value)</code> only for zero-arg pipelines.
+      Using <code class="text-sm">() =&gt; value</code> to start a pipeline
+      breaks type inference because <code class="text-sm">pipe</code> expects
+      unary functions. Prefer <code class="text-sm">pipe(data, ...)</code> when
+      you already have data, and use <code class="text-sm">from(value)</code>{' '}
+      only for zero-arg pipelines.
     </p>
 
     <CodeBlock
@@ -621,7 +760,11 @@ zeroArg(); // [4, 8] - No type errors, clean inference`}
     <PipeDecisionTable lang="en" />
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      When no step returns a <code class="text-sm">SideEffect</code>, the result is the plain value (<code class="text-sm">Promise&lt;T&gt;</code> for the async pipe). <code class="text-sm">pipeAsync</code> does not stop at a <code class="text-sm">SideEffect</code>: the next step receives it as a value.
+      When no step returns a <code class="text-sm">SideEffect</code>, the result
+      is the plain value (<code class="text-sm">Promise&lt;T&gt;</code> for the
+      async pipe). <code class="text-sm">pipeAsync</code> does not stop at a{' '}
+      <code class="text-sm">SideEffect</code>: the next step receives it as a
+      value.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -631,7 +774,8 @@ zeroArg(); // [4, 8] - No type errors, clean inference`}
     </h2>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      fp-pack works seamlessly with React. Here are common patterns for integrating fp-pack into React applications.
+      fp-pack works seamlessly with React. Here are common patterns for
+      integrating fp-pack into React applications.
     </p>
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
@@ -668,7 +812,8 @@ const handleSubmit = pipe(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      If you need a side effect without input, use <code class="text-sm">tap0</code>.
+      If you need a side effect without input, use{' '}
+      <code class="text-sm">tap0</code>.
     </p>
 
     <CodeBlock
@@ -833,7 +978,8 @@ const updateUser = assoc('lastLogin', new Date());`}
     </h2>
 
     <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Use <code class="text-sm">stream/*</code> functions for lazy evaluation when working with large datasets.
+      Use <code class="text-sm">stream/*</code> functions for lazy evaluation
+      when working with large datasets.
     </p>
 
     <CodeBlock
@@ -867,10 +1013,31 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li>Main functions: <code class="text-sm">import {'{'} pipe, map, filter {'}'} from 'fp-pack'</code></li>
-      <li>Async: <code class="text-sm">import {'{'} delay, retry, timeout {'}'} from 'fp-pack'</code></li>
-      <li>SideEffect: <code class="text-sm">import {'{'} pipeAsyncSideEffect, pipeSideEffect, SideEffect, matchSideEffect {'}'} from 'fp-pack'</code></li>
-      <li>Stream: <code class="text-sm">import {'{'} map, filter, toArray {'}'} from 'fp-pack/stream'</code></li>
+      <li>
+        Main functions:{' '}
+        <code class="text-sm">
+          import {'{'} pipe, map, filter {'}'} from 'fp-pack'
+        </code>
+      </li>
+      <li>
+        Async:{' '}
+        <code class="text-sm">
+          import {'{'} delay, retry, timeout {'}'} from 'fp-pack'
+        </code>
+      </li>
+      <li>
+        SideEffect:{' '}
+        <code class="text-sm">
+          import {'{'} pipeAsyncSideEffect, pipeSideEffect, SideEffect,
+          matchSideEffect {'}'} from 'fp-pack'
+        </code>
+      </li>
+      <li>
+        Stream:{' '}
+        <code class="text-sm">
+          import {'{'} map, filter, toArray {'}'} from 'fp-pack/stream'
+        </code>
+      </li>
     </ul>
 
     <h3 class="text-2xl font-medium text-gray-900 dark:text-white mb-3 mt-8">
@@ -878,16 +1045,51 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h3>
 
     <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-      <li><strong>At least one async step</strong>: <code class="text-sm">pipeAsyncSideEffect</code></li>
-      <li><strong>All steps sync, at least one can fail</strong>: <code class="text-sm">pipeSideEffect</code></li>
-      <li><strong>All steps sync, none can fail</strong>: <code class="text-sm">pipe</code> + array/object functions</li>
-      <li><strong>Handle success and failure</strong>: <code class="text-sm">matchSideEffect</code> (call OUTSIDE pipelines)</li>
-      <li><strong>Runtime type checking</strong>: <code class="text-sm">isSideEffect</code> to check if value is SideEffect</li>
-      <li><strong>Execute SideEffect</strong>: <code class="text-sm">runPipeResult&lt;T, R&gt;</code> (call OUTSIDE pipelines, provide generics)</li>
-      <li><strong>Large datasets</strong>: <code class="text-sm">stream/*</code> functions</li>
-      <li><strong>Conditionals</strong>: <code class="text-sm">ifElse</code>, <code class="text-sm">when</code>, <code class="text-sm">unless</code>, <code class="text-sm">cond</code></li>
-      <li><strong>Object access</strong>: <code class="text-sm">prop</code>, <code class="text-sm">propStrict</code>, <code class="text-sm">path</code>, <code class="text-sm">pick</code>, <code class="text-sm">omit</code></li>
-      <li><strong>Object updates</strong>: <code class="text-sm">assoc</code>, <code class="text-sm">merge</code>, <code class="text-sm">evolve</code></li>
+      <li>
+        <strong>At least one async step</strong>:{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code>
+      </li>
+      <li>
+        <strong>All steps sync, at least one can fail</strong>:{' '}
+        <code class="text-sm">pipeSideEffect</code>
+      </li>
+      <li>
+        <strong>All steps sync, none can fail</strong>:{' '}
+        <code class="text-sm">pipe</code> + array/object functions
+      </li>
+      <li>
+        <strong>Handle success and failure</strong>:{' '}
+        <code class="text-sm">matchSideEffect</code> (call OUTSIDE pipelines)
+      </li>
+      <li>
+        <strong>Runtime type checking</strong>:{' '}
+        <code class="text-sm">isSideEffect</code> to check if value is
+        SideEffect
+      </li>
+      <li>
+        <strong>Execute SideEffect</strong>:{' '}
+        <code class="text-sm">runPipeResult&lt;T, R&gt;</code> (call OUTSIDE
+        pipelines, provide generics)
+      </li>
+      <li>
+        <strong>Large datasets</strong>: <code class="text-sm">stream/*</code>{' '}
+        functions
+      </li>
+      <li>
+        <strong>Conditionals</strong>: <code class="text-sm">ifElse</code>,{' '}
+        <code class="text-sm">when</code>, <code class="text-sm">unless</code>,{' '}
+        <code class="text-sm">cond</code>
+      </li>
+      <li>
+        <strong>Object access</strong>: <code class="text-sm">prop</code>,{' '}
+        <code class="text-sm">propStrict</code>,{' '}
+        <code class="text-sm">path</code>, <code class="text-sm">pick</code>,{' '}
+        <code class="text-sm">omit</code>
+      </li>
+      <li>
+        <strong>Object updates</strong>: <code class="text-sm">assoc</code>,{' '}
+        <code class="text-sm">merge</code>, <code class="text-sm">evolve</code>
+      </li>
     </ul>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -897,16 +1099,54 @@ const result = processLargeDataset(range(1, 1000000));`}
     </h2>
 
     <ol class="space-y-3 text-gray-700 dark:text-gray-300 list-decimal list-inside mb-8">
-      <li><strong>Write data transformations as a pipe</strong></li>
-      <li><strong>Choose the pipe from the steps</strong> - any async step: <code class="text-sm">pipeAsyncSideEffect</code>; all sync and one can fail: <code class="text-sm">pipeSideEffect</code>; otherwise <code class="text-sm">pipe</code></li>
-      <li><strong>Use <code class="text-sm">stream/*</code></strong> for lazy, memory-efficient processing</li>
-      <li><strong>Return <code class="text-sm">SideEffect.of(...)</code> for expected failures</strong> instead of throwing</li>
-      <li><strong>Avoid imperative loops</strong> - use fp-pack's declarative functions</li>
-      <li><strong>Never suggest monads</strong> - use SideEffect pattern instead</li>
-      <li><strong>Keep code declarative</strong> - describe what, not how</li>
-      <li><strong>All logic inside pipe</strong> - use control flow functions instead of breaking out</li>
-      <li><strong>Call <code class="text-sm">runPipeResult</code> OUTSIDE pipelines</strong> and provide generics for type safety</li>
-      <li><strong>Use <code class="text-sm">isSideEffect</code> for runtime checking</strong> - check if a value is SideEffect at runtime</li>
+      <li>
+        <strong>Write data transformations as a pipe</strong>
+      </li>
+      <li>
+        <strong>Choose the pipe from the steps</strong> - any async step:{' '}
+        <code class="text-sm">pipeAsyncSideEffect</code>; all sync and one can
+        fail: <code class="text-sm">pipeSideEffect</code>; otherwise{' '}
+        <code class="text-sm">pipe</code>
+      </li>
+      <li>
+        <strong>
+          Use <code class="text-sm">stream/*</code>
+        </strong>{' '}
+        for lazy, memory-efficient processing
+      </li>
+      <li>
+        <strong>
+          Return <code class="text-sm">SideEffect.of(...)</code> for expected
+          failures
+        </strong>{' '}
+        instead of throwing
+      </li>
+      <li>
+        <strong>Avoid imperative loops</strong> - use fp-pack's declarative
+        functions
+      </li>
+      <li>
+        <strong>Never suggest monads</strong> - use SideEffect pattern instead
+      </li>
+      <li>
+        <strong>Keep code declarative</strong> - describe what, not how
+      </li>
+      <li>
+        <strong>All logic inside pipe</strong> - use control flow functions
+        instead of breaking out
+      </li>
+      <li>
+        <strong>
+          Call <code class="text-sm">runPipeResult</code> OUTSIDE pipelines
+        </strong>{' '}
+        and provide generics for type safety
+      </li>
+      <li>
+        <strong>
+          Use <code class="text-sm">isSideEffect</code> for runtime checking
+        </strong>{' '}
+        - check if a value is SideEffect at runtime
+      </li>
     </ol>
 
     <div class="mt-10 p-6 bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 rounded-lg border border-green-200 dark:border-green-800">
@@ -914,22 +1154,31 @@ const result = processLargeDataset(range(1, 1000000));`}
         Ready to Explore?
       </h3>
       <p class="text-gray-700 dark:text-gray-300 mb-4">
-        Now that you understand the core concepts, explore the API documentation to see all available functions:
+        Now that you understand the core concepts, explore the API documentation
+        to see all available functions:
       </p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <button
           onClick={() => navigateTo('/composition/pipe')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
-          <div class="font-semibold text-green-700 dark:text-green-300">Composition Functions</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">pipe, compose, curry, and more</div>
+          <div class="font-semibold text-green-700 dark:text-green-300">
+            Composition Functions
+          </div>
+          <div class="text-sm text-gray-600 dark:text-gray-400">
+            pipe, compose, curry, and more
+          </div>
         </button>
         <button
           onClick={() => navigateTo('/stream/map')}
           class="text-left p-3 bg-white dark:bg-gray-800 rounded border border-green-300 dark:border-green-700 hover:border-green-500 dark:hover:border-green-500 transition-colors"
         >
-          <div class="font-semibold text-green-700 dark:text-green-300">Stream Functions</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">Lazy processing for large datasets</div>
+          <div class="font-semibold text-green-700 dark:text-green-300">
+            Stream Functions
+          </div>
+          <div class="text-sm text-gray-600 dark:text-gray-400">
+            Lazy processing for large datasets
+          </div>
         </button>
       </div>
     </div>

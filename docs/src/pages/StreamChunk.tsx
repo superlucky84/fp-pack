@@ -20,8 +20,9 @@ export const StreamChunk = () => {
 
       <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
         <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-          <strong class="font-semibold">Note:</strong> In data-last pipelines, TypeScript may not infer the final data type for this utility.
-          Use pipeHint, a small type hint, or a data-first wrapper. See{' '}
+          <strong class="font-semibold">Note:</strong> In data-last pipelines,
+          TypeScript may not infer the final data type for this utility. Use
+          pipeHint, a small type hint, or a data-first wrapper. See{' '}
           <a
             href="/guide/type-usage"
             onClick={(e: Event) => {
@@ -42,7 +43,8 @@ export const StreamChunk = () => {
             class="underline decoration-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-200"
           >
             Detailed Guide
-          </a>.
+          </a>
+          .
         </p>
       </div>
 
@@ -76,9 +78,7 @@ export const StreamChunk = () => {
         <li>
           You want to parallelize work by distributing items across workers
         </li>
-        <li>
-          You're processing large files or streams in manageable segments
-        </li>
+        <li>You're processing large files or streams in manageable segments</li>
       </ul>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
@@ -108,12 +108,13 @@ iter.next(); // { done: true, value: undefined }`}
       <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
         Input modes and inference
       </h2>
-    <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      Sync sources use sync iteration; async or promised sources use async iteration. The source anchors inline
-      pipe callbacks; saved steps without callbacks infer elements when supplied an input. Async predicates,
-      flatMap callbacks and accumulators require an async source: use toAsync once before those steps. toArray
-      returns a Promise in either mode.
-    </p>
+      <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
+        Sync sources use sync iteration; async or promised sources use async
+        iteration. The source anchors inline pipe callbacks; saved steps without
+        callbacks infer elements when supplied an input. Async predicates,
+        flatMap callbacks and accumulators require an async source: use toAsync
+        once before those steps. toArray returns a Promise in either mode.
+      </p>
 
       {/* inference-usability: chunk */}
       <CodeBlock
@@ -171,9 +172,7 @@ const values = toArray(async);`}
           <strong class="font-semibold">Special cases:</strong>
         </p>
         <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 space-y-2 ml-4">
-          <li>
-            If size is 0, negative, or not finite, no chunks are yielded
-          </li>
+          <li>If size is 0, negative, or not finite, no chunks are yielded</li>
           <li>Size is automatically floored to the nearest integer</li>
         </ul>
       </div>
@@ -236,8 +235,8 @@ toArray(chunk(2, data)); // [[1, 2], [3, 4], [5, 6]]
       </h3>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-        When making many API requests, batching them reduces network overhead and
-        respects rate limits:
+        When making many API requests, batching them reduces network overhead
+        and respects rate limits:
       </p>
 
       <CodeBlock
@@ -682,9 +681,7 @@ const firstBatch = pipe(
           onClick={() => navigateTo('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
-            take
-          </h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Limit the number of chunks to process
           </p>

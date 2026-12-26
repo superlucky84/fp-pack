@@ -37,13 +37,11 @@ export const StreamDropWhile_ko = () => {
       </p>
 
       <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6 space-y-2">
-        <li>스트림 시작 부분의 유효하지 않거나 준비 단계의 데이터를 건너뛸 때</li>
         <li>
-          특정 조건이나 마커에 도달한 후부터 데이터를 처리하고 싶을 때
+          스트림 시작 부분의 유효하지 않거나 준비 단계의 데이터를 건너뛸 때
         </li>
-        <li>
-          정렬된 데이터에서 동적 조건에 따라 접두사를 건너뛸 때
-        </li>
+        <li>특정 조건이나 마커에 도달한 후부터 데이터를 처리하고 싶을 때</li>
+        <li>정렬된 데이터에서 동적 조건에 따라 접두사를 건너뛸 때</li>
         <li>데이터가 안정화될 때까지 초기 오류나 노이즈를 제거할 때</li>
       </ul>
 
@@ -68,10 +66,13 @@ console.log(result); // [3, 4, 2, 1] - 3과 그 이후의 모든 값 포함`}
       <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
         입력 모드와 타입 추론
       </h2>
-    <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
-    </p>
+      <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
+        동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+        pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+        받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+        toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든
+        Promise를 반환합니다.
+      </p>
 
       {/* inference-usability: dropWhile */}
       <CodeBlock
@@ -158,8 +159,8 @@ toArray(takeWhile((n) => n < 4, data)); // [1, 2, 3]`}
         </p>
         <ul class="list-disc list-inside text-sm md:text-base text-blue-800 dark:text-blue-200 space-y-1">
           <li>
-            <strong>dropWhile</strong>: 시작 부분에서 조건 기반 건너뛰기, 이후 모든
-            나머지 값 방출
+            <strong>dropWhile</strong>: 시작 부분에서 조건 기반 건너뛰기, 이후
+            모든 나머지 값 방출
           </li>
           <li>
             <strong>drop</strong>: 고정된 개수의 요소를 건너뛰는 개수 기반 방식
@@ -182,9 +183,9 @@ toArray(takeWhile((n) => n < 4, data)); // [1, 2, 3]`}
       </h3>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-        센서나 데이터 소스는 시작 단계에서 유효하지 않은 읽기 값을 생성하는 경우가
-        많습니다. dropWhile을 사용하면 이러한 유효하지 않은 값을 동적으로 건너뛸 수
-        있습니다:
+        센서나 데이터 소스는 시작 단계에서 유효하지 않은 읽기 값을 생성하는
+        경우가 많습니다. dropWhile을 사용하면 이러한 유효하지 않은 값을 동적으로
+        건너뛸 수 있습니다:
       </p>
 
       <CodeBlock
@@ -223,8 +224,9 @@ console.log(validReadings);
       </h3>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-        메트릭이나 성능 데이터를 모니터링할 때, 초기 값들이 불안정할 수 있습니다.
-        dropWhile을 사용하여 데이터가 안정화될 때까지 건너뛸 수 있습니다:
+        메트릭이나 성능 데이터를 모니터링할 때, 초기 값들이 불안정할 수
+        있습니다. dropWhile을 사용하여 데이터가 안정화될 때까지 건너뛸 수
+        있습니다:
       </p>
 
       <CodeBlock
@@ -271,8 +273,8 @@ console.log(stableMetrics);
       </h3>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-        로그를 분석할 때, 특정 이벤트나 타임스탬프 이전의 항목을 건너뛰고 싶은 경우가
-        많습니다:
+        로그를 분석할 때, 특정 이벤트나 타임스탬프 이전의 항목을 건너뛰고 싶은
+        경우가 많습니다:
       </p>
 
       <CodeBlock
@@ -471,12 +473,12 @@ console.log('포함된 거래량:', 100 + 50 + 80); // 230`}
           때까지만 호출됩니다
         </li>
         <li>
-          <strong>중간 배열 없음</strong>: 중간 컬렉션을 만들지 않고 한 번에 하나씩
-          값을 방출합니다
+          <strong>중간 배열 없음</strong>: 중간 컬렉션을 만들지 않고 한 번에
+          하나씩 값을 방출합니다
         </li>
         <li>
-          <strong>효율적인 조기 중단</strong>: 조건이 실패하면 더 이상 조건 평가가
-          발생하지 않습니다
+          <strong>효율적인 조기 중단</strong>: 조건이 실패하면 더 이상 조건
+          평가가 발생하지 않습니다
         </li>
         <li>
           <strong>메모리 효율성</strong>: 언제든지 현재 값만 메모리에 보관됩니다
@@ -520,7 +522,8 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
       </h2>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-        <code class="text-sm">dropWhile</code>의 내부 구현을 GitHub에서 확인하세요.
+        <code class="text-sm">dropWhile</code>의 내부 구현을 GitHub에서
+        확인하세요.
       </p>
 
       <a
@@ -551,9 +554,7 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           onClick={() => navigateTo('/stream/drop')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
-            drop
-          </h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">drop</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             처음 N개 요소 건너뛰기 (개수 기반)
           </p>
@@ -575,9 +576,7 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           onClick={() => navigateTo('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
-            take
-          </h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             처음 N개 요소 가져오기 (개수 기반)
           </p>

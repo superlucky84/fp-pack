@@ -41,9 +41,13 @@ export const PipeDecisionTable = ({ lang }: { lang: 'en' | 'ko' }) => {
         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
           {rows.map(([steps, name]) => (
             <tr>
-              <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{steps}</td>
+              <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                {steps}
+              </td>
               <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">{name}</code>
+                <code class="text-xs bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">
+                  {name}
+                </code>
               </td>
             </tr>
           ))}

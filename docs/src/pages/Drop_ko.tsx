@@ -13,8 +13,10 @@ export const Drop_ko = () => (
 
     <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
       <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
-        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한 내용은{' '}
+        <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는
+        TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
+        pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한
+        내용은{' '}
         <a
           href="/guide/type-usage"
           onClick={(e: Event) => {
@@ -50,12 +52,14 @@ export const Drop_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         drop
       </strong>{' '}
-      은 배열의 앞에서 n개의 요소를 제거하고 나머지 요소들을 포함하는 새 배열을 반환합니다.
-      n이 배열 길이보다 크면 빈 배열을 반환합니다. n이 0 이하이면 원본 배열을 변경 없이 반환합니다.
+      은 배열의 앞에서 n개의 요소를 제거하고 나머지 요소들을 포함하는 새 배열을
+      반환합니다. n이 배열 길이보다 크면 빈 배열을 반환합니다. n이 0 이하이면
+      원본 배열을 변경 없이 반환합니다.
       <br />
       <br />
       이는 <strong>항목 건너뛰기</strong>, <strong>페이지네이션</strong>,
-      <strong>헤더 제거</strong>, 그리고 <strong>스트림 처리</strong>에 유용합니다.
+      <strong>헤더 제거</strong>, 그리고 <strong>스트림 처리</strong>에
+      유용합니다.
     </p>
 
     <CodeBlock
@@ -92,8 +96,8 @@ drop(0, numbers);
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      개수는 자동으로 정수로 내림됩니다. n이 0, 음수, 또는 유한하지 않으면
-      원본 배열이 변경 없이 반환됩니다.
+      개수는 자동으로 정수로 내림됩니다. n이 0, 음수, 또는 유한하지 않으면 원본
+      배열이 변경 없이 반환됩니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -329,7 +333,8 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
           2. 다른 함수와 조합 가능
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          pipe, compose 및 다른 함수형 유틸리티와 완벽하게 작동하여 강력한 데이터 변환이 가능합니다.
+          pipe, compose 및 다른 함수형 유틸리티와 완벽하게 작동하여 강력한
+          데이터 변환이 가능합니다.
         </p>
       </div>
 
@@ -338,7 +343,8 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
           3. 안전한 엣지 케이스 처리
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          음수, 배열 길이 초과, 유한하지 않은 값 등의 엣지 케이스를 자동으로 처리합니다.
+          음수, 배열 길이 초과, 유한하지 않은 값 등의 엣지 케이스를 자동으로
+          처리합니다.
         </p>
       </div>
     </div>
@@ -367,7 +373,9 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>count를 내림하여 정수로 만듭니다</li>
         <li>count가 유한하지 않거나 0 이하이면 원본 배열을 반환합니다</li>
-        <li>Array.slice(count)를 사용하여 효율적으로 첫 n개 요소를 제거합니다</li>
+        <li>
+          Array.slice(count)를 사용하여 효율적으로 첫 n개 요소를 제거합니다
+        </li>
         <li>원본을 변경하지 않고 새 배열을 반환합니다</li>
       </ol>
     </div>
@@ -388,8 +396,13 @@ for (let i = 0; i <= numbers.length - WINDOW_SIZE; i++) {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

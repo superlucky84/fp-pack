@@ -21,11 +21,17 @@ export const StreamConcat_ko = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         concat
       </strong>{' '}
-      은 두 이터러블을 단일 이터러블로 결합하여 두 번째 이터러블의 모든 값을 먼저 yield한 다음 첫 번째 이터러블의 모든 값을 yield합니다. 이 작업은 <strong>지연(lazy)</strong> 방식으로 수행되어 한 번에 모든 값을 생성하지 않고 필요할 때만 생성합니다.
+      은 두 이터러블을 단일 이터러블로 결합하여 두 번째 이터러블의 모든 값을
+      먼저 yield한 다음 첫 번째 이터러블의 모든 값을 yield합니다. 이 작업은{' '}
+      <strong>지연(lazy)</strong> 방식으로 수행되어 한 번에 모든 값을 생성하지
+      않고 필요할 때만 생성합니다.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      시퀀스를 연결하는 것으로 생각할 수 있습니다: 결과를 반복하면 먼저 두 번째 이터러블의 모든 값을 받고, 그 다음 첫 번째 이터러블의 모든 값을 받습니다. 커리 형태는 다음 패턴을 따릅니다: <code>concat(first)(second)</code>는 <code>second...first</code> 순서로 생성합니다.
+      시퀀스를 연결하는 것으로 생각할 수 있습니다: 결과를 반복하면 먼저 두 번째
+      이터러블의 모든 값을 받고, 그 다음 첫 번째 이터러블의 모든 값을 받습니다.
+      커리 형태는 다음 패턴을 따릅니다: <code>concat(first)(second)</code>는{' '}
+      <code>second...first</code> 순서로 생성합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -34,8 +40,11 @@ export const StreamConcat_ko = () => (
       입력 모드와 타입 추론
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
+      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+      pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+      받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+      toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를
+      반환합니다.
     </p>
 
     {/* inference-usability: concat */}
@@ -361,7 +370,9 @@ for (const record of allBatches) {
         1. 지연 평가
       </h3>
       <p class="text-sm md:text-base text-blue-800 dark:text-blue-200">
-        값이 필요할 때만 생성되므로 모든 것을 메모리에 로드하지 않고도 무한 시퀀스나 대용량 데이터셋을 다룰 수 있습니다. 실제로 소비하는 값만 생성됩니다.
+        값이 필요할 때만 생성되므로 모든 것을 메모리에 로드하지 않고도 무한
+        시퀀스나 대용량 데이터셋을 다룰 수 있습니다. 실제로 소비하는 값만
+        생성됩니다.
       </p>
     </div>
 
@@ -370,7 +381,9 @@ for (const record of allBatches) {
         2. 메모리 효율성
       </h3>
       <p class="text-sm md:text-base text-purple-800 dark:text-purple-200">
-        모든 요소를 포함하는 새 배열을 만드는 배열 연결과 달리, stream concat은 한 번에 하나씩 값을 yield하여 최소한의 메모리 오버헤드를 유지합니다. 대용량 또는 스트리밍 데이터 처리에 완벽합니다.
+        모든 요소를 포함하는 새 배열을 만드는 배열 연결과 달리, stream concat은
+        한 번에 하나씩 값을 yield하여 최소한의 메모리 오버헤드를 유지합니다.
+        대용량 또는 스트리밍 데이터 처리에 완벽합니다.
       </p>
     </div>
 
@@ -379,7 +392,9 @@ for (const record of allBatches) {
         3. 조합 가능
       </h3>
       <p class="text-sm md:text-base text-green-800 dark:text-green-200">
-        map, filter, take와 같은 다른 스트림 작업과 원활하게 작동합니다. 여러 concat 작업을 연결하여 효율적이고 지연 방식을 유지하는 복잡한 데이터 파이프라인을 구축할 수 있습니다.
+        map, filter, take와 같은 다른 스트림 작업과 원활하게 작동합니다. 여러
+        concat 작업을 연결하여 효율적이고 지연 방식을 유지하는 복잡한 데이터
+        파이프라인을 구축할 수 있습니다.
       </p>
     </div>
 
@@ -388,7 +403,9 @@ for (const record of allBatches) {
         4. 비동기 지원
       </h3>
       <p class="text-sm md:text-base text-orange-800 dark:text-orange-200">
-        동기 및 비동기 이터러블을 모두 자동으로 처리합니다. 특별한 처리 없이도 API, 파일 스트림 또는 모든 비동기 소스의 데이터를 연결할 수 있습니다. 필요할 때 결과가 비동기로 적응합니다.
+        동기 및 비동기 이터러블을 모두 자동으로 처리합니다. 특별한 처리 없이도
+        API, 파일 스트림 또는 모든 비동기 소스의 데이터를 연결할 수 있습니다.
+        필요할 때 결과가 비동기로 적응합니다.
       </p>
     </div>
 
@@ -434,19 +451,25 @@ function concat<T>(other: Iterable<T>) {
       </h3>
       <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
         <li>
-          <strong>제너레이터 함수:</strong> 지연 방식으로 값을 yield하는 이터레이터 반환
+          <strong>제너레이터 함수:</strong> 지연 방식으로 값을 yield하는
+          이터레이터 반환
         </li>
         <li>
-          <strong>순차적 yielding:</strong> 먼저 두 번째 이터러블을 소진한 다음 첫 번째 이터러블
+          <strong>순차적 yielding:</strong> 먼저 두 번째 이터러블을 소진한 다음
+          첫 번째 이터러블
         </li>
         <li>
-          <strong>중간 배열 없음:</strong> 중간 컬렉션을 만들지 않고 값을 직접 yield
+          <strong>중간 배열 없음:</strong> 중간 컬렉션을 만들지 않고 값을 직접
+          yield
         </li>
         <li>
-          <strong>매개변수 순서:</strong> 커리 형태 <code>concat(first)(second)</code>는 순서대로 값을 yield: second, 그 다음 first
+          <strong>매개변수 순서:</strong> 커리 형태{' '}
+          <code>concat(first)(second)</code>는 순서대로 값을 yield: second, 그
+          다음 first
         </li>
         <li>
-          <strong>비동기 감지:</strong> 이터러블이 비동기이면 결과는 비동기 이터레이터
+          <strong>비동기 감지:</strong> 이터러블이 비동기이면 결과는 비동기
+          이터레이터
         </li>
       </ol>
     </div>
@@ -467,8 +490,13 @@ function concat<T>(other: Iterable<T>) {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

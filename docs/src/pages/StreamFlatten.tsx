@@ -21,11 +21,20 @@ export const StreamFlatten = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         flatten
       </strong>{' '}
-      is a stream utility that takes an iterable of iterables and produces a single flattened sequence by concatenating all nested iterables. Unlike array methods that create intermediate arrays, this function processes values lazily, yielding each item from nested iterables one at a time without materializing the entire result in memory.
+      is a stream utility that takes an iterable of iterables and produces a
+      single flattened sequence by concatenating all nested iterables. Unlike
+      array methods that create intermediate arrays, this function processes
+      values lazily, yielding each item from nested iterables one at a time
+      without materializing the entire result in memory.
     </p>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The function performs shallow flattening (one level deep), making it perfect for combining results from multiple sources, merging batch processing outputs, or working with data that naturally comes in nested chunks. It supports both synchronous and asynchronous iterables, automatically detecting and handling async sources without additional configuration.
+      The function performs shallow flattening (one level deep), making it
+      perfect for combining results from multiple sources, merging batch
+      processing outputs, or working with data that naturally comes in nested
+      chunks. It supports both synchronous and asynchronous iterables,
+      automatically detecting and handling async sources without additional
+      configuration.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -34,10 +43,11 @@ export const StreamFlatten = () => (
       Input modes and inference
     </h2>
     <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      Sync sources use sync iteration; async or promised sources use async iteration. The source anchors inline
-      pipe callbacks; saved steps without callbacks infer elements when supplied an input. Async predicates,
-      flatMap callbacks and accumulators require an async source: use toAsync once before those steps. toArray
-      returns a Promise in either mode.
+      Sync sources use sync iteration; async or promised sources use async
+      iteration. The source anchors inline pipe callbacks; saved steps without
+      callbacks infer elements when supplied an input. Async predicates, flatMap
+      callbacks and accumulators require an async source: use toAsync once
+      before those steps. toArray returns a Promise in either mode.
     </p>
 
     {/* inference-usability: flatten */}
@@ -114,7 +124,8 @@ console.log(result);
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      Merge results from batch operations into a single stream for further processing.
+      Merge results from batch operations into a single stream for further
+      processing.
     </p>
 
     <CodeBlock
@@ -395,7 +406,8 @@ console.log(\`Average price: $\${avgPrice.toFixed(2)}\`);`}
 
     <CodeBlock
       language="typescript"
-      code={`import { pipe } from 'fp-pack';
+      code={
+        `import { pipe } from 'fp-pack';
 import { flatten, filter, map } from 'fp-pack/stream';
 
 interface DataPoint {
@@ -458,9 +470,10 @@ console.log(\`Found \${anomalies.length} anomalies\`);
 anomalies.forEach(anomaly => {
   console.log(
     \`Sensor \${anomaly.sensor}: \${anomaly.value.toFixed(2)} ` +
-    `at \${anomaly.timestamp.toISOString()}\`
+        `at \${anomaly.timestamp.toISOString()}\`
   );
-});`}
+});`
+      }
     />
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -475,7 +488,9 @@ anomalies.forEach(anomaly => {
           Memory Efficient Merging
         </h3>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          Processes nested iterables lazily without creating intermediate arrays, making it ideal for combining large datasets or infinite streams without memory overhead.
+          Processes nested iterables lazily without creating intermediate
+          arrays, making it ideal for combining large datasets or infinite
+          streams without memory overhead.
         </p>
       </div>
 
@@ -484,7 +499,9 @@ anomalies.forEach(anomaly => {
           Batch Processing Integration
         </h3>
         <p class="text-sm text-purple-800 dark:text-purple-200">
-          Perfect for scenarios where data arrives in batches or chunks, allowing you to process individual items uniformly while maintaining batch efficiency.
+          Perfect for scenarios where data arrives in batches or chunks,
+          allowing you to process individual items uniformly while maintaining
+          batch efficiency.
         </p>
       </div>
 
@@ -493,7 +510,8 @@ anomalies.forEach(anomaly => {
           Multiple Source Consolidation
         </h3>
         <p class="text-sm text-green-800 dark:text-green-200">
-          Seamlessly combines data from multiple independent sources (files, APIs, databases) into a unified stream for consistent processing.
+          Seamlessly combines data from multiple independent sources (files,
+          APIs, databases) into a unified stream for consistent processing.
         </p>
       </div>
 
@@ -502,7 +520,9 @@ anomalies.forEach(anomaly => {
           Async-Ready Design
         </h3>
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          Automatically handles async iterables, making it easy to work with asynchronous data sources like API calls or file I/O without manual promise management.
+          Automatically handles async iterables, making it easy to work with
+          asynchronous data sources like API calls or file I/O without manual
+          promise management.
         </p>
       </div>
     </div>
@@ -514,7 +534,12 @@ anomalies.forEach(anomaly => {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-      The <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">flatten</code> function is implemented as a lazy iterator that yields items from nested iterables one at a time:
+      The{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        flatten
+      </code>{' '}
+      function is implemented as a lazy iterator that yields items from nested
+      iterables one at a time:
     </p>
 
     <CodeBlock
@@ -544,7 +569,18 @@ async function* flattenAsync<T>(
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mt-6">
-      The function performs shallow flattening (one level deep). It evaluates lazily, processing only the values that are actually consumed. This makes it highly efficient for large or infinite sequences, and allows early termination when combined with operations like <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">take</code> or <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">find</code>.
+      The function performs shallow flattening (one level deep). It evaluates
+      lazily, processing only the values that are actually consumed. This makes
+      it highly efficient for large or infinite sequences, and allows early
+      termination when combined with operations like{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        take
+      </code>{' '}
+      or{' '}
+      <code class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+        find
+      </code>
+      .
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -554,7 +590,8 @@ async function* flattenAsync<T>(
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">flatten</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">flatten</code> on GitHub
+      to see how it works internally.
     </p>
 
     <a
@@ -563,8 +600,13 @@ async function* flattenAsync<T>(
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>
@@ -587,7 +629,8 @@ async function* flattenAsync<T>(
           flatMap
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Combine mapping and flattening in one operation. Use when you need to transform and flatten simultaneously.
+          Combine mapping and flattening in one operation. Use when you need to
+          transform and flatten simultaneously.
         </p>
       </div>
 
@@ -602,7 +645,8 @@ async function* flattenAsync<T>(
           concat
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Concatenate multiple iterables sequentially. Use when combining sequences at the same nesting level.
+          Concatenate multiple iterables sequentially. Use when combining
+          sequences at the same nesting level.
         </p>
       </div>
 
@@ -617,7 +661,8 @@ async function* flattenAsync<T>(
           map
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Transform each value without flattening. Often used before flatten to prepare nested structures.
+          Transform each value without flattening. Often used before flatten to
+          prepare nested structures.
         </p>
       </div>
 
@@ -632,7 +677,8 @@ async function* flattenAsync<T>(
           reduce
         </h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Aggregate values from a flattened stream. Use after flatten to compute summary statistics or combine results.
+          Aggregate values from a flattened stream. Use after flatten to compute
+          summary statistics or combine results.
         </p>
       </div>
     </div>

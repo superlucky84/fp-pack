@@ -13,9 +13,11 @@ export const Maybe_ko = () => (
 
     <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-400 p-4 my-6">
       <p class="text-sm md:text-base text-blue-900 dark:text-blue-200 leading-relaxed">
-        <strong class="font-semibold">참고:</strong> 이것은 실용적인 null-safe 연산을 위해 설계된 가벼운 헬퍼입니다.
-        학술적인 함수형 프로그래밍 라이브러리에서 찾을 수 있는 완전한 Maybe 모나드/펑터 구현과는 달리,
-        일상적인 JavaScript/TypeScript 사용 사례를 위한 더 간단하고 접근하기 쉬운 도구를 제공합니다.
+        <strong class="font-semibold">참고:</strong> 이것은 실용적인 null-safe
+        연산을 위해 설계된 가벼운 헬퍼입니다. 학술적인 함수형 프로그래밍
+        라이브러리에서 찾을 수 있는 완전한 Maybe 모나드/펑터 구현과는 달리,
+        일상적인 JavaScript/TypeScript 사용 사례를 위한 더 간단하고 접근하기
+        쉬운 도구를 제공합니다.
       </p>
     </div>
 
@@ -30,15 +32,20 @@ export const Maybe_ko = () => (
         maybe
       </strong>{' '}
       는 함수의 null-safe 버전을 생성합니다. 입력 값이{' '}
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">null</code> 또는{' '}
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">undefined</code>이면,
-      함수를 실행하지 않고 <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">null</code>을
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">null</code>{' '}
+      또는{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        undefined
+      </code>
+      이면, 함수를 실행하지 않고{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">null</code>을
       반환합니다. 그렇지 않으면 값에 함수를 적용합니다.
       <br />
       <br />
-      이는 반복적인 null 검사의 필요성을 제거하고 <strong>선택적 값</strong>,{' '}
-      <strong>API 응답</strong>, 그리고 <strong>nullable 데이터</strong> 작업을
-      훨씬 안전하고 깔끔하게 만듭니다.
+      이는 반복적인 null 검사의 필요성을 제거하고 <strong>
+        선택적 값
+      </strong>, <strong>API 응답</strong>, 그리고{' '}
+      <strong>nullable 데이터</strong> 작업을 훨씬 안전하고 깔끔하게 만듭니다.
       <br />
       <br />
       nullable 값을 함수형으로 처리하기 위한 Maybe/Result 패턴의 일부입니다.
@@ -82,8 +89,8 @@ processName(undefined);   // null`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      래핑된 함수는 값이 null이나 undefined가 아닐 때만 실행됩니다.
-      그렇지 않으면 단락(short-circuit)되어 null을 반환합니다.
+      래핑된 함수는 값이 null이나 undefined가 아닐 때만 실행됩니다. 그렇지
+      않으면 단락(short-circuit)되어 null을 반환합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -454,8 +461,8 @@ processIfActive(null);                              // null`}
           3. 타입 안정성
         </h4>
         <p class="text-sm text-blue-800 dark:text-blue-200">
-          TypeScript는 결과가 null일 수 있음을 알고 있어, 두 경우를 모두 명시적으로
-          처리하도록 강제합니다.
+          TypeScript는 결과가 null일 수 있음을 알고 있어, 두 경우를 모두
+          명시적으로 처리하도록 강제합니다.
         </p>
       </div>
 
@@ -464,8 +471,8 @@ processIfActive(null);                              // null`}
           4. 선언적
         </h4>
         <p class="text-sm text-green-800 dark:text-green-200">
-          의도를 명확하게 표현합니다: "값이 존재하면 이 변환을 적용하고,
-          그렇지 않으면 null을 반환하라."
+          의도를 명확하게 표현합니다: "값이 존재하면 이 변환을 적용하고, 그렇지
+          않으면 null을 반환하라."
         </p>
       </div>
     </div>
@@ -495,8 +502,8 @@ processIfActive(null);                              // null`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      함수는 null과 undefined에 대해 엄격한 동등성 검사를 사용한 다음,
-      값이 있을 때만 변환 함수를 적용합니다.
+      함수는 null과 undefined에 대해 엄격한 동등성 검사를 사용한 다음, 값이 있을
+      때만 변환 함수를 적용합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -515,8 +522,13 @@ processIfActive(null);                              // null`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>
@@ -624,7 +636,8 @@ processIfActive(null);                              // null`}
           mapMaybe →
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300">
-          배열을 매핑하면서 null/undefined 결과를 제거하는 mapMaybe를 확인하세요.
+          배열을 매핑하면서 null/undefined 결과를 제거하는 mapMaybe를
+          확인하세요.
         </p>
       </a>
     </div>

@@ -21,14 +21,19 @@ export const Every = () => (
       <strong class="font-semibold text-pink-700 dark:text-pink-300 bg-pink-100 dark:bg-pink-900/20 px-2 py-1 rounded">
         every
       </strong>{' '}
-      tests whether all elements in an array satisfy a provided predicate function.
-      It returns <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code> if
-      every element passes the test, and <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">false</code> if
-      any element fails. For empty arrays, it returns <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code> (vacuous truth).
+      tests whether all elements in an array satisfy a provided predicate
+      function. It returns{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code>{' '}
+      if every element passes the test, and{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">false</code>{' '}
+      if any element fails. For empty arrays, it returns{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">true</code>{' '}
+      (vacuous truth).
       <br />
       <br />
-      This is useful for <strong>validation</strong>, <strong>type checking</strong>,
-      <strong>data verification</strong>, and <strong>ensuring constraints</strong>.
+      This is useful for <strong>validation</strong>,{' '}
+      <strong>type checking</strong>,<strong>data verification</strong>, and{' '}
+      <strong>ensuring constraints</strong>.
     </p>
 
     <CodeBlock
@@ -66,8 +71,8 @@ allPositive([1, -2, 3]);   // false`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      The predicate is called for each element until one returns false, or all elements have been tested.
-      Returns true for empty arrays (vacuous truth).
+      The predicate is called for each element until one returns false, or all
+      elements have been tested. Returns true for empty arrays (vacuous truth).
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -380,7 +385,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           1. Declarative Validation
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Express validation logic clearly: "all users are adults" is more readable than manual loops.
+          Express validation logic clearly: "all users are adults" is more
+          readable than manual loops.
         </p>
       </div>
 
@@ -389,7 +395,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           2. Simple and Direct
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Straightforward function signature makes it easy to understand and use without additional cognitive overhead.
+          Straightforward function signature makes it easy to understand and use
+          without additional cognitive overhead.
         </p>
       </div>
 
@@ -398,7 +405,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           3. Short-Circuit Evaluation
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Stops checking as soon as a false condition is found, improving performance on large arrays.
+          Stops checking as soon as a false condition is found, improving
+          performance on large arrays.
         </p>
       </div>
 
@@ -407,7 +415,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
           4. Composable with Functional Patterns
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          Works seamlessly with pipe, compose, and other functional utilities for complex validation pipelines.
+          Works seamlessly with pipe, compose, and other functional utilities
+          for complex validation pipelines.
         </p>
       </div>
     </div>
@@ -444,7 +453,8 @@ const allTruthy = async (promises: Promise<any>[]) => {
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      View the implementation of <code class="text-sm">every</code> on GitHub to see how it works internally.
+      View the implementation of <code class="text-sm">every</code> on GitHub to
+      see how it works internally.
     </p>
 
     <a
@@ -453,8 +463,13 @@ const allTruthy = async (promises: Promise<any>[]) => {
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       View on GitHub
     </a>

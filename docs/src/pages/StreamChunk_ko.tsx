@@ -19,8 +19,10 @@ export const StreamChunk_ko = () => {
 
       <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
         <p class="text-sm md:text-base text-yellow-900 dark:text-yellow-100">
-          <strong class="font-semibold">참고:</strong> data-last 파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지 못할 수 있습니다.
-          pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을 사용하세요. 자세한 내용은{' '}
+          <strong class="font-semibold">참고:</strong> data-last
+          파이프라인에서는 TypeScript가 이 유틸의 최종 데이터 타입을 추론하지
+          못할 수 있습니다. pipeHint, 간단한 타입 힌트, 또는 data-first 래핑을
+          사용하세요. 자세한 내용은{' '}
           <a
             href="/guide/type-usage"
             onClick={(e: Event) => {
@@ -58,8 +60,8 @@ export const StreamChunk_ko = () => {
         </strong>{' '}
         는 이터러블의 요소를 고정 크기의 배열로 그룹화하는 스트림 연산입니다.
         입력을 지연 처리하여 지정된 크기에 도달하는 즉시 각 청크를 방출합니다.
-        입력 길이가 청크 크기로 균등하게 나누어지지 않으면 마지막 청크는 더
-        적은 요소를 포함할 수 있습니다.
+        입력 길이가 청크 크기로 균등하게 나누어지지 않으면 마지막 청크는 더 적은
+        요소를 포함할 수 있습니다.
       </p>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
@@ -68,17 +70,15 @@ export const StreamChunk_ko = () => {
 
       <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 mb-6 space-y-2">
         <li>효율성을 위해 API 요청이나 데이터베이스 작업을 배치 처리할 때</li>
-        <li>
-          페이지네이션을 구현하거나 고정 크기 그룹으로 데이터를 처리할 때
-        </li>
+        <li>페이지네이션을 구현하거나 고정 크기 그룹으로 데이터를 처리할 때</li>
         <li>작업을 워커에 분산하여 병렬 처리하고 싶을 때</li>
         <li>대용량 파일이나 스트림을 관리 가능한 세그먼트로 처리할 때</li>
       </ul>
 
       <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
         fp-pack의 모든 스트림 연산과 마찬가지로, chunk는 지연 평가를 사용합니다.
-        즉, 청크는 한 번에 모두가 아니라 반복할 때 필요에 따라 생성됩니다.
-        이로 인해 매우 크거나 무한한 입력에서도 메모리 효율적입니다.
+        즉, 청크는 한 번에 모두가 아니라 반복할 때 필요에 따라 생성됩니다. 이로
+        인해 매우 크거나 무한한 입력에서도 메모리 효율적입니다.
       </p>
 
       <CodeBlock
@@ -102,10 +102,13 @@ iter.next(); // { done: true, value: undefined }`}
       <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
         입력 모드와 타입 추론
       </h2>
-    <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다. pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을 받을 때 원소 타입을
-      추론합니다. 비동기 조건 함수·flatMap·누산 함수는 toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든 Promise를 반환합니다.
-    </p>
+      <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
+        동기 입력은 동기 순회를, 비동기·Promise 입력은 비동기 순회를 사용합니다.
+        pipe 입력은 인라인 콜백의 타입을 결정하며, 콜백 없는 저장 단계는 입력을
+        받을 때 원소 타입을 추론합니다. 비동기 조건 함수·flatMap·누산 함수는
+        toAsync로 입력을 변환한 뒤 사용하세요. toArray는 어느 모드에서든
+        Promise를 반환합니다.
+      </p>
 
       {/* inference-usability: chunk */}
       <CodeBlock
@@ -162,9 +165,7 @@ const values = toArray(async);`}
           <strong class="font-semibold">특수 사례:</strong>
         </p>
         <ul class="list-disc list-inside text-sm md:text-base text-gray-700 dark:text-gray-300 space-y-2 ml-4">
-          <li>
-            크기가 0, 음수 또는 유한하지 않으면 청크가 방출되지 않습니다
-          </li>
+          <li>크기가 0, 음수 또는 유한하지 않으면 청크가 방출되지 않습니다</li>
           <li>크기는 자동으로 가장 가까운 정수로 내림됩니다</li>
         </ul>
       </div>
@@ -604,9 +605,9 @@ const firstBatch = pipe(
         <p class="text-sm md:text-base text-green-800 dark:text-green-200">
           대용량 데이터셋을 처리할 때는 중간 배열 생성을 피하기 위해 chunk를
           take, filter, map과 같은 다른 스트림 연산과 함께 사용하세요. 지연
-          평가는 필요한 것만 처리하도록 보장합니다. 배치 API 작업의 경우,
-          청킹은 요청당 여러 항목을 전송하여 네트워크 오버헤드를 크게 줄이고
-          처리량을 향상시킬 수 있습니다.
+          평가는 필요한 것만 처리하도록 보장합니다. 배치 API 작업의 경우, 청킹은
+          요청당 여러 항목을 전송하여 네트워크 오버헤드를 크게 줄이고 처리량을
+          향상시킬 수 있습니다.
         </p>
       </div>
 
@@ -670,9 +671,7 @@ const firstBatch = pipe(
           onClick={() => navigateTo('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
-            take
-          </h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             처리할 청크 수 제한
           </p>

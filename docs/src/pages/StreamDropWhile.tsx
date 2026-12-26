@@ -76,12 +76,13 @@ console.log(result); // [3, 4, 2, 1] - includes 3 and everything after`}
       <h2 class="text-2xl md:text-3xl font-medium text-gray-900 dark:text-white mb-4">
         Input modes and inference
       </h2>
-    <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
-      Sync sources use sync iteration; async or promised sources use async iteration. The source anchors inline
-      pipe callbacks; saved steps without callbacks infer elements when supplied an input. Async predicates,
-      flatMap callbacks and accumulators require an async source: use toAsync once before those steps. toArray
-      returns a Promise in either mode.
-    </p>
+      <p class="text-sm text-gray-700 dark:text-gray-300 mb-6">
+        Sync sources use sync iteration; async or promised sources use async
+        iteration. The source anchors inline pipe callbacks; saved steps without
+        callbacks infer elements when supplied an input. Async predicates,
+        flatMap callbacks and accumulators require an async source: use toAsync
+        once before those steps. toArray returns a Promise in either mode.
+      </p>
 
       {/* inference-usability: dropWhile */}
       <CodeBlock
@@ -518,11 +519,11 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           Performance Tip
         </p>
         <p class="text-sm md:text-base text-green-800 dark:text-green-200">
-          When skipping values from the start based on a condition, dropWhile
-          is significantly more efficient than filtering the entire stream. If
+          When skipping values from the start based on a condition, dropWhile is
+          significantly more efficient than filtering the entire stream. If
           you're working with large datasets and only need to skip a prefix,
-          dropWhile will stop checking after the first non-matching value,
-          while filter would check every single element.
+          dropWhile will stop checking after the first non-matching value, while
+          filter would check every single element.
         </p>
       </div>
 
@@ -565,9 +566,7 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           onClick={() => navigateTo('/stream/drop')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
-            drop
-          </h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">drop</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Skip the first N elements (count-based)
           </p>
@@ -589,9 +588,7 @@ const arrayApproach = Array.from({ length: 1_000_000 }, (_, i) => i)
           onClick={() => navigateTo('/stream/take')}
           class="text-left p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-pink-500 dark:hover:border-pink-400 transition-colors"
         >
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">
-            take
-          </h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-2">take</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             Take the first N elements (count-based)
           </p>

@@ -21,16 +21,19 @@ export const Guard_ko = () => (
       <strong class="font-semibold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/20 px-2 py-1 rounded">
         guard
       </strong>{' '}
-      는 입력을 조건 함수로 검증하고 검증에 실패하면 기본값을 반환하는 함수를 생성합니다.
-      조건이 true를 반환하면 원래 값을 반환하고, 그렇지 않으면 기본값을 반환합니다.
+      는 입력을 조건 함수로 검증하고 검증에 실패하면 기본값을 반환하는 함수를
+      생성합니다. 조건이 true를 반환하면 원래 값을 반환하고, 그렇지 않으면
+      기본값을 반환합니다.
       <br />
       <br />
       이는 <strong>조기 반환 패턴</strong>을 함수형으로 구현하며,
-      <strong>입력 검증</strong>, <strong>경계 검사</strong>, <strong>대체 값</strong>,
-      그리고 <strong>제약 조건 보장</strong>에 이상적입니다.
+      <strong>입력 검증</strong>, <strong>경계 검사</strong>,{' '}
+      <strong>대체 값</strong>, 그리고 <strong>제약 조건 보장</strong>에
+      이상적입니다.
       <br />
       <br />
-      "이 값이 유효하면 사용하고, 그렇지 않으면 이 안전한 기본값을 사용하라"는 의미로 생각하면 됩니다.
+      "이 값이 유효하면 사용하고, 그렇지 않으면 이 안전한 기본값을 사용하라"는
+      의미로 생각하면 됩니다.
     </p>
 
     <CodeBlock
@@ -136,8 +139,9 @@ ensureValidConfig({ timeout: -1, retries: 5 });
     </h3>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      조건이 타입 가드이면 TypeScript는 결과가 조건을 통과한 값이거나 기본값이라는 것을 압니다.{' '}
-      <code>complement(isNil)</code>을 쓰면 결과 타입에서 <code>null</code>과 <code>undefined</code>가 빠집니다.
+      조건이 타입 가드이면 TypeScript는 결과가 조건을 통과한 값이거나
+      기본값이라는 것을 압니다. <code>complement(isNil)</code>을 쓰면 결과
+      타입에서 <code>null</code>과 <code>undefined</code>가 빠집니다.
     </p>
 
     {/* inference-usability: guard reads a type guard */}
@@ -408,8 +412,8 @@ validateForm({ email: 'invalid', password: 'securepass123', age: 25 });
           2. 선언적 검증
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          장황한 if-else 체인 대신 단일하고 명확한 함수 호출로 검증 로직과
-          대체 동작을 표현합니다.
+          장황한 if-else 체인 대신 단일하고 명확한 함수 호출로 검증 로직과 대체
+          동작을 표현합니다.
         </p>
       </div>
 
@@ -418,7 +422,8 @@ validateForm({ email: 'invalid', password: 'securepass123', age: 25 });
           3. 조합 가능
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          여러 guard를 pipe와 함께 체인하여 다단계 검증 파이프라인을 만들 수 있습니다.
+          여러 guard를 pipe와 함께 체인하여 다단계 검증 파이프라인을 만들 수
+          있습니다.
         </p>
       </div>
 
@@ -427,8 +432,9 @@ validateForm({ email: 'invalid', password: 'securepass123', age: 25 });
           4. 타입 안전성
         </h3>
         <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-          기본값은 값의 타입에 맞아야 하므로, 결과는 원래 값을 쓰던 모든 자리에서 쓸 수 있습니다. 타입 가드를
-          쓰면 결과 타입이 더 좁아져 조건을 통과한 값 또는 기본값이 됩니다.
+          기본값은 값의 타입에 맞아야 하므로, 결과는 원래 값을 쓰던 모든
+          자리에서 쓸 수 있습니다. 타입 가드를 쓰면 결과 타입이 더 좁아져 조건을
+          통과한 값 또는 기본값이 됩니다.
         </p>
       </div>
     </div>
@@ -479,8 +485,13 @@ validateForm({ email: 'invalid', password: 'securepass123', age: 25 });
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>

@@ -24,9 +24,10 @@ export const Partial_ko = () => (
       은 기존 함수의 일부 앞쪽 인자들을 고정하여 새로운 함수를 생성합니다.
       <br />
       <br />
-      순차적인 인자 적용을 가능하게 하는 <strong>curry</strong>와 달리, partial은
-      <strong>특정 인자들을 한 번에 미리 설정</strong>하여 나머지 매개변수만 필요로 하는
-      특수화된 함수를 만듭니다.
+      순차적인 인자 적용을 가능하게 하는 <strong>curry</strong>와 달리,
+      partial은
+      <strong>특정 인자들을 한 번에 미리 설정</strong>하여 나머지 매개변수만
+      필요로 하는 특수화된 함수를 만듭니다.
       <br />
       <br />
       이는 설정, 의존성 주입, 특수화된 유틸리티 함수 생성에 완벽합니다.
@@ -71,7 +72,8 @@ sayHelloAlice('.');        // "Hello, Alice."`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      partial은 미리 설정된 인자와 나머지 인자에 대한 타입 추론을 완벽하게 지원합니다.
+      partial은 미리 설정된 인자와 나머지 인자에 대한 타입 추론을 완벽하게
+      지원합니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -258,7 +260,8 @@ validate8Chars('short');             // 에러!`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      partial은 데이터 처리 파이프라인을 만드는 데 pipe와 함께 훌륭하게 작동합니다:
+      partial은 데이터 처리 파이프라인을 만드는 데 pipe와 함께 훌륭하게
+      작동합니다:
     </p>
 
     <CodeBlock
@@ -315,7 +318,8 @@ processProducts(products);
           partial - 인자 미리 설정
         </h4>
         <p class="text-sm text-pink-800 dark:text-pink-200 mb-2">
-          여러 앞쪽 인자를 한 번에 고정합니다. 나머지 인자를 받는 일반 함수를 반환합니다.
+          여러 앞쪽 인자를 한 번에 고정합니다. 나머지 인자를 받는 일반 함수를
+          반환합니다.
         </p>
         <CodeBlock
           language="typescript"
@@ -330,7 +334,8 @@ add10and20(5);  // 35 (10 + 20 + 5)`}
           curry - 순차적 적용
         </h4>
         <p class="text-sm text-purple-800 dark:text-purple-200 mb-2">
-          인자를 한 번에 하나씩 또는 모두 한 번에 적용합니다. 각 부분 적용은 또 다른 커리된 함수를 반환합니다.
+          인자를 한 번에 하나씩 또는 모두 한 번에 적용합니다. 각 부분 적용은 또
+          다른 커리된 함수를 반환합니다.
         </p>
         <CodeBlock
           language="typescript"
@@ -346,8 +351,13 @@ add3(10)(20, 5);     // 35`}
           언제 무엇을 사용할까요?
         </h4>
         <ul class="text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
-          <li><strong>partial 사용</strong>: 설정, 의존성 주입, 여러 인자 고정</li>
-          <li><strong>curry 사용</strong>: 유연한 조합, 포인트 프리 스타일, 함수형 파이프라인</li>
+          <li>
+            <strong>partial 사용</strong>: 설정, 의존성 주입, 여러 인자 고정
+          </li>
+          <li>
+            <strong>curry 사용</strong>: 유연한 조합, 포인트 프리 스타일, 함수형
+            파이프라인
+          </li>
         </ul>
       </div>
     </div>
@@ -359,8 +369,9 @@ add3(10)(20, 5);     // 35`}
     </h2>
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      partial은 <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">this</code> 컨텍스트를
-      보존하고 미리 설정된 인자와 런타임 인자를 결합합니다:
+      partial은{' '}
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">this</code>{' '}
+      컨텍스트를 보존하고 미리 설정된 인자와 런타임 인자를 결합합니다:
     </p>
 
     <CodeBlock
@@ -377,8 +388,10 @@ add3(10)(20, 5);     // 35`}
     />
 
     <p class="text-sm md:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6 mt-4">
-      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">fn.apply(this, ...)</code> 사용으로
-      메서드 호출 시 컨텍스트가 보존됩니다.
+      <code class="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded">
+        fn.apply(this, ...)
+      </code>{' '}
+      사용으로 메서드 호출 시 컨텍스트가 보존됩니다.
     </p>
 
     <hr class="border-t border-gray-200 dark:border-gray-700 my-10" />
@@ -397,8 +410,13 @@ add3(10)(20, 5);     // 35`}
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 dark:bg-gray-700 text-white rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      <svg
+        class="w-5 h-5"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
       </svg>
       GitHub에서 보기
     </a>
